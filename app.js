@@ -19,12 +19,34 @@
     clearTimeout(el._timer); el._timer=setTimeout(()=>el.hidden=true,3500);
   }
   window.schoolpayToast=toast;
+  // Shared visual shell: 60px desktop breathing room, Telegram-inspired doodle backdrop,
+  // and consistent tactile feedback for interactive controls.
+  const visualStyle = document.createElement('style');
+  visualStyle.id = 'schoolpay-global-visuals';
+  visualStyle.textContent = `
+    body { min-height:100vh; background-color:#eaf0fa; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2393a9cc' stroke-opacity='.22' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 35l9-7 9 7-9 7zM31 28v14M82 22c8 0 13 6 13 13s-5 13-13 13-13-6-13-13 5-13 13-13zm-5 13l4 4 7-9M151 29l14 7-14 7zM183 77c-9-7-17 3-10 10l10 9 10-9c7-7-1-17-10-10zM29 119c8-9 17-9 25 0-8 9-17 9-25 0zm-4 0h33M92 105l8 8-8 8-8-8zM148 116c0-8 6-14 14-14s14 6 14 14-6 14-14 14-14-6-14-14zm7 0h14M24 183l13-14 13 14-13 14zM107 171c8 0 14 6 14 14s-6 14-14 14-14-6-14-14 6-14 14-14zm-5 14h10M173 176l12-7 12 7-12 7z'/%3E%3C/g%3E%3C/svg%3E"); background-attachment:fixed; }
+    body > .min-h-\\[1024px\\] { margin:60px; min-height:calc(100vh - 120px); border-radius:22px; overflow:hidden; box-shadow:0 22px 70px rgba(28,48,82,.14); background:#f8fafc; }
+    button, [role="button"], a[class*="bg-"] { transition:transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease; }
+    button:not(:disabled):active, [role="button"]:active { transform:translateY(1px) scale(.985); }
+    button:not(:disabled):hover { filter:brightness(.985); }
+    button:disabled { cursor:not-allowed; opacity:.58; }
+    a[class*="bg-"]:hover { transform:translateY(-1px); box-shadow:0 5px 14px rgba(15,23,42,.10); }
+    :focus-visible { outline:3px solid rgba(37,99,235,.45); outline-offset:2px; }
+    @media (max-width: 767px) {
+      body > .min-h-\\[1024px\\] { margin:16px; min-height:calc(100vh - 32px); border-radius:16px; }
+    }
+  `;
+  document.head.append(visualStyle);
+  const appShell = document.body.firstElementChild;
+  if (appShell && appShell.classList.contains('min-h-[1024px]')) appShell.dataset.schoolpayShell = 'true';
   // Keep clock live on pages that provide the clock element.
   const updateClock=()=>{ const el=$('#live-clock'); if(el){ const d=new Date(); el.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':'); } };
   updateClock(); setInterval(updateClock,1000);
   // Persist language selection and synchronize active styling.
   const originalSetLang=window.setLang;
   window.setLang=function(lang){ storage.set('language',lang); if(typeof originalSetLang==='function') originalSetLang(lang); toast(lang==='cyrl'?'Интерфейс тили танланди':'Interfeys tili tanlandi'); };
+  const savedLanguage=storage.get('language','uz');
+  if(typeof originalSetLang==='function') originalSetLang(savedLanguage);
   // Restore theme preference.
   const theme=storage.get('theme','light'); if(theme==='dark') document.documentElement.classList.add('dark');
   // Generic search filtering for visible rows/cards.
