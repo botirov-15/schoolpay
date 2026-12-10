@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="uz"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SchoolPay — Debtors Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sidebar': '#0B1636',
+        'on-sidebar': '#F0F4FF',
+        'sidebar-muted': '#94A3B8',
+        'sidebar-hover': '#16244F',
+        'sidebar-active': '#1D4ED8',
+        'on-sidebar-active': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#1D2C63',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#5C1900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EEF5',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#B7C4FF',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#832700',
+        'dark-on-tertiary-container': '#FFDBCF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1120',
+        'dark-on-background': '#E2E8F0',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0B1120',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#0B1120',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#26334A',
+        'dark-surface-container-high': '#334155',
+        'dark-surface-container-highest': '#475569',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#1D4ED8',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="mobile-backdrop" class="fixed inset-0 bg-light-scrim/50 z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-[272px] shrink-0 bg-sidebar text-on-sidebar min-h-[1024px] flex flex-col justify-between p-gutter-md transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between px-2 py-1">
+          <a href="../dashboard/index.html" class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded bg-sidebar-active flex items-center justify-center shadow-sm"><svg class="w-5 h-5 text-on-sidebar-active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
+            <div><span class="font-headline text-headline-sm text-on-sidebar block leading-none">SchoolPay</span><span class="font-label text-label-sm text-sidebar-muted">Admin Portal</span></div>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-sidebar-muted hover:text-on-sidebar" onclick="toggleSidebar()" aria-label="Close navigation"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+        </div>
+        <nav aria-label="Main Navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
+          <a href="../classes/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>Classes</span></a>
+          <a href="../payments/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>Payments</span></a>
+          <a href="../debtors/index.html" class="flex items-center justify-between px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>Debtors</span></span><span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span></a>
+          <a href="../add-student/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span><span>Add New Student</span></a>
+          <a href="../pricing/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span><span>Pricing</span></a>
+          <a href="../settings/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>Settings</span></a>
+          <a href="../teachers/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span>Teachers</span></a>
+        </nav>
+      </div>
+      <div class="pt-gutter-md border-t border-sidebar-hover flex flex-col gap-gutter-sm">
+        <a href="../history/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>History</span></a>
+        <a href="../login/index.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span></a>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur-md border-b border-light-outline-variant px-gutter-md lg:px-gutter-lg py-3">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-3">
+            <button type="button" class="lg:hidden p-2 rounded border border-light-outline-variant text-light-on-surface" onclick="toggleSidebar()" aria-label="Open menu"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+            <span class="font-headline text-headline-sm text-light-on-surface">SchoolPay</span>
+          </div>
+          <div class="hidden sm:flex items-center justify-center"><span class="font-label text-label-md text-light-on-surface-variant tracking-wide">by Botirov Abdurasul</span></div>
+          <div class="inline-flex items-center p-1 rounded bg-light-surface-container-low border border-light-outline-variant">
+            <button type="button" id="lang-uz" onclick="setLang(&#39;uz&#39;)" class="px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container">UZ</button>
+            <button type="button" id="lang-uz-cyrl" onclick="setLang(&#39;cyrl&#39;)" class="px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant">ЎЗ</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="px-gutter-md lg:px-gutter-lg pt-gutter-md">
+        <div class="bg-light-surface-bright/80 backdrop-blur-md border border-light-outline-variant/80 rounded-md px-gutter-md py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-lg">
+            <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span><span class="font-mono text-mono-md tabular-nums">08/12/2026</span></div>
+            <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span><span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span></div>
+          </div>
+          <span class="font-label text-label-md text-light-error tabular-nums">48 Active Debtors · 10 850 000 UZS Total</span>
+        </div>
+      </div>
+
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Debtors Management</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Track all students with current or carried-forward balances and contact parents directly.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
+            <p class="font-label text-label-md text-light-on-surface-variant">Total Number of Debtors</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">80 Students</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">48 Unpaid · 32 Partial</p>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
+            <p class="font-label text-label-md text-light-on-surface-variant">Total Outstanding Debt</p>
+            <p class="font-headline text-headline-lg text-light-error tabular-nums mt-1">10 850 000 UZS</p>
+            <p class="font-label text-label-sm text-light-error mt-0.5">7 600 000 current + 3 250 000 previous</p>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
+            <p class="font-label text-label-md text-light-on-surface-variant">Highest Single Debt</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">450 000 UZS</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">3 months carried forward</p>
+          </article>
+        </section>
+
+        <!-- Search & Sort -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="relative flex-1 min-w-[240px] max-w-md">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search debtor, parent, or phone..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md">
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md">
+              <option>All Classes</option>
+              <option>Class 7-A</option>
+              <option>Class 5-B</option>
+              <option>Class 9-A</option>
+            </select>
+            <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md">
+              <option>Sort: Highest Debt</option>
+              <option>Sort: Alphabetical</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Debtors Table -->
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Student Name</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Class</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Parent / Guardian</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Phone</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Telegram</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Current Debt</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Prev. Debt</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Total Debt</th>
+                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/50">
+              <tr class="hover:bg-light-surface-container-low/60 cursor-pointer" onclick="window.location=&#39;../student-profile/index.html&#39;">
+                <td class="px-4 py-3.5 font-body text-body-md font-semibold text-light-primary-container">Otabek Mirzayev</td>
+                <td class="px-4 py-3.5 font-body text-body-md">9-A</td>
+                <td class="px-4 py-3.5 font-body text-body-md">Shavkat Mirzayev</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">+998 90 777 12 34</td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-primary-container">@mirzayev_sh</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">150 000</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error">300 000</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error font-semibold">450 000 UZS</td>
+                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">UNPAID</span></td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low/60 cursor-pointer" onclick="window.location=&#39;../student-profile/index.html&#39;">
+                <td class="px-4 py-3.5 font-body text-body-md font-semibold text-light-primary-container">Jasurbek Qodirov</td>
+                <td class="px-4 py-3.5 font-body text-body-md">7-A</td>
+                <td class="px-4 py-3.5 font-body text-body-md">Alisher Qodirov</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">+998 93 555 12 34</td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-primary-container">@qodirov_father</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">150 000</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error">150 000</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error font-semibold">300 000 UZS</td>
+                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">UNPAID</span></td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low/60 cursor-pointer" onclick="window.location=&#39;../student-profile/index.html&#39;">
+                <td class="px-4 py-3.5 font-body text-body-md font-semibold text-light-primary-container">Behruzbek Ismoilov</td>
+                <td class="px-4 py-3.5 font-body text-body-md">7-A</td>
+                <td class="px-4 py-3.5 font-body text-body-md">Ravshan Ismoilov</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">+998 91 345 67 89</td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-primary-container">@ismoilov_oila</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">50 000</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-warning">50 000</td>
+                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-warning font-semibold">100 000 UZS</td>
+                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">PARTIAL</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    function toggleSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.toggle('hidden');
+    }
+    function setLang(lang) {
+      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
+      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+    }
+    setInterval(() => {
+      const n = new Date(), p = x => String(x).padStart(2, '0');
+      const el = document.getElementById('live-clock');
+      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+    }, 1000);
+  </script>
+
+
+<script type="module" src="../auth.js"></script>
+<script src="../app.js" defer></script>
+</body></html>
