@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SchoolPay — Stitch UI preview
 
 This repository contains the 12 Stitch-generated SchoolPay screens, organized into working static routes.
@@ -30,3 +31,7 @@ Before production use, integrate a secure backend (for example Supabase), enforc
 - `/history/`
 - `/settings/`
 - `/login/`
+=======
+# schoolpay
+maktab uchun tayyorlangan web ilova
+>>>>>>> 08965e6b09179f19c4364da8b4a940c2ea9a5200
