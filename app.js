@@ -103,11 +103,11 @@
       color:#e5edf8!important;
     }
     .dark [class*="bg-light-background"] { background-color:#0b1220!important; }
-    .dark [class*="bg-light-surface-container-lowest"] { background-color:#111c2e!important; }
+    .dark [class*="bg-light-surface-container"] { background-color:#24334a!important; }
     .dark [class*="bg-light-surface-container-low"] { background-color:#1b2940!important; }
+    .dark [class*="bg-light-surface-container-lowest"] { background-color:#111c2e!important; }
     .dark [class*="bg-light-surface-container-highest"],
     .dark [class*="bg-light-surface-container-high"] { background-color:#334155!important; }
-    .dark [class*="bg-light-surface-container"] { background-color:#24334a!important; }
     .dark [class*="bg-light-surface-bright"],
     .dark [class*="bg-light-surface-variant"],
     .dark [class*="bg-light-surface-dim"],
@@ -160,7 +160,14 @@
   const appShell = [...document.body.children].find(el => el.classList.contains('min-h-[1024px]'));
   if (appShell) appShell.dataset.schoolpayShell = 'true';
   // Keep clock live on pages that provide the clock element.
-  const updateClock=()=>{ const el=$('#live-clock'); if(el){ const d=new Date(); el.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':'); } };
+  const updateClock=()=>{
+    const now=new Date();
+    const clock=$('#live-clock');
+    if(clock) clock.textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+    const calendar=$('span.material-symbols-outlined').find(el=>el.textContent.trim()==='calendar_today');
+    const date=calendar?.parentElement?.querySelector('span.font-mono');
+    if(date) date.textContent=[now.getDate(),now.getMonth()+1,now.getFullYear()].map((x,i)=>i===2?String(x):String(x).padStart(2,'0')).join('/');
+  };
   updateClock(); setInterval(updateClock,1000);
   // Persist language selection and synchronize active styling.
   const originalSetLang=window.setLang;
@@ -204,6 +211,4 @@
   if(storage.get('preferences',{}).backgroundMusic===true)document.addEventListener('pointerdown',()=>startMusic(),{once:true});
   // Make CSV import input previewable if present.
   $$('input[type="file"]').forEach(input=>input.addEventListener('change',()=>{const f=input.files?.[0];if(f)toast('Fayl tanlandi: '+f.name+'. Importni server/backend bilan yakunlash kerak.');}));
-  // Mark all demo data clearly in browser console and footer notice.
-  if(!$('#schoolpay-preview-notice')){const n=document.createElement('div');n.id='schoolpay-preview-notice';n.textContent='SchoolPay sinov rejimi · Asosiy bo‘limlar Supabase’ga ulanmoqda. Yakuniy tekshiruv tugamaguncha haqiqiy o‘quvchi ma’lumotlarini kiritmang.';n.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9998;background:#fff7ed;color:#9a3412;border-top:1px solid #fed7aa;text-align:center;padding:6px 10px;font:600 11px/1.35 system-ui';document.body.append(n);document.body.style.paddingBottom='30px';}
 })();
