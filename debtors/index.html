@@ -211,7 +211,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span><span class="font-mono text-mono-md tabular-nums">08/12/2026</span></div>
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span><span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span></div>
           </div>
-          <span class="font-label text-label-md text-light-error tabular-nums">48 Active Debtors · 10 850 000 UZS Total</span>
+          <span class="font-label text-label-md text-light-error tabular-nums">48 Active Debtors · — Total</span>
         </div>
       </div>
 
@@ -225,18 +225,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-md text-light-on-surface-variant">Total Number of Debtors</p>
-            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">80 Students</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">48 Unpaid · 32 Partial</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">—</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Bazadan hisoblanadi</p>
           </article>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-md text-light-on-surface-variant">Total Outstanding Debt</p>
             <p class="font-headline text-headline-lg text-light-error tabular-nums mt-1">10 850 000 UZS</p>
-            <p class="font-label text-label-sm text-light-error mt-0.5">7 600 000 current + 3 250 000 previous</p>
+            <p class="font-label text-label-sm text-light-error mt-0.5">Joriy va oldingi davrlar</p>
           </article>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-md text-light-on-surface-variant">Highest Single Debt</p>
-            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">450 000 UZS</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">3 months carried forward</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">—</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Eng katta qarz</p>
           </article>
         </section>
 
@@ -248,11 +248,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md">
-              <option>All Classes</option>
-              <option>Class 7-A</option>
-              <option>Class 5-B</option>
-              <option>Class 9-A</option>
-            </select>
+              <option value="">Barcha sinflar</option></select>
             <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md">
               <option>Sort: Highest Debt</option>
               <option>Sort: Alphabetical</option>
@@ -276,41 +272,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Status</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-light-outline-variant/50">
-              <tr class="hover:bg-light-surface-container-low/60 cursor-pointer" onclick="window.location=&#39;../student-profile/index.html&#39;">
-                <td class="px-4 py-3.5 font-body text-body-md font-semibold text-light-primary-container">Otabek Mirzayev</td>
-                <td class="px-4 py-3.5 font-body text-body-md">9-A</td>
-                <td class="px-4 py-3.5 font-body text-body-md">Shavkat Mirzayev</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">+998 90 777 12 34</td>
-                <td class="px-4 py-3.5 font-body text-body-md text-light-primary-container">@mirzayev_sh</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">150 000</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error">300 000</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error font-semibold">450 000 UZS</td>
-                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">UNPAID</span></td>
-              </tr>
-              <tr class="hover:bg-light-surface-container-low/60 cursor-pointer" onclick="window.location=&#39;../student-profile/index.html&#39;">
-                <td class="px-4 py-3.5 font-body text-body-md font-semibold text-light-primary-container">Jasurbek Qodirov</td>
-                <td class="px-4 py-3.5 font-body text-body-md">7-A</td>
-                <td class="px-4 py-3.5 font-body text-body-md">Alisher Qodirov</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">+998 93 555 12 34</td>
-                <td class="px-4 py-3.5 font-body text-body-md text-light-primary-container">@qodirov_father</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">150 000</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error">150 000</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error font-semibold">300 000 UZS</td>
-                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">UNPAID</span></td>
-              </tr>
-              <tr class="hover:bg-light-surface-container-low/60 cursor-pointer" onclick="window.location=&#39;../student-profile/index.html&#39;">
-                <td class="px-4 py-3.5 font-body text-body-md font-semibold text-light-primary-container">Behruzbek Ismoilov</td>
-                <td class="px-4 py-3.5 font-body text-body-md">7-A</td>
-                <td class="px-4 py-3.5 font-body text-body-md">Ravshan Ismoilov</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">+998 91 345 67 89</td>
-                <td class="px-4 py-3.5 font-body text-body-md text-light-primary-container">@ismoilov_oila</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">50 000</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-warning">50 000</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-warning font-semibold">100 000 UZS</td>
-                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">PARTIAL</span></td>
-              </tr>
-            </tbody>
+            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="9" class="p-6 text-center">Qarzdorlar yuklanmoqda…</td></tr></tbody>
           </table>
         </div>
       </main>
@@ -337,4 +299,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <script type="module" src="../auth.js"></script>
 <script src="../app.js" defer></script>
 <script src="../i18n.js" defer></script>
+<script type="module" src="../schoolpay-operations.js"></script>
 </body></html>
