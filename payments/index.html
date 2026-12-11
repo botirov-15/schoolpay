@@ -223,17 +223,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex items-center gap-2 px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant/60">
             <span class="font-label text-label-sm text-light-on-surface-variant">Current Monthly Fee:</span>
-            <span class="font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">150 000 UZS</span>
+            <span class="font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">Narx yuklanmoqda…</span>
           </div>
         </div>
 
         <!-- Filters Bar -->
         <section class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">All (482)</button>
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Paid (402)</button>
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Partially Paid (32)</button>
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Unpaid (48)</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">Barchasi</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">To‘langan</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">Qisman</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">To‘lanmagan</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
             <div class="relative">
@@ -241,17 +241,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <input type="search" placeholder="Search student name..." class="w-full pl-10 pr-4 py-2 rounded border border-light-outline-variant text-body-md">
             </div>
             <select class="px-3 py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">
-              <option>All Classes</option>
-              <option>Class 1-A</option>
-              <option>Class 5-B</option>
-              <option>Class 7-A</option>
-              <option>Class 9-A</option>
-            </select>
+              <option value="">Sinflar yuklanmoqda…</option></select>
             <select class="px-3 py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">
-              <option>Dec 2026 (05/12/2026 – 04/01/2027)</option>
-              <option>Nov 2026 (05/11/2026 – 04/12/2026)</option>
-              <option>Oct 2026 (05/10/2026 – 04/11/2026)</option>
-            </select>
+              <option value="">Davr yuklanmoqda…</option></select>
           </div>
         </section>
 
@@ -270,44 +262,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase text-right">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-light-outline-variant/50">
-              <tr class="hover:bg-light-surface-container-low/60">
-                <td class="px-gutter-md py-3.5 font-body text-body-md font-medium">Jasurbek Qodirov</td>
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">7-A</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums">150 000 UZS</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums">0 UZS</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-light-error font-semibold">300 000 UZS</td>
-                <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">UNPAID</span></td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-light-outline">—</td>
-                <td class="px-gutter-md py-3.5 text-right">
-                  <button type="button" onclick="openPayModal(&#39;Jasurbek Qodirov&#39;, &#39;7-A&#39;, 150000, 150000)" class="px-3 py-1.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-md hover:bg-light-primary">Pay</button>
-                </td>
-              </tr>
-              <tr class="hover:bg-light-surface-container-low/60">
-                <td class="px-gutter-md py-3.5 font-body text-body-md font-medium">Behruzbek Ismoilov</td>
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">7-A</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums">150 000 UZS</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-success">100 000 UZS</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-warning font-semibold">100 000 UZS</td>
-                <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">PARTIAL</span></td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md tabular-nums">06/12/2026</td>
-                <td class="px-gutter-md py-3.5 text-right">
-                  <button type="button" onclick="openPayModal(&#39;Behruzbek Ismoilov&#39;, &#39;7-A&#39;, 100000, 0)" class="px-3 py-1.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-md hover:bg-light-primary">Pay</button>
-                </td>
-              </tr>
-              <tr class="hover:bg-light-surface-container-low/60">
-                <td class="px-gutter-md py-3.5 font-body text-body-md font-medium">Azizbek Tursunov</td>
-                <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">7-A</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums">150 000 UZS</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-success">150 000 UZS</td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-success">0 UZS</td>
-                <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">PAID</span></td>
-                <td class="px-gutter-md py-3.5 font-mono text-mono-md tabular-nums">08/12/2026</td>
-                <td class="px-gutter-md py-3.5 text-right">
-                  <a href="../student-profile/index.html" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Receipt</a>
-                </td>
-              </tr>
-            </tbody>
+            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="8" class="p-6 text-center">Haqiqiy ma’lumotlar yuklanmoqda…</td></tr></tbody>
           </table>
         </div>
       </main>
@@ -369,4 +324,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <script type="module" src="../auth.js"></script>
 <script src="../app.js" defer></script>
 <script src="../i18n.js" defer></script>
+<script type="module" src="../schoolpay-operations.js"></script>
 </body></html>
