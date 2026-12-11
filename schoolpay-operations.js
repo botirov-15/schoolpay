@@ -55,7 +55,7 @@ async function initPayments(){
   period=await getPeriod();
   if(!period){tbody.innerHTML='<tr><td colspan="8" class="p-6 text-center">Narx hali belgilanmagan. Avval Narxlar bo‘limida boshlanish sanasi 5-kun bo‘lgan narx kiriting.</td></tr>'; if(fee)fee.textContent='Narx belgilanmagan'; return;}
   const [{data:charges,error},{data:classes,error:ce},{data:price,error:pe}]=await Promise.all([
-   db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,status,student:students(id,full_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('student(full_name)'),
+   db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,status,student:students(id,full_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('created_at',{ascending:false}),
    db.from('classes').select('id,name').eq('is_active',true).order('name'),
    db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle()
   ]);
@@ -90,6 +90,7 @@ async function initTeachers(){
   await activeAdmin();
   const [tr,cl]=await Promise.all([db.from('teachers').select('id,full_name,phone,subject').eq('is_active',true).order('full_name'),db.from('classes').select('id,name,homeroom_teacher_id').eq('is_active',true).order('name')]);
   if(tr.error)throw tr.error;if(cl.error)throw cl.error;teachers=tr.data||[];classes=cl.data||[];
+  const stats=$('main > section.grid').slice(0,1)[0]?.querySelectorAll('article');if(stats?.length>=2){const n=stats[0].querySelectorAll('p');if(n[1])n[1].textContent=String(teachers.length);const assignedCount=classes.filter(x=>x.homeroom_teacher_id).length;const m=stats[1].querySelectorAll('p');if(m[1])m[1].textContent=assignedCount+' / '+classes.length;}
   if(classSelect)classSelect.innerHTML='<option value="">Biriktirilmagan</option>'+classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
   const render=()=>{grid.innerHTML=teachers.map(t=>{const assigned=classes.find(c=>c.homeroom_teacher_id===t.id);return `<article class="rounded-lg border bg-white p-5 shadow-sm"><div class="mb-3"><h2 class="font-semibold">${esc(t.full_name)}</h2><p class="text-sm text-slate-500">${esc(t.subject||'Fan ko‘rsatilmagan')}</p></div><p class="text-sm">Sinf: ${esc(assigned?.name||'Biriktirilmagan')}</p><p class="text-sm">Telefon: ${esc(t.phone||'—')}</p><footer class="mt-4 flex justify-end gap-2"><button data-edit-teacher="${t.id}" class="rounded border px-3 py-1.5">Tahrirlash</button><button data-del-teacher="${t.id}" class="rounded border px-3 py-1.5 text-red-600">O‘chirish</button></footer></article>`}).join('')||'<p class="col-span-full p-6 text-center text-slate-500">Hozircha o‘qituvchi kiritilmagan.</p>';};
   render();
