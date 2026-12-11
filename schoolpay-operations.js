@@ -69,7 +69,7 @@ async function initPayments(){
   if(selects[0])selects[0].innerHTML='<option value="">Barcha sinflar</option>'+(classes||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
   if(selects[1])selects[1].innerHTML=`<option value="${period.period_month}">${dateText(period.opens_on)} – ${dateText(period.closes_on)}</option>`;
   const counts={all:rows.length,paid:rows.filter(x=>x.status==='paid').length,partial:rows.filter(x=>x.status==='partial').length,unpaid:rows.filter(x=>x.status==='unpaid').length};
-  statusButtons.forEach(b=>{const k=/partially/i.test(b.textContent)?'partial':/unpaid/i.test(b.textContent)?'unpaid':/paid/i.test(b.textContent)&&!/partially/i.test(b.textContent)?'paid':'all';b.textContent=(k==='all'?'Barchasi':k==='paid'?'To‘langan':k==='partial'?'Qisman':'To‘lanmagan')+' ('+counts[k]+')';});
+  statusButtons.forEach((b,i)=>{const k=['all','paid','partial','unpaid'][i]||'all';b.dataset.spState=k;b.textContent=(k==='all'?'Barchasi':k==='paid'?'To‘langan':k==='partial'?'Qisman':'To‘lanmagan')+' ('+counts[k]+')';});
   render();
   search?.addEventListener('input',render);selects[0]?.addEventListener('change',render);
   statusButtons.forEach(b=>b.addEventListener('click',()=>{window.__spPaymentState=b.dataset.spState||'all';render();}));
