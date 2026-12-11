@@ -164,6 +164,119 @@ async function initStudentForm() {
   };
 }
 
+
+async function initStudentImport() {
+  if (window.schoolpayAuthReady) await window.schoolpayAuthReady;
+  const fileInput = $('#student-import-file');
+  const preview = $('#student-import-preview');
+  const status = $('#student-import-status');
+  const importButton = $('#student-import-submit');
+  if (!fileInput || !preview || !status || !importButton) return;
+  let validRows = [];
+  const norm = value => String(value ?? '').trim().toLocaleLowerCase('uz').replace(/[^a-z0-9а-яёўғқҳ]/gi, '');
+  const field = (row, aliases) => {
+    const key = Object.keys(row).find(k => aliases.includes(norm(k)));
+    return key ? String(row[key] ?? '').trim() : '';
+  };
+  fileInput.addEventListener('change', async () => {
+    validRows = [];
+    importButton.disabled = true;
+    preview.innerHTML = '';
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      if (!window.XLSX) throw new Error('Excel kutubxonasi yuklanmadi. Sahifani yangilang.');
+      const workbook = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const raw = window.XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+      if (!raw.length) throw new Error('Faylda ma’lumot qatorlari topilmadi.');
+      const classes = await loadClasses();
+      const classMap = new Map(classes.map(x => [norm(x.name), x.id]));
+      const { data: existing, error } = await db.from('students').select('full_name,class_id');
+      if (error) throw error;
+      const known = new Set((existing || []).map(x => norm(x.full_name) + '|' + x.class_id));
+      const seen = new Set();
+      const checked = raw.map((row, index) => {
+        const className = field(row, ['class','classname','sinf','sinf nomi']);
+        const fullName = field(row, ['fullname','studentname','name','oquvchifish','fio']);
+        const guardianName = field(row, ['parentname','guardianname','parentguardianname','otaonafish','vasiyfish']);
+        const phone = field(row, ['parentphone','guardianphone','phone','telefon','telefonraqam']);
+        const telegram = field(row, ['telegram','telegramusername','telegramuser']);
+        const notes = field(row, ['notes','note','izoh']);
+        const classId = classMap.get(norm(className));
+        const key = norm(fullName) + '|' + classId;
+        let issue = '';
+        if (!className || !classId) issue = 'Sinf topilmadi';
+        else if (!fullName) issue = 'O‘quvchi ismi kiritilmagan';
+        else if (!guardianName) issue = 'Ota-ona ismi kiritilmagan';
+        else if (!phone) issue = 'Telefon raqami kiritilmagan';
+        else if (known.has(key) || seen.has(key)) issue = 'Takroriy o‘quvchi';
+        if (!issue) seen.add(key);
+        return { rowNumber: index + 2, className, fullName, guardianName, phone, telegram, notes, classId, issue };
+      });
+      validRows = checked.filter(x => !x.issue);
+      const invalid = checked.filter(x => x.issue);
+      status.textContent = validRows.length + ' ta importga tayyor, ' + invalid.length + ' ta xato qator. Xatoli qatorlar import qilinmaydi.';
+      preview.innerHTML = '<table class="w-full border-collapse"><thead><tr><th class="p-2 text-left">Qator</th><th class="p-2 text-left">O‘quvchi</th><th class="p-2 text-left">Sinf</th><th class="p-2 text-left">Natija</th></tr></thead><tbody>' +
+        checked.slice(0, 12).map(x => '<tr class="border-t"><td class="p-2">' + x.rowNumber + '</td><td class="p-2">' + esc(x.fullName || '—') + '</td><td class="p-2">' + esc(x.className || '—') + '</td><td class="p-2 ' + (x.issue ? 'text-red-600' : 'text-green-700') + '">' + (x.issue || 'Tayyor') + '</td></tr>').join('') +
+        '</tbody></table>' + (checked.length > 12 ? '<p class="p-2 text-xs text-slate-500">Birinchi 12 qator ko‘rsatildi. Jami ' + checked.length + ' qator.</p>' : '');
+      importButton.disabled = validRows.length === 0;
+    } catch (error) {
+      status.textContent = 'Fayl tekshirilmadi: ' + error.message;
+      importButton.disabled = true;
+    }
+  });
+  importButton.addEventListener('click', async () => {
+    if (!validRows.length) return;
+    importButton.disabled = true;
+    importButton.textContent = 'Import qilinmoqda…';
+    try {
+      const payload = validRows.map(x => ({
+        full_name: x.fullName, class_id: x.classId, guardian_name: x.guardianName,
+        guardian_phone: x.phone, guardian_telegram: x.telegram || null, notes: x.notes || null
+      }));
+      const { data: inserted, error } = await db.from('students').insert(payload).select('id');
+      if (error) throw error;
+      let chargeNote = '';
+      try {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth() - (now.getDate() < 5 ? 1 : 0), 1);
+        const month = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') + '-01';
+        const { data: period, error: periodError } = await db.from('billing_periods').select('id,opens_on').eq('period_month', month).maybeSingle();
+        if (periodError) throw periodError;
+        if (period) {
+          const { data: price, error: priceError } = await db.from('meal_prices').select('amount').lte('effective_from', period.opens_on).order('effective_from', { ascending: false }).limit(1).maybeSingle();
+          if (priceError) throw priceError;
+          if (price && inserted?.length) {
+            const charges = inserted.map(x => ({ student_id: x.id, billing_period_id: period.id, amount_due: price.amount, amount_paid: 0 }));
+            const { error: chargeError } = await db.from('student_charges').insert(charges);
+            if (chargeError) throw chargeError;
+          }
+        } else {
+          const { error: openError } = await db.rpc('open_monthly_billing_period', { p_period_month: month });
+          if (openError && !/No meal price/i.test(openError.message)) throw openError;
+          if (openError) chargeNote = ' Hisob-kitob davri ochilmadi: narx sanasini tekshiring.';
+        }
+      } catch (error) {
+        console.error('Imported students but could not create their charges:', error);
+        chargeNote = ' O‘quvchilar saqlandi, ammo qarzdorlik yozuvlari avtomatik yaratilmagan: ' + error.message;
+      }
+      status.textContent = (inserted?.length || 0) + ' nafar o‘quvchi bazaga qo‘shildi.' + chargeNote;
+      preview.innerHTML = '';
+      fileInput.value = '';
+      validRows = [];
+      toast((inserted?.length || 0) + ' nafar o‘quvchi import qilindi.' + chargeNote, chargeNote ? 'warning' : 'success');
+      importButton.textContent = 'O‘quvchilarni import qilish';
+      setTimeout(() => location.reload(), 1200);
+    } catch (error) {
+      status.textContent = 'Import xatosi: ' + error.message;
+      toast('Import amalga oshmadi: ' + error.message, 'error');
+      importButton.disabled = false;
+      importButton.textContent = 'O‘quvchilarni import qilish';
+    }
+  });
+}
+
 async function initClassDetails() {
   if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
   const tableBody = $('tbody');
@@ -223,5 +336,5 @@ async function initClassDetails() {
 }
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 if (location.pathname.includes('/classes/')) initClassList();
-if (location.pathname.includes('/add-student/')) initStudentForm();
+if (location.pathname.includes('/add-student/')) { initStudentForm(); initStudentImport(); }
 if (location.pathname.includes('/class-details/')) initClassDetails();
