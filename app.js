@@ -157,7 +157,7 @@
   `;
   document.head.append(visualStyle);
   // The mobile backdrop is the first body child; select the actual application wrapper.
-  const appShell = [...document.body.children].find(el => el.classList.contains('min-h-[1024px]'));
+  const appShell = [...document.body.children].find(el => el.hasAttribute('data-stitch-vh') || el.classList.contains('min-h-[1024px]'));
   if (appShell) appShell.dataset.schoolpayShell = 'true';
   // Keep clock live on pages that provide the clock element.
   const updateClock=()=>{
