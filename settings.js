@@ -31,22 +31,4 @@ const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
   localStorage.setItem('schoolpay:theme',document.documentElement.classList.contains('dark')?'dark':'light');
   toast('Sozlamalar ushbu qurilmada saqlandi.','success');
  });
- const inviteButton=$('#admin-invite-submit'),inviteEmail=$('#admin-invite-email'),inviteStatus=$('#admin-invite-status');
- inviteButton?.addEventListener('click',async()=>{
-  const email=inviteEmail?.value.trim().toLowerCase();
-  if(!email)return toast('Yangi administrator emailini kiriting.','error');
-  inviteButton.disabled=true;inviteButton.textContent='Yuborilmoqda…';
-  if(inviteStatus)inviteStatus.textContent='Administrator ruxsati tekshirilmoqda…';
-  try{
-   const {data:{session},error}=await db.auth.getSession();
-   if(error||!session?.access_token)throw error||new Error('Sessiya topilmadi. Qayta kiring.');
-   const response=await fetch('/api/admin-invite',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({email})});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(result.error||'Taklif yuborilmadi.');
-   if(inviteStatus)inviteStatus.textContent=result.message||'Taklif yuborildi.';
-   if(inviteEmail)inviteEmail.value='';
-   toast(result.message||'Taklif yuborildi.','success');
-  }catch(e){if(inviteStatus)inviteStatus.textContent=e.message;toast(e.message,'error');}
-  finally{inviteButton.disabled=false;inviteButton.textContent='Taklif yuborish';}
- });
 })();
