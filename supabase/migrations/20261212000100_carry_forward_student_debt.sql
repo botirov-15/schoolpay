@@ -89,12 +89,14 @@ begin
         updated_at = now()
     from source_balances source
     where old_charge.id = source.id
-    returning old_charge.student_id, source.balance
+    returning old_charge.id
   ),
   totals as (
-    select e.student_id, coalesce(sum(marked.balance), 0)::numeric(14,2) as carry_amount
+    select e.student_id,
+      coalesce(sum(case when marked.id is not null then source.balance else 0 end), 0)::numeric(14,2) as carry_amount
     from eligible e
-    left join marked on marked.student_id = e.student_id
+    left join source_balances source on source.student_id = e.student_id
+    left join marked on marked.id = source.id
     group by e.student_id
   )
   insert into public.student_charges(student_id, billing_period_id, amount_due, amount_paid, carry_forward_in)
