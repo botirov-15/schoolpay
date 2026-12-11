@@ -110,18 +110,6 @@
   window.schoolpayAudio={setMusic:on=>{if(on)startMusic();else stopMusic();},click:clickTone};
   document.addEventListener('click',e=>{if(e.target.closest('button,[role="button"]')&&!e.target.closest('button:disabled'))clickTone();},{capture:true});
   if(storage.get('preferences',{}).backgroundMusic===true)document.addEventListener('pointerdown',()=>startMusic(),{once:true});
-  // Persist the settings that are currently supported by this browser-only preferences panel.
-  const settingsButton=$('#save-settings');
-  if(settingsButton){
-    const sound=$('#setting-payment-sound'), reminder=$('#setting-billing-reminder');
-    const prefs=storage.get('preferences',{});
-    if(sound) sound.checked=prefs.paymentSound!==false;
-    if(reminder) reminder.checked=prefs.billingReminder!==false;
-    settingsButton.addEventListener('click',()=>{
-      storage.set('preferences',{paymentSound:!!sound?.checked,billingReminder:!!reminder?.checked,theme:document.documentElement.classList.contains('dark')?'dark':'light'});
-      toast('Ko‘rinish va bildirishnoma sozlamalari ushbu brauzerda saqlandi.','success');
-    });
-  }
   // Make CSV import input previewable if present.
   $$('input[type="file"]').forEach(input=>input.addEventListener('change',()=>{const f=input.files?.[0];if(f)toast('Fayl tanlandi: '+f.name+'. Importni server/backend bilan yakunlash kerak.');}));
   // Mark all demo data clearly in browser console and footer notice.
