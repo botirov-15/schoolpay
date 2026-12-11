@@ -9,7 +9,7 @@ const money = v => new Intl.NumberFormat('uz-UZ').format(Number(v)||0) + ' UZS';
 const dateText = v => v ? new Date(v+'T00:00:00').toLocaleDateString('uz-UZ') : '—';
 const notify = (m,t='info') => window.schoolpayToast?.(m,t) || alert(m);
 const fail = (e, target) => { console.error(e); if(target) target.innerHTML = '<tr><td colspan="12" class="p-6 text-center text-red-600">Ma’lumotni yuklashda xatolik: '+esc(e.message)+'</td></tr>'; else notify('Xatolik: '+e.message,'error'); };
-const periodMonth = (d=new Date()) => { const x=new Date(d.getFullYear(),d.getMonth()-(d.getDate()<5?1:0),1); return x.toISOString().slice(0,10); };
+const periodMonth = (d=new Date()) => { const x=new Date(d.getFullYear(),d.getMonth()-(d.getDate()<5?1:0),1); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-01'; };
 async function getPeriod(){
   const month=periodMonth();
   let {data,error}=await db.from('billing_periods').select('*').eq('period_month',month).maybeSingle();
