@@ -213,12 +213,16 @@ async function initDashboard(){
    if(classesResult.error)throw classesResult.error;
    if(teachersResult.error)throw teachersResult.error;
    const period=periodResult.data;
-   setCard(0,studentsResult.count||0,'Active students');
-   setCard(1,classesResult.count||0,'Active classes');
-   setCard(2,teachersResult.count||0,'Active teachers');
+   const language=document.documentElement.dataset.schoolpayLanguage||'uz';
+   const locale=language==='en'?'en-US':language==='cyrl'?'uz-Cyrl-UZ':'uz-UZ';
+   const localize=(uz,en)=>language==='en'?en:language==='cyrl'?(window.schoolpayToCyrillic?.(uz)||uz):uz;
+   const formatDate=value=>value?new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(value))?value+'T00:00:00':value).toLocaleDateString(locale):'—';
+   setCard(0,studentsResult.count||0,localize('Faol o‘quvchilar','Active students'));
+   setCard(1,classesResult.count||0,localize('Faol sinflar','Active classes'));
+   setCard(2,teachersResult.count||0,localize('Faol o‘qituvchilar','Active teachers'));
    if(periodLabel)periodLabel.textContent=period
-    ?'Billing period: '+dateText(period.opens_on)+' – '+dateText(period.closes_on)
-    :'No billing period is open for this month';
+    ?localize('Hisob-kitob davri: ','Billing period: ')+formatDate(period.opens_on)+' – '+formatDate(period.closes_on)
+    :localize('Bu oy uchun hisob-kitob davri ochilmagan','No billing period is open for this month');
 
    const chargesPromise=fetchAll('student_charges',
     'student_id,billing_period_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))',
@@ -256,41 +260,40 @@ async function initDashboard(){
     });
     const debtors=[...debtByStudent.values()].sort((a,b)=>b.balance-a.balance);
     const totalDebt=debtors.reduce((sum,x)=>sum+x.balance,0);
-    setCard(4,money(totalDebt),'Outstanding balances across all periods');
+    setCard(4,money(totalDebt),localize('Barcha davrlar bo‘yicha qarzdorlik','Outstanding balances across all periods'));
     if(period){
-     setCard(5,currentCharges.filter(x=>(Number(x.amount_due)||0)>0&&(Number(x.amount_paid)||0)>=(Number(x.amount_due)||0)).length,'Fully paid this period');
-     setCard(6,currentCharges.filter(x=>(Number(x.amount_paid)||0)>0&&(Number(x.amount_paid)||0)<(Number(x.amount_due)||0)).length,'Partially paid this period');
-     setCard(7,currentCharges.filter(x=>(Number(x.amount_due)||0)>0&&(Number(x.amount_paid)||0)<=0).length,'Unpaid this period');
+     setCard(5,currentCharges.filter(x=>(Number(x.amount_due)||0)>0&&(Number(x.amount_paid)||0)>=(Number(x.amount_due)||0)).length,localize('Bu davrda to‘liq to‘laganlar','Fully paid this period'));
+     setCard(6,currentCharges.filter(x=>(Number(x.amount_paid)||0)>0&&(Number(x.amount_paid)||0)<(Number(x.amount_due)||0)).length,localize('Bu davrda qisman to‘laganlar','Partially paid this period'));
+     setCard(7,currentCharges.filter(x=>(Number(x.amount_due)||0)>0&&(Number(x.amount_paid)||0)<=0).length,localize('Bu davrda to‘lamaganlar','Unpaid this period'));
     }else{
-     setCard(5,'—','No billing period is open');
-     setCard(6,'—','No billing period is open');
-     setCard(7,'—','No billing period is open');
+     setCard(5,'—',localize('Hisob-kitob davri ochilmagan','No billing period is open'));
+     setCard(6,'—',localize('Hisob-kitob davri ochilmagan','No billing period is open'));
+     setCard(7,'—',localize('Hisob-kitob davri ochilmagan','No billing period is open'));
     }
     if(debtorBadge)debtorBadge.textContent=String(debtors.length);
     if(debtorBody)debtorBody.innerHTML=debtors.slice(0,6).map(x=>'<tr><td class="px-4 py-3">'+esc(x.student.full_name)+'</td><td class="px-4 py-3">'+esc(x.student.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(x.balance)+'</td><td class="px-4 py-3">In debt</td></tr>').join('')
      ||'<tr><td colspan="4" class="p-5 text-center">No debtors found.</td></tr>';
    }else{
-    setCard(4,'—','Debt data could not be loaded');
-    [5,6,7].forEach(i=>setCard(i,'—','Payment data could not be loaded'));
+    setCard(4,'—',localize('Qarzdorlik ma’lumotlari yuklanmadi','Debt data could not be loaded'));
+    [5,6,7].forEach(i=>setCard(i,'—',localize('To‘lov ma’lumotlari yuklanmadi','Payment data could not be loaded')));
     if(debtorBadge)debtorBadge.textContent='—';
     tableMessage(debtorBody,'Debtor data could not be loaded: '+chargeResult.reason.message,4);
    }
 
    if(paymentResult.status==='fulfilled'){
     const totalCollected=paymentResult.value.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
-    setCard(3,money(totalCollected),'All posted payments');
-   }else setCard(3,'—','Payment totals could not be loaded');
+    setCard(3,money(totalCollected),localize('Barcha qayd etilgan to‘lovlar','All posted payments'));
+   }else setCard(3,'—',localize('To‘lovlar jami hisoblanmadi','Payment totals could not be loaded'));
 
-   if(recentResult.status==='fulfilled'){
-    if(recentResult.value.error)throw recentResult.value.error;
+   if(recentResult.status==='fulfilled'&&!recentResult.value.error){
     const rows=recentResult.value.data||[];
     if(paymentsBody)paymentsBody.innerHTML=rows.map(p=>'<tr><td class="px-4 py-3">'+esc(p.student?.full_name||'—')+'</td><td class="px-4 py-3">'+esc(p.student?.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(p.amount)+'</td><td class="px-4 py-3">'+dateText(p.received_at)+' '+new Date(p.received_at).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})+'</td><td class="px-4 py-3">Posted</td></tr>').join('')
      ||'<tr><td colspan="5" class="p-5 text-center">No payments recorded yet.</td></tr>';
-   }else tableMessage(paymentsBody,'Recent payments could not be loaded: '+recentResult.reason.message,5);
+   }else tableMessage(paymentsBody,'Recent payments could not be loaded.',5);
 
    if(auditResult.status==='fulfilled'&&!auditResult.value.error){
     const rows=auditResult.value.data||[];
-    if(activityFeed)activityFeed.innerHTML=rows.map(a=>'<div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant/50 py-2 last:border-0"><span class="font-medium">'+esc(a.action)+'</span><span class="text-xs text-slate-500">'+esc(a.entity_type)+' · '+new Date(a.created_at).toLocaleString('uz-UZ')+'</span></div>').join('')
+    if(activityFeed)activityFeed.innerHTML=rows.map(a=>'<div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant/50 py-2 last:border-0"><span class="font-medium">'+esc(a.action)+'</span><span class="text-xs text-slate-500">'+esc(a.entity_type)+' · '+new Date(a.created_at).toLocaleString(locale)+'</span></div>').join('')
      ||'<p class="text-sm text-slate-500">No recent administrative activity.</p>';
    }else if(activityFeed)activityFeed.textContent='Activity history is temporarily unavailable.';
 
@@ -307,13 +310,13 @@ async function initDashboard(){
      :'<div class="grid grid-cols-6 gap-2 items-end h-48">'+months.map(m=>{
        const key=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),value=totals.get(key)||0;
        const height=max?Math.max(value>0?5:0,value/max*100):0;
-       const label=m.toLocaleDateString('en-US',{month:'short'});
+       const label=m.toLocaleDateString(locale,{month:'short'});
        return '<div class="h-full flex flex-col justify-end items-center gap-2 min-w-0"><div class="text-[10px] text-light-on-surface-variant text-center">'+(value?money(value):'—')+'</div><div class="w-full flex-1 flex items-end"><div title="'+esc(label)+': '+money(value)+'" class="w-full rounded-t bg-blue-600" style="height:'+height+'%;min-height:'+(value?4:0)+'px"></div></div><span class="text-xs text-light-on-surface-variant">'+esc(label)+'</span></div>';
       }).join('')+'</div>';
    }else if(chart)chart.textContent='Financial analytics are temporarily unavailable.';
 
-   if(dateLabel)dateLabel.textContent=now.toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric'});
-   if(lastUpdated)lastUpdated.textContent='Updated '+now.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+   if(dateLabel)dateLabel.textContent=now.toLocaleDateString(locale,{day:'2-digit',month:'2-digit',year:'numeric'});
+   if(lastUpdated)lastUpdated.textContent=localize('Yangilandi ','Updated ')+now.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   }catch(e){
    console.error('Dashboard load failed:',e);
    if(periodLabel)periodLabel.textContent='Dashboard data could not be loaded';
