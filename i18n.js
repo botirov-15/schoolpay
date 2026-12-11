@@ -72,11 +72,13 @@
     let node;
     while ((node = walker.nextNode())) {
       if (!node.nodeValue.trim()) continue;
-      const key = node.nodeValue.trim();
+      if (node.__schoolpayOriginal === undefined) node.__schoolpayOriginal = node.nodeValue;
+      const original = node.__schoolpayOriginal;
+      const key = original.trim();
       const uz = translations[key];
       if (!uz) continue;
       const rendered = lang === 'cyrl' ? toCyrillic(uz) : uz;
-      node.nodeValue = node.nodeValue.replace(key, rendered);
+      node.nodeValue = original.replace(key, rendered);
     }
     document.querySelectorAll('input[placeholder],button[aria-label],input[aria-label],a[aria-label],title').forEach(el => {
       const attr = el.tagName === 'TITLE' ? 'textContent' : (el.hasAttribute('placeholder') ? 'placeholder' : 'aria-label');
