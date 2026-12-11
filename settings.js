@@ -1,5 +1,5 @@
 const db=window.schoolpaySupabase;
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
 const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
 (async()=>{
  try{
