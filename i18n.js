@@ -165,7 +165,7 @@
       if (node.__schoolpayOriginal === undefined) node.__schoolpayOriginal = node.nodeValue;
       const original = node.__schoolpayOriginal;
       const key = original.trim();
-      const countSuffix = key.match(/^(.*?)(\\s+\\(\\d+\\))$/);
+      const countSuffix = key.match(/^(.*?)(\s+\(\d+\))$/);
       const baseKey = countSuffix ? countSuffix[1] : key;
       const suffix = countSuffix ? countSuffix[2] : '';
       if (lang === 'en') {
