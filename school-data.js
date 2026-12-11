@@ -74,18 +74,36 @@ async function initStudentForm() {
     }
     const submit = $('button[type="submit"]', form);
     if (submit) { submit.disabled = true; submit.textContent = 'Saqlanmoqda...'; }
-    const { error } = await db.from('students').insert({
+    const { data: createdStudent, error } = await db.from('students').insert({
       full_name: nameInput.value.trim(), class_id: classSelect.value,
       guardian_name: guardianInput.value.trim(), guardian_phone: phoneInput.value.trim(),
       guardian_telegram: telegramInput?.value.trim() || null, notes: notesInput?.value.trim() || null
-    });
+    }).select('id').single();
     if (submit) { submit.disabled = false; submit.textContent = 'Save Student'; }
     if (error) { toast('O‘quvchi saqlanmadi: ' + error.message, 'error'); return; }
+    let chargeWarning = '';
+    try {
+      const now = new Date(), start = new Date(now.getFullYear(), now.getMonth() - (now.getDate() < 5 ? 1 : 0), 1);
+      const month = start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-01';
+      const {data: period, error: periodError} = await db.from('billing_periods').select('id,opens_on').eq('period_month',month).maybeSingle();
+      if (periodError) throw periodError;
+      if (period) {
+        const {data: price, error: priceError} = await db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle();
+        if (priceError) throw priceError;
+        if (price) {
+          const {error: chargeError} = await db.from('student_charges').insert({student_id:createdStudent.id,billing_period_id:period.id,amount_due:price.amount,amount_paid:0});
+          if (chargeError) throw chargeError;
+        }
+      } else {
+        const {error: openError} = await db.rpc('open_monthly_billing_period',{p_period_month:month});
+        if (openError && !/No meal price/i.test(openError.message)) throw openError;
+      }
+    } catch (chargeError) { console.error(chargeError); chargeWarning = ' Lekin joriy davr qarzi avtomatik yaratilmagan: '+chargeError.message; }
     const box = $('#save-success'); box.classList.remove('hidden');
     const successText = box.querySelectorAll('span')[1]; if (successText) successText.textContent = 'O‘quvchi Supabase bazasiga muvaffaqiyatli saqlandi.';
     form.reset();
     if (wantedClass && classSelect.querySelector(`option[value="${CSS.escape(wantedClass)}"]`)) classSelect.value = wantedClass;
-    toast('O‘quvchi bazaga qo‘shildi.', 'success');
+    toast('O‘quvchi bazaga qo‘shildi.' + chargeWarning, chargeWarning ? 'warning' : 'success');
   };
 }
 
