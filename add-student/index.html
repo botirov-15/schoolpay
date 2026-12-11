@@ -201,6 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="inline-flex items-center p-1 rounded bg-light-surface-container-low border border-light-outline-variant">
             <button type="button" id="lang-uz" onclick="setLang(&#39;uz&#39;)" class="px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container">UZ</button>
             <button type="button" id="lang-uz-cyrl" onclick="setLang(&#39;cyrl&#39;)" class="px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant">ЎЗ</button>
+            <button type="button" id="lang-en" onclick="setLang(&#39;en&#39;)" class="px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant">EN</button>
           </div>
         </div>
       </header>
@@ -283,9 +284,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('mobile-backdrop').classList.toggle('hidden');
     }
     function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+      const active = 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container';
+      const idle = 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl'), en = document.getElementById('lang-en');
+      if (uz) uz.className = lang === 'uz' ? active : idle;
+      if (cyrl) cyrl.className = lang === 'cyrl' ? active : idle;
+      if (en) en.className = lang === 'en' ? active : idle;
     }
     setInterval(() => {
       const n = new Date(), p = x => String(x).padStart(2, '0');
