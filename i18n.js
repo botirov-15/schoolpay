@@ -77,6 +77,8 @@
     'Bu sinfda hali o‘quvchi yo‘q.':'No students in this class yet.',
     'Narxlar tarixi hozircha bo‘sh.':'No price history yet.'
   };
+  // Reverse the static English -> Uzbek dictionary so dynamic Uzbek labels can return to English.
+  const englishFromUzbek = Object.fromEntries(Object.entries(translations).map(([english, uzbek]) => [uzbek, english]));
   const toCyrillic = (s) => {
     const pairs = [['o‘','ў'],['g‘','ғ'],['sh','ш'],['ch','ч'],['yo','ё'],['yu','ю'],['ya','я'],['ye','е'],['ng','нг']];
     let value = s;
@@ -95,7 +97,7 @@
       const original = node.__schoolpayOriginal;
       const key = original.trim();
       if (lang === 'en') {
-        node.nodeValue = original.replace(key, dynamicEnglish[key] || key);
+        node.nodeValue = original.replace(key, dynamicEnglish[key] || englishFromUzbek[key] || key);
         continue;
       }
       const uz = translations[key];
@@ -109,7 +111,7 @@
       const prop='__schoolpayOriginal_'+attr;
       if(el[prop]===undefined)el[prop]=current;
       const value=el[prop];
-      if(lang==='en'){el[attr]=dynamicEnglish[value]||value;return;}
+      if(lang==='en'){el[attr]=dynamicEnglish[value]||englishFromUzbek[value]||value;return;}
       if(translations[value])el[attr]=lang==='cyrl'?toCyrillic(translations[value]):translations[value];
     });
     document.documentElement.lang = lang === 'cyrl' ? 'uz-Cyrl' : lang === 'en' ? 'en' : 'uz';
