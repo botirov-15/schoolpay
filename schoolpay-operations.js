@@ -19,7 +19,7 @@ const playPaymentSound = () => {
     osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.16);
   }catch(e){console.warn('Payment sound unavailable',e);}
 };
-const fail = (e, target) => { console.error(e); if(target) target.innerHTML = '<tr><td colspan="12" class="p-6 text-center text-red-600">Ma’lumotni yuklashda xatolik: '+esc(e.message)+'</td></tr>'; else notify('Xatolik: '+e.message,'error'); };
+const fail = (e, target, columns=12) => { console.error(e); if(target) target.innerHTML = '<tr><td colspan="'+columns+'" class="p-6 text-center text-red-600">Ma’lumotni yuklashda xatolik: '+esc(e.message)+'</td></tr>'; else notify('Xatolik: '+e.message,'error'); };
 const periodMonth = (d=new Date()) => { const x=new Date(d.getFullYear(),d.getMonth()-(d.getDate()<5?1:0),1); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-01'; };
 async function getPeriod(){
   const month=periodMonth();
@@ -56,33 +56,38 @@ async function initPayments(){
  const search=controls.find(x=>x.type==='search');
  const selects=controls.filter(x=>x.tagName==='SELECT');
  const classSelect=selects[0],periodSelect=selects[1];
- const statusButtons=$$('main button').filter(b=>/^(All|Paid|Partially Paid|Unpaid|Barchasi|To‘langan|Qisman|To‘lanmagan)/i.test(b.textContent.trim()));
+ const statusButtons=$('main button').filter(b=>/^(All|Paid|Partially Paid|Unpaid|Carried|Barchasi|To‘langan|Qisman|To‘lanmagan|Ko‘chirilgan)/i.test(b.textContent.trim()));
  const fee=$('main > div span.font-mono');
  const dialog=$('#payment-entry-modal');
  if(dialog)dialog.innerHTML=`<form id="sp-payment-form" method="dialog" class="flex flex-col gap-4"><header class="flex justify-between"><div><h2 class="text-xl font-semibold">To‘lovni qayd etish</h2><p id="sp-pay-student" class="text-sm text-slate-500"></p></div><button type="button" id="sp-pay-close">✕</button></header><div class="rounded bg-slate-50 p-3 text-sm"><div class="flex justify-between"><span>Qarz qoldig‘i:</span><b id="sp-pay-due"></b></div></div><label class="flex flex-col gap-1 text-sm">To‘lov summasi (UZS)<input id="sp-pay-amount" type="number" min="1" step="1" required class="rounded border p-2"></label><label class="flex flex-col gap-1 text-sm">To‘lov usuli<select id="sp-pay-method" class="rounded border p-2"><option value="cash">Naqd</option><option value="click">Click</option><option value="payme">Payme</option><option value="bank">Bank</option><option value="other">Boshqa</option></select></label><label class="flex flex-col gap-1 text-sm">Izoh<input id="sp-pay-note" maxlength="500" class="rounded border p-2"></label><footer class="flex justify-end gap-2"><button type="button" id="sp-pay-cancel" class="rounded border px-4 py-2">Bekor qilish</button><button type="submit" class="rounded bg-blue-700 text-white px-4 py-2">Saqlash</button></footer></form>`;
- let rows=[],periods=[],period=null,current=null,last={};
+ let rows=[],periods=[],period=null,current=null,last={},periodLoadVersion=0;
+ window.__spPaymentState='all';
  const render=()=>{
   const q=(search?.value||'').toLocaleLowerCase('uz'),cls=classSelect?.value||'',state=window.__spPaymentState||'all';
-  const filtered=rows.filter(r=>(!q||r.student.full_name.toLocaleLowerCase('uz').includes(q)||r.student.guardian_phone?.includes(q))&&(!cls||r.student.class_id===cls)&&(!state||state==='all'||r.status===state));
+  const filtered=rows.filter(r=>{const student=r.student;const searchable=[student.full_name,student.guardian_name,student.guardian_phone,student.class?.name].filter(Boolean).join(' ').toLocaleLowerCase('uz');return (!q||searchable.includes(q))&&(!cls||student.class_id===cls)&&(!state||state==='all'||r.status===state);});
   tbody.innerHTML=filtered.map(r=>`<tr><td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id=${r.student.id}">${esc(r.student.full_name)}</a></td><td class="px-4 py-3">${esc(r.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.carry_forward_in||0)))}</td><td class="px-4 py-3 text-right">${money(r.carry_forward_in||0)}</td><td class="px-4 py-3 text-right">${money(r.amount_paid)}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0)))}</td><td class="px-4 py-3">${r.status==='carried'?'Keyingi oyga ko‘chirilgan':r.status==='paid'?'To‘langan':r.status==='partial'?'Qisman':'To‘lanmagan'}</td><td class="px-4 py-3">${dateText(r.last_payment?.received_at)}</td><td class="px-4 py-3 text-right">${Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0))<=0?'—':`<button data-pay="${r.id}" class="rounded bg-blue-700 px-3 py-1.5 text-white">To‘lov</button>`} ${r.last_payment&&r.status!=='carried'?`<button data-reverse="${r.last_payment.id}" class="rounded border px-2 py-1.5">Tuzatish</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="p-6 text-center text-slate-500">Tanlangan davr uchun to‘lov yozuvlari topilmadi.</td></tr>';
-  statusButtons.forEach(b=>{const key=b.dataset.spState||(/partially|qisman/i.test(b.textContent)?'partial':/unpaid|to‘lanmagan/i.test(b.textContent)?'unpaid':/paid|to‘langan/i.test(b.textContent)?'paid':'all');b.classList.toggle('bg-light-primary-container',key===state);});
+  statusButtons.forEach(b=>{const key=b.dataset.spState||(/carried|ko‘chirilgan/i.test(b.textContent)?'carried':/partially|qisman/i.test(b.textContent)?'partial':/unpaid|to‘lanmagan/i.test(b.textContent)?'unpaid':/paid|to‘langan/i.test(b.textContent)?'paid':'all');const active=key===state;b.classList.toggle('bg-light-primary-container',active);b.classList.toggle('text-light-on-primary-container',active);b.classList.toggle('bg-light-surface-container-low',!active);b.classList.toggle('text-light-on-surface-variant',!active);});
  };
  const loadPeriod=async id=>{
+  const requestVersion=++periodLoadVersion;
   period=periods.find(x=>x.id===id)||null;rows=[];last={};
+  tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center">To‘lovlar yuklanmoqda…</td></tr>';
   if(!period){if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center">Hisob-kitob davri mavjud emas. Avval Narxlar bo‘limida narx kiriting.</td></tr>';return;}
   const [{data:charges,error},{data:price,error:priceError},{data:payments,error:paymentError}]=await Promise.all([
-   db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,status,student:students(id,full_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('created_at',{ascending:false}),
+   db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,status,student:students(id,full_name,guardian_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('created_at',{ascending:false}),
    db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle(),
-   db.from('payments').select('id,student_id,amount,method,received_at').eq('billing_period_id',period.id).eq('status','posted').order('received_at',{ascending:false})
+   db.from('payments').select('id,student_id,amount,method,received_at').eq('billing_period_id',period.id).eq('status','posted').order('received_at',{ascending:false}).order('id',{ascending:false})
   ]);
   if(error)throw error;if(priceError)throw priceError;if(paymentError)throw paymentError;
+  if(requestVersion!==periodLoadVersion)return;
   (payments||[]).forEach(p=>{if(!last[p.student_id])last[p.student_id]=p;});
   rows=(charges||[]).filter(c=>c.student).map(c=>({...c,last_payment:last[c.student_id]}));
   if(fee)fee.textContent=price?money(price.amount):'Narx yo‘q';
   const label=$('#billing-period-label');
   if(label)label.textContent='Hisob-kitob davri: '+dateText(period.opens_on)+' – '+dateText(period.closes_on);
-  const counts={all:rows.length,paid:rows.filter(x=>x.status==='paid').length,partial:rows.filter(x=>x.status==='partial').length,unpaid:rows.filter(x=>x.status==='unpaid').length};
-  statusButtons.forEach((b,i)=>{const k=['all','paid','partial','unpaid'][i]||'all';b.dataset.spState=k;b.textContent=(k==='all'?'Barchasi':k==='paid'?'To‘langan':k==='partial'?'Qisman':'To‘lanmagan')+' ('+counts[k]+')';});
+  const counts={all:rows.length,paid:rows.filter(x=>x.status==='paid').length,partial:rows.filter(x=>x.status==='partial').length,unpaid:rows.filter(x=>x.status==='unpaid').length,carried:rows.filter(x=>x.status==='carried').length};
+  const labels={all:'Barchasi',paid:'To‘langan',partial:'Qisman',unpaid:'To‘lanmagan',carried:'Ko‘chirilgan'};
+  statusButtons.forEach((b,i)=>{const k=['all','paid','partial','unpaid','carried'][i]||'all';b.dataset.spState=k;b.textContent=labels[k]+' ('+counts[k]+')';});
   render();
  };
  try{
@@ -102,9 +107,9 @@ async function initPayments(){
   if(periodSelect)periodSelect.value=selected;
   if(selected)await loadPeriod(selected);
   else {if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center">Joriy hisob-kitob davri uchun narx belgilanmagan. Narxlar bo‘limida sanani va narxni tekshiring.</td></tr>';}
-  search?.addEventListener('input',render);classSelect?.addEventListener('change',render);
-  periodSelect?.addEventListener('change',async()=>{try{await loadPeriod(periodSelect.value);}catch(e){fail(e,tbody);}});
-  statusButtons.forEach(b=>b.addEventListener('click',()=>{window.__spPaymentState=b.dataset.spState||'all';render();}));
+  if(search)search.oninput=render;if(classSelect)classSelect.onchange=render;
+  if(periodSelect)periodSelect.onchange=async()=>{try{await loadPeriod(periodSelect.value);}catch(e){fail(e,tbody,9);}};
+  statusButtons.forEach(b=>{b.onclick=()=>{window.__spPaymentState=b.dataset.spState||'all';render();};});
   tbody.addEventListener('click',async e=>{
    const reverse=e.target.closest('[data-reverse]');
    if(reverse){
@@ -138,7 +143,7 @@ async function initPayments(){
    }catch(err){notify(err.message,'error');}
    finally{btn.disabled=false;btn.textContent='Saqlash';}
   });
- }catch(e){fail(e,tbody);}
+ }catch(e){fail(e,tbody,9);}
 }
 async function initTeachers(){
  const grid=$$('main > section.grid').at(-1); if(!grid)return;
