@@ -113,6 +113,20 @@
     'Dashboard data could not be loaded':'Boshqaruv paneli ma’lumotlari yuklanmadi'
   };
   const dynamicEnglish = {
+    'O‘quvchi ismini qidiring...':'Search student name...',
+    'Ko‘chirilgan':'Carried forward',
+    'Keyingi oyga ko‘chirilgan':'Carried forward',
+    'Qarz qoldig‘i:':'Outstanding balance:',
+    'To‘lov summasi (UZS)':'Payment amount (UZS)',
+    'To‘lov usuli':'Payment method',
+    'Izoh':'Note',
+    'Naqd':'Cash',
+    'Boshqa':'Other',
+    'To‘lov':'Record payment',
+    'To‘lov summasini tekshiring.':'Please check the payment amount.',
+    'To‘lov bekor qilindi.':'Payment reversed.',
+    'Tuzatish sababi kamida 5 belgidan iborat bo‘lishi kerak.':'The reversal reason must contain at least 5 characters.',
+    'Ushbu to‘lovni bekor qilish sababi (kamida 5 belgi):':'Reason for reversing this payment (at least 5 characters):',
     'To‘langan':'Paid','Qisman':'Partial','To‘lanmagan':'Unpaid','Barchasi':'All',
     'Qarzdorlar yo‘q.':'No debtors found.','Hozircha to‘lov yo‘q.':'No payments recorded yet.',
     'Hozircha to‘lovlar tarixi mavjud emas.':'No payment history yet.','Audit yozuvlari hali mavjud emas.':'No audit records yet.',
@@ -151,14 +165,18 @@
       if (node.__schoolpayOriginal === undefined) node.__schoolpayOriginal = node.nodeValue;
       const original = node.__schoolpayOriginal;
       const key = original.trim();
+      const countSuffix = key.match(/^(.*?)(\\s+\\(\\d+\\))$/);
+      const baseKey = countSuffix ? countSuffix[1] : key;
+      const suffix = countSuffix ? countSuffix[2] : '';
       if (lang === 'en') {
-        node.nodeValue = original.replace(key, dynamicEnglish[key] || englishFromUzbek[key] || key);
+        const translated = dynamicEnglish[baseKey] || englishFromUzbek[baseKey] || baseKey;
+        node.nodeValue = original.replace(key, translated + suffix);
         continue;
       }
-      const uz = translations[key] || (englishFromUzbek[key] ? key : null);
+      const uz = translations[baseKey] || (englishFromUzbek[baseKey] ? baseKey : null);
       if (!uz) continue;
       const rendered = lang === 'cyrl' ? toCyrillic(uz) : uz;
-      node.nodeValue = original.replace(key, rendered);
+      node.nodeValue = original.replace(key, rendered + suffix);
     }
     document.querySelectorAll('input[placeholder],button[aria-label],input[aria-label],a[aria-label],title').forEach(el => {
       const attr = el.tagName === 'TITLE' ? 'textContent' : (el.hasAttribute('placeholder') ? 'placeholder' : 'aria-label');
