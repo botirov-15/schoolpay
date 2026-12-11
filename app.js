@@ -1,6 +1,6 @@
 /* SchoolPay shared UI runtime.
- * This is a frontend-only preview layer. It is NOT an authentication system
- * and must not be used to store real student/guardian/financial information.
+ * Authentication and database authorization are handled separately by Supabase
+ * Auth and Row Level Security. This file provides shared browser UI behavior only.
  */
 (() => {
   'use strict';
