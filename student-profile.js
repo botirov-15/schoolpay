@@ -1,7 +1,7 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './supabase-config.js';
 const db=window.schoolpaySupabase||createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>new Intl.NumberFormat('uz-UZ').format(Number(v)||0)+' UZS';
 const dt=v=>v?new Date(v).toLocaleDateString('uz-UZ'):'—';
@@ -28,7 +28,7 @@ async function init(){
   const status=balance<=0?'To‘langan':currentCharge?.status==='partial'?'Qisman to‘langan':'Qarzdor';
   const badge=$('main h1')?.parentElement?.querySelector('span');if(badge)badge.textContent=status;
   const subtitle=$('main h1')?.closest('section')?.querySelector('p');if(subtitle)subtitle.textContent=(s.class?.name||'Sinf yo‘q')+' · Ota-ona: '+(s.guardian_name||'—')+' · '+(s.guardian_phone||'—')+' · '+(s.guardian_telegram||'');
-  const kpis=$$('main section .grid article, main section > div.grid > div');
+  const kpis=all('main section .grid article, main section > div.grid > div');
   const metricCards=$$('main > section:first-of-type .grid > div');
   if(metricCards[0]){const ps=metricCards[0].querySelectorAll('p');if(ps[1])ps[1].textContent=money(balance);if(ps[2])ps[2].textContent=currentCharge?'Joriy davr + eski qarzlar':'Hisob-kitob davri ochilmagan';}
   if(metricCards[1]){const ps=metricCards[1].querySelectorAll('p');if(ps[1])ps[1].textContent=money(paid);if(ps[2])ps[2].textContent=allPayments.length?('Oxirgi to‘lov: '+dt(allPayments[0].received_at)):'To‘lov tarixi yo‘q';}
