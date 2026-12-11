@@ -189,6 +189,7 @@ async function initDebtors(){
   if(selects[0])selects[0].innerHTML='<option value="">Barcha sinflar</option>'+classes.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
   const stats=$$('main > section.grid article');
   const total=rows.reduce((n,x)=>n+x.current+x.previous,0);
+  const summary=$('#debtors-summary');if(summary)summary.textContent=rows.length+' nafar qarzdor · '+money(total)+' jami qarz';
   if(stats[0]){const ps=stats[0].querySelectorAll('p');if(ps[1])ps[1].textContent=rows.length+' nafar';if(ps[2])ps[2].textContent=rows.filter(x=>x.current+x.previous>0).length+' qarzdor';}
   if(stats[1]){const ps=stats[1].querySelectorAll('p');if(ps[1])ps[1].textContent=money(total);if(ps[2])ps[2].textContent='Joriy va oldingi davrlar jami';}
   if(stats[2]){const ps=stats[2].querySelectorAll('p');if(ps[1])ps[1].textContent=money(Math.max(0,...rows.map(x=>x.current+x.previous)));if(ps[2])ps[2].textContent='Eng katta umumiy qarz';}
