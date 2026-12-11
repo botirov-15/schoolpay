@@ -435,10 +435,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </article>
         </section>
 
-        <!-- Analytics placeholder until enough verified payment data exists -->
-        <section class="rounded-md border border-light-outline-variant/60 bg-light-surface-container-lowest p-gutter-lg shadow-sm">
-          <h2 class="font-headline text-headline-sm text-light-on-surface">Moliyaviy tahlil</h2>
-          <p class="mt-2 text-sm text-light-on-surface-variant">Grafiklar haqiqiy to‘lovlar bazada paydo bo‘lgandan keyin shakllanadi. Hozircha demo statistika ko‘rsatilmaydi.</p>
+        <section id="financial-analytics" class="rounded-md border border-light-outline-variant/60 bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h2 class="font-headline text-headline-sm text-light-on-surface">Moliyaviy tahlil</h2><p class="mt-1 text-sm text-light-on-surface-variant">Oxirgi 6 oyda tushgan haqiqiy to‘lovlar</p></div>
+            <span class="text-xs text-light-on-surface-variant">Faqat tasdiqlangan to‘lovlar</span>
+          </div>
+          <div id="financial-analytics-chart" class="mt-5 min-h-40"></div>
         </section>
 
         <!-- Debtor Overview & Recent Payments -->
