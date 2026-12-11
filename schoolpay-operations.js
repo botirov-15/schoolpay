@@ -240,9 +240,9 @@ async function initDashboard(){
     .select('id,action,entity_type,entity_id,details,created_at')
     .order('created_at',{ascending:false}).limit(6);
    const analyticsStart=new Date(now.getFullYear(),now.getMonth()-5,1);
-   const analyticsPromise=db.from('payments').select('amount,received_at')
-    .eq('status','posted').gte('received_at',analyticsStart.toISOString())
-    .lte('received_at',now.toISOString()).order('received_at',{ascending:true});
+   const analyticsPromise=fetchAll('payments','amount,received_at',
+    q=>q.eq('status','posted').gte('received_at',analyticsStart.toISOString())
+     .lte('received_at',now.toISOString()).order('received_at',{ascending:true}));
    const [chargeResult,paymentResult,recentResult,auditResult,analyticsResult]=await Promise.allSettled([
     chargesPromise,paymentsPromise,recentPromise,auditPromise,analyticsPromise
    ]);
@@ -292,44 +292,44 @@ async function initDashboard(){
     const rows=recentResult.value.data||[];
     if(paymentsBody)paymentsBody.innerHTML=rows.map(p=>'<tr><td class="px-4 py-3">'+esc(p.student?.full_name||'—')+'</td><td class="px-4 py-3">'+esc(p.student?.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(p.amount)+'</td><td class="px-4 py-3">'+formatDate(p.received_at)+' '+new Date(p.received_at).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'})+'</td><td class="px-4 py-3">'+esc(localize('Qayd etilgan','Posted'))+'</td></tr>').join('')
      ||'<tr><td colspan="5" class="p-5 text-center">'+esc(localize('Hozircha to‘lovlar yo‘q.','No payments recorded yet.'))+'</td></tr>';
-   }else tableMessage(paymentsBody,'Recent payments could not be loaded.',5);
+   }else tableMessage(paymentsBody,localize('So‘nggi to‘lovlarni yuklab bo‘lmadi.','Recent payments could not be loaded.'),5);
 
    if(auditResult.status==='fulfilled'&&!auditResult.value.error){
     const rows=auditResult.value.data||[];
     if(activityFeed)activityFeed.innerHTML=rows.map(a=>'<div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant/50 py-2 last:border-0"><span class="font-medium">'+esc(a.action)+'</span><span class="text-xs text-slate-500">'+esc(a.entity_type)+' · '+new Date(a.created_at).toLocaleString(locale)+'</span></div>').join('')
-     ||'<p class="text-sm text-slate-500">No recent administrative activity.</p>';
-   }else if(activityFeed)activityFeed.textContent='Activity history is temporarily unavailable.';
+     ||'<p class="text-sm text-slate-500">'+esc(localize('Hozircha boshqaruv harakatlari yo‘q.','No recent administrative activity.'))+'</p>';
+   }else if(activityFeed)activityFeed.textContent=localize('Faoliyat tarixi vaqtincha mavjud emas.','Activity history is temporarily unavailable.');
 
-   if(analyticsResult.status==='fulfilled'&&!analyticsResult.value.error){
+   if(analyticsResult.status==='fulfilled'){
     const months=Array.from({length:6},(_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1));
     const totals=new Map(months.map(m=>[m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),0]));
-    (analyticsResult.value.data||[]).forEach(p=>{
+    (analyticsResult.value||[]).forEach(p=>{
      const d=new Date(p.received_at),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
      if(totals.has(key))totals.set(key,totals.get(key)+(Number(p.amount)||0));
     });
     const max=Math.max(0,...totals.values());
     if(chart)chart.innerHTML=max===0
-     ?'<p class="rounded-md bg-light-surface-container-low p-6 text-center text-sm text-light-on-surface-variant">No posted payments available for the chart yet.</p>'
+     ?'<p class="rounded-md bg-light-surface-container-low p-6 text-center text-sm text-light-on-surface-variant">'+esc(localize('Grafik uchun hozircha to‘lovlar yo‘q.','No posted payments available for the chart yet.'))+'</p>'
      :'<div class="grid grid-cols-6 gap-2 items-end h-48">'+months.map(m=>{
        const key=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),value=totals.get(key)||0;
        const height=max?Math.max(value>0?5:0,value/max*100):0;
        const label=m.toLocaleDateString(locale,{month:'short'});
        return '<div class="h-full flex flex-col justify-end items-center gap-2 min-w-0"><div class="text-[10px] text-light-on-surface-variant text-center">'+(value?money(value):'—')+'</div><div class="w-full flex-1 flex items-end"><div title="'+esc(label)+': '+money(value)+'" class="w-full rounded-t bg-blue-600" style="height:'+height+'%;min-height:'+(value?4:0)+'px"></div></div><span class="text-xs text-light-on-surface-variant">'+esc(label)+'</span></div>';
       }).join('')+'</div>';
-   }else if(chart)chart.textContent='Financial analytics are temporarily unavailable.';
+   }else if(chart)chart.textContent=localize('Moliyaviy tahlil vaqtincha mavjud emas.','Financial analytics are temporarily unavailable.');
 
    if(dateLabel)dateLabel.textContent=now.toLocaleDateString(locale,{day:'2-digit',month:'2-digit',year:'numeric'});
    if(lastUpdated)lastUpdated.textContent=localize('Yangilandi ','Updated ')+now.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   }catch(e){
    console.error('Dashboard load failed:',e);
-   if(periodLabel)periodLabel.textContent='Boshqaruv paneli ma’lumotlarini yuklab bo‘lmadi';
-   [0,1,2,3,4,5,6,7].forEach(i=>setCard(i,'—','Ma’lumot yuklanmadi'));
-   tableMessage(debtorBody,'Qarzdorlik ma’lumotlarini yuklab bo‘lmadi.',4);
-   tableMessage(paymentsBody,'To‘lovlar ma’lumotlarini yuklab bo‘lmadi.',5);
-   if(activityFeed)activityFeed.textContent='Faoliyat tarixi vaqtincha mavjud emas.';
-   if(chart)chart.textContent='Moliyaviy tahlil vaqtincha mavjud emas.';
+   if(periodLabel)periodLabel.textContent=localize('Boshqaruv paneli ma’lumotlarini yuklab bo‘lmadi','Dashboard data could not be loaded');
+   [0,1,2,3,4,5,6,7].forEach(i=>setCard(i,'—',localize('Ma’lumot yuklanmadi','Data could not be loaded')));
+   tableMessage(debtorBody,localize('Qarzdorlik ma’lumotlarini yuklab bo‘lmadi.','Debt data could not be loaded.'),4);
+   tableMessage(paymentsBody,localize('To‘lovlar ma’lumotlarini yuklab bo‘lmadi.','Payment data could not be loaded.'),5);
+   if(activityFeed)activityFeed.textContent=localize('Faoliyat tarixi vaqtincha mavjud emas.','Activity history is temporarily unavailable.');
+   if(chart)chart.textContent=localize('Moliyaviy tahlil vaqtincha mavjud emas.','Financial analytics are temporarily unavailable.');
    if(debtorBadge)debtorBadge.textContent='—';
-   notify('Dashboard ma’lumotlarini yuklashda xatolik: '+(e.message||'Unknown error'),'error');
+   notify(localize('Dashboard ma’lumotlarini yuklashda xatolik: ','Dashboard loading error: ')+(e.message||'Unknown error'),'error');
   }finally{
    if(refreshButton){refreshButton.disabled=false;refreshButton.removeAttribute('aria-busy');refreshButton.classList.remove('opacity-60');}
    loadInProgress=false;
