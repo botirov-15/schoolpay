@@ -260,14 +260,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-wrap items-center gap-gutter-lg">
             <div class="flex items-center gap-2 text-light-on-surface">
               <span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span>
-              <span class="font-mono text-mono-md tabular-nums">08/12/2026</span>
+              <span id="live-date" class="font-mono text-mono-md tabular-nums">--/--/----</span>
             </div>
             <div class="flex items-center gap-2 text-light-on-surface">
               <span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span>
-              <span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span>
+              <span id="live-clock" class="font-mono text-mono-md tabular-nums">--:--:--</span>
             </div>
           </div>
-          <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">Sinflar va o‘quvchilar soni bazadan olinadi</span>
+          <span id="class-summary" class="font-label text-label-md text-light-on-surface-variant tabular-nums">Sinflar bazadan yuklanadi</span>
         </div>
       </div>
 
@@ -281,7 +281,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button id="create-class" type="button" class="rounded bg-light-primary-container px-4 py-2 text-light-on-primary-container font-label text-label-md">+ Sinf qo‘shish</button>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-              <input type="search" placeholder="Search class or teacher..." class="pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:ring-2 focus:ring-light-primary-container/20 focus:outline-none">
+              <input type="search" id="class-search" aria-label="Sinf yoki sinf rahbarini qidirish" placeholder="Sinf yoki sinf rahbarini qidiring..." class="pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:ring-2 focus:ring-light-primary-container/20 focus:outline-none">
             </div>
           </div>
         </div>
@@ -308,7 +308,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const n = new Date(), p = x => String(x).padStart(2, '0');
       const el = document.getElementById('live-clock');
       if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
+    };\n    updateClassClock();\n    setInterval(updateClassClock, 1000);
   </script>
 
 
