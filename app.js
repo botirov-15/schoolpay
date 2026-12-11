@@ -99,8 +99,9 @@
     }
   `;
   document.head.append(visualStyle);
-  const appShell = document.body.firstElementChild;
-  if (appShell && appShell.classList.contains('min-h-[1024px]')) appShell.dataset.schoolpayShell = 'true';
+  // The mobile backdrop is the first body child; select the actual application wrapper.
+  const appShell = [...document.body.children].find(el => el.classList.contains('min-h-[1024px]'));
+  if (appShell) appShell.dataset.schoolpayShell = 'true';
   // Keep clock live on pages that provide the clock element.
   const updateClock=()=>{ const el=$('#live-clock'); if(el){ const d=new Date(); el.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':'); } };
   updateClock(); setInterval(updateClock,1000);
