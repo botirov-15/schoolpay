@@ -51,43 +51,7 @@
   if(typeof originalSetLang==='function') originalSetLang(savedLanguage);
   // Restore theme preference.
   const theme=storage.get('theme','light'); if(theme==='dark') document.documentElement.classList.add('dark');
-  // Generic search filtering for visible rows/cards.
-  $$('input[type="search"],input[placeholder*="Search"],input[placeholder*="search"]').forEach(input=>{
-    input.addEventListener('input',()=>{
-      const q=input.value.trim().toLocaleLowerCase();
-      const container=input.closest('main')||document;
-      const rows=$$('tbody tr',container);
-      if(rows.length){ rows.forEach(row=>row.hidden=!row.textContent.toLocaleLowerCase().includes(q)); return; }
-      const cards=$$('main [data-searchable], main .grid > section, main .grid > a',container);
-      cards.forEach(card=>card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q));
-    });
-  });
-  // Student form: store only in this browser for preview purposes.
-  const studentForm=$('form[onsubmit*="save-success"]');
-  if(studentForm){ studentForm.onsubmit=e=>{
-    e.preventDefault(); const f=[...studentForm.querySelectorAll('input,select,textarea')];
-    const vals=f.map(x=>x.value.trim());
-    if(!vals[0]||!vals[1]||!vals[2]||!vals[3]){toast('Majburiy maydonlarni to‘ldiring.','error');return;}
-    const students=storage.get('students',[]); students.push({id:Date.now(),name:vals[0],className:vals[1],guardian:vals[2],phone:vals[3],telegram:vals[4],notes:vals[5],paid:0,createdAt:new Date().toISOString()}); storage.set('students',students);
-    const box=$('#save-success'); if(box) box.classList.remove('hidden'); toast('O‘quvchi ushbu brauzer xotirasiga qo‘shildi.','success'); studentForm.reset();
-  }; }
-  // Save a preview payment from the payments dialog and append an audit record.
-  const paymentDialog=$('#payment-entry-modal');
-  if(paymentDialog){
-    const buttons=$$('button',paymentDialog); const confirm=buttons.find(b=>/confirm|save payment/i.test(b.textContent));
-    if(confirm) confirm.addEventListener('click',()=>{
-      const amount=Number($('#pay-amount')?.value||0); if(!Number.isFinite(amount)||amount<=0){toast('To‘lov summasini to‘g‘ri kiriting.','error');return;}
-      const label=$('#modal-student-label')?.textContent||'Unknown student';
-      const payments=storage.get('payments',[]); payments.push({id:Date.now(),student:label,amount,date:new Date().toISOString()}); storage.set('payments',payments);
-      const audit=storage.get('audit',[]); audit.unshift({action:'Payment recorded (browser preview)',detail:label+' · '+money(amount),date:new Date().toISOString()}); storage.set('audit',audit);
-      paymentDialog.close(); toast('To‘lov brauzer xotirasiga yozildi. Bu serverdagi rasmiy yozuv emas.','success');
-    });
-  }
-  const profileDialog=$('#pay-modal');
-  if(profileDialog){ const b=$$('button',profileDialog).find(x=>/confirm payment/i.test(x.textContent)); if(b)b.addEventListener('click',()=>{const amount=Number($('input[type="number"]',profileDialog)?.value||0); if(amount<=0){toast('Summani tekshiring.','error');return;} const p=storage.get('payments',[]);p.push({id:Date.now(),student:'Student profile preview',amount,date:new Date().toISOString()});storage.set('payments',p);profileDialog.close();toast('To‘lov brauzer xotirasiga yozildi; serverga yuborilmadi.','success');}); }
-  // Teacher modal preview save.
-  const teacherDialog=$('#teacher-modal');
-  if(teacherDialog){const b=$$('button',teacherDialog).find(x=>/save|add teacher/i.test(x.textContent));if(b)b.addEventListener('click',()=>{const f=$$('input,select',teacherDialog).map(x=>x.value.trim());if(!f[0]){toast('O‘qituvchi ismini kiriting.','error');return;}const t=storage.get('teachers',[]);t.push({id:Date.now(),name:f[0],phone:f[1],subject:f[2],className:f[3]});storage.set('teachers',t);teacherDialog.close();toast('O‘qituvchi brauzer xotirasiga qo‘shildi.','success');});}
+  // Data mutations are handled by the Supabase-backed page modules, never browser-only preview handlers.
   // Pricing is handled by pricing.js and saved to Supabase; never shadow it with local demo storage.
   // Theme buttons and visible tabs.
   $$('button[onclick*="classList.add(' + "'dark'" + ')"]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.classList.add('dark');storage.set('theme','dark');}));
