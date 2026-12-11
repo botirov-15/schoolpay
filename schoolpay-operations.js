@@ -223,7 +223,7 @@ async function initDashboard(){
    return Boolean(month)&&month<=currentMonth&&x.student&&x.student.is_active!==false;
   });
   const list=period?allChargeRows.filter(x=>String(x.period?.period_month||'').slice(0,10)===String(period.period_month||'').slice(0,10)):[];
-  const paid=list.reduce((sum,x)=>sum+Math.max(0,Number(x.amount_paid)||0),0);
+  const paid=allChargeRowsRaw.reduce((sum,x)=>{const month=String(x.period?.period_month||'').slice(0,10);return month&&month<=currentMonth?sum+Math.max(0,Number(x.amount_paid)||0):sum;},0);
   const debt=allChargeRows.reduce((sum,x)=>sum+Math.max(0,(Number(x.amount_due)||0)-(Number(x.amount_paid)||0)),0);
   const fullyPaid=list.filter(x=>(Number(x.amount_due)||0)>0&&(Number(x.amount_paid)||0)>=(Number(x.amount_due)||0)).length;
   const partiallyPaid=list.filter(x=>(Number(x.amount_paid)||0)>0&&(Number(x.amount_paid)||0)<(Number(x.amount_due)||0)).length;
@@ -235,7 +235,8 @@ async function initDashboard(){
    const caption=card.querySelector('header')?.parentElement?.querySelector(':scope > p');
    if(caption){
     if(i>=5)caption.textContent=period?'Joriy davr bo‘yicha':'Hisob-kitob davri ochilmagan';
-    else if(i===3||i===4)caption.textContent=period?'Joriy va oldingi davrlar hisoboti':'Ma’lumotlar bazasidan';
+    else if(i===3)caption.textContent='Barcha hisob-kitob davrlari bo‘yicha';
+    else if(i===4)caption.textContent='Joriy va oldingi davrlar bo‘yicha';
    }
   });
 
