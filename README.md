@@ -1,37 +1,36 @@
-<<<<<<< HEAD
-# SchoolPay — Stitch UI preview
+# SchoolPay
 
-This repository contains the 12 Stitch-generated SchoolPay screens, organized into working static routes.
+SchoolPay is a school meal-payment administration dashboard built with static HTML, JavaScript, and Supabase.
 
-## Run locally
-
-Open `index.html` in a browser, or run a static server:
-
-```bash
-npx serve .
-```
-
-## Important status
-
-This is a **frontend preview**, not a production financial application. The current project has no backend, database, server-side authentication, authorization, backups, or secure multi-device synchronization. A few UI actions are wired to browser `localStorage` only to demonstrate interactions. Do not enter real student, guardian, or payment information.
-
-Before production use, integrate a secure backend (for example Supabase), enforce admin-only access on the server/database, add row-level security, validate payments server-side, preserve immutable audit records, and test month-boundary/debt carry-forward calculations.
+## Main features
+- Administrator sign-in through Supabase Auth
+- Class, student, teacher, and meal-price management
+- Monthly billing periods, payments, reversals, and debtor tracking
+- Payment history and administrator audit log
+- Uzbek Latin, Uzbek Cyrillic, and English interface options
+- Light and dark appearance settings
 
 ## Routes
+- /dashboard/
+- /classes/
+- /class-details/
+- /student-profile/
+- /payments/
+- /debtors/
+- /add-student/
+- /pricing/
+- /teachers/
+- /history/
+- /settings/
+- /login/
 
-- `/dashboard/`
-- `/classes/`
-- `/class-details/`
-- `/student-profile/`
-- `/payments/`
-- `/debtors/`
-- `/add-student/`
-- `/pricing/`
-- `/teachers/`
-- `/history/`
-- `/settings/`
-- `/login/`
-=======
-# schoolpay
-maktab uchun tayyorlangan web ilova
->>>>>>> 08965e6b09179f19c4364da8b4a940c2ea9a5200
+## Configuration
+The browser uses the Supabase project URL and publishable key from `supabase-config.js`. The publishable key is not a secret; access control must be enforced by Supabase Auth, database grants, and Row Level Security policies.
+
+The administrator invitation endpoint requires the server-side `SUPABASE_SERVICE_ROLE_KEY` environment variable in Vercel. Never put this key in browser code or commit it to Git.
+
+## Development
+This is a static frontend. Serve the repository with any static web server and open the root URL. Supabase schema, SQL functions, and RLS policies are managed in the connected Supabase project.
+
+## Production verification
+Before using real financial records, verify the active meal-price effective date, open a billing period, and test payment recording and reversal with explicitly approved test records. Keep backups before database migrations or financial corrections.
