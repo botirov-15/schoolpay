@@ -2,6 +2,7 @@ const db=window.schoolpaySupabase;
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
 (async()=>{
+ if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
  try{
   let user=window.schoolpayCurrentUser,admin=window.schoolpayCurrentAdmin;
   if(!user){const {data:{session},error}=await db.auth.getSession();if(error||!session?.user)throw error||new Error('Sessiya topilmadi');user=session.user;const result=await db.from('admin_users').select('user_id,display_name,is_active').eq('user_id',user.id).eq('is_active',true).maybeSingle();if(result.error||!result.data)throw result.error||new Error('Administrator ruxsati yo‘q');admin=result.data;}
