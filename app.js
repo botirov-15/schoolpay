@@ -19,6 +19,16 @@
     clearTimeout(el._timer); el._timer=setTimeout(()=>el.hidden=true,3500);
   }
   window.schoolpayToast=toast;
+  // Show the billing-cycle reminder once on the fifth day when enabled in Settings.
+  try {
+    const prefs=JSON.parse(localStorage.getItem('schoolpay:preferences')||'{}');
+    const now=new Date(), month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    if(prefs.billingReminder!==false && now.getDate()===5 && localStorage.getItem('schoolpay:lastBillingReminder')!==month){
+      localStorage.setItem('schoolpay:lastBillingReminder',month);
+      toast('Bugun yangi hisob-kitob davri boshlandi. Narx va to‘lovlarni tekshiring.','info');
+    }
+  } catch {}
+
   // Shared visual shell: 60px desktop breathing room, Telegram-inspired doodle backdrop,
   // and consistent tactile feedback for interactive controls.
   const visualStyle = document.createElement('style');
