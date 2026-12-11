@@ -171,8 +171,8 @@
   updateClock(); setInterval(updateClock,1000);
   // Persist language selection and synchronize active styling.
   const originalSetLang=window.setLang;
-  window.setLang=function(lang){ storage.set('language',lang); if(typeof originalSetLang==='function') originalSetLang(lang); toast(lang==='cyrl'?'Интерфейс тили танланди':'Interfeys tili tanlandi'); };
-  const savedLanguage=storage.get('language','uz');
+  window.setLang=function(lang){ if(typeof originalSetLang==='function') originalSetLang(lang); toast(lang==='cyrl'?'Интерфейс тили танланди':'Interfeys tili tanlandi'); };
+  const savedLanguage=(()=>{try{const raw=localStorage.getItem('schoolpay:language');if(!raw)return 'uz';try{return JSON.parse(raw)}catch{return raw}}catch{return 'uz'}})();
   if(typeof originalSetLang==='function') originalSetLang(savedLanguage);
   // Apply and persist theme consistently across every screen.
   const themeButtons=$$('button[onclick*="classList.add"],button[onclick*="classList.remove"]');
@@ -190,7 +190,8 @@
       b.style.boxShadow=selected?'0 0 0 2px rgba(59,130,246,.18)':'none';
     });
   };
-  applyTheme(storage.get('theme','light'));
+  const savedTheme=(()=>{try{const raw=localStorage.getItem('schoolpay:theme');if(!raw)return 'light';try{return JSON.parse(raw)}catch{return raw}}catch{return 'light'}})();
+  applyTheme(savedTheme);
   themeButtons.forEach(b=>b.addEventListener('click',()=>applyTheme(b.getAttribute('onclick')?.includes('classList.add')?'dark':'light')));
   window.schoolpayApplyTheme=applyTheme;
   // Lightweight optional ambient audio; playback starts only after an explicit user action.
@@ -209,6 +210,4 @@
   window.schoolpayAudio={setMusic:on=>{if(on)startMusic();else stopMusic();},click:clickTone};
   document.addEventListener('click',e=>{if(e.target.closest('button,[role="button"]')&&!e.target.closest('button:disabled'))clickTone();},{capture:true});
   if(storage.get('preferences',{}).backgroundMusic===true)document.addEventListener('pointerdown',()=>startMusic(),{once:true});
-  // Make CSV import input previewable if present.
-  $$('input[type="file"]').forEach(input=>input.addEventListener('change',()=>{const f=input.files?.[0];if(f)toast('Fayl tanlandi: '+f.name+'. Importni server/backend bilan yakunlash kerak.');}));
 })();
