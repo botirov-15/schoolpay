@@ -443,7 +443,7 @@ async function initClassDetails() {
     const ids=students.map(s=>s.id);let chargeMap={},lastMap={},price=null;
     if(period&&ids.length){
       const [charges,payments,priceResult]=await Promise.all([
-        db.from('student_charges').select('student_id,amount_due,amount_paid,status').eq('billing_period_id',period.id).in('student_id',ids),
+        db.from('student_charges').select('student_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,status').eq('billing_period_id',period.id).in('student_id',ids),
         db.from('payments').select('student_id,received_at').eq('billing_period_id',period.id).eq('status','posted').in('student_id',ids).order('received_at',{ascending:false}),
         db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle()
       ]);
@@ -467,7 +467,7 @@ async function initClassDetails() {
       list.sort(sort===1?(a,b)=>b.remaining-a.remaining:(a,b)=>a.student.full_name.localeCompare(b.student.full_name,'uz'));
       tableBody.innerHTML=list.map(x=>`<tr><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container"><a href="../student-profile/index.html?id=${x.student.id}" class="hover:underline">${esc(x.student.full_name)}</a></td><td class="px-gutter-md py-3.5">${x.charge?(x.charge.status==='paid'?'To‘lagan':x.charge.status==='partial'?'Chala':'To‘lamagan'):'Hisob ochilmagan'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.paid):'—'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.remaining):'—'}</td><td class="px-gutter-md py-3.5">${x.last?new Date(x.last).toLocaleDateString('uz-UZ'):'—'}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_telegram||'—')}</td><td class="px-gutter-md py-3.5 text-right">${x.charge&&x.remaining>0?`<button type="button" data-class-pay="${esc(x.student.id)}" class="rounded bg-blue-700 px-3 py-2 text-white min-h-[40px]">To‘lov kiritish</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
     };
-    search?.addEventListener('input',render);selects.forEach(s=>s.addEventListener('change',render));render();
+    if(search) search.oninput=render;selects.forEach(s=>s.onchange=render);render();
     tableBody.onclick = event => {
         const button = event.target.closest('[data-class-pay]');
         if (!button) return;
