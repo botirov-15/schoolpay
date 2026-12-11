@@ -25,7 +25,9 @@
   visualStyle.id = 'schoolpay-global-visuals';
   visualStyle.textContent = `
     body { min-height:100vh; background-color:#eaf0fa; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2393a9cc' stroke-opacity='.22' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 35l9-7 9 7-9 7zM31 28v14M82 22c8 0 13 6 13 13s-5 13-13 13-13-6-13-13 5-13 13-13zm-5 13l4 4 7-9M151 29l14 7-14 7zM183 77c-9-7-17 3-10 10l10 9 10-9c7-7-1-17-10-10zM29 119c8-9 17-9 25 0-8 9-17 9-25 0zm-4 0h33M92 105l8 8-8 8-8-8zM148 116c0-8 6-14 14-14s14 6 14 14-6 14-14 14-14-6-14-14zm7 0h14M24 183l13-14 13 14-13 14zM107 171c8 0 14 6 14 14s-6 14-14 14-14-6-14-14 6-14 14-14zm-5 14h10M173 176l12-7 12 7-12 7z'/%3E%3C/g%3E%3C/svg%3E"); background-attachment:fixed; }
-    body > [data-schoolpay-shell="true"] { margin:60px; min-height:calc(100vh - 120px); border-radius:22px; overflow:hidden; box-shadow:0 22px 70px rgba(28,48,82,.14); background:#f8fafc; }
+    body > [data-schoolpay-shell="true"] { margin:30px; min-height:calc(100vh - 60px); border:1px solid rgba(255,255,255,.68); border-radius:22px; overflow:hidden; box-shadow:0 22px 70px rgba(28,48,82,.18); background:rgba(248,250,252,.62); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    body > [data-schoolpay-shell="true"] > div:last-child { background:rgba(248,250,252,.58)!important; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+    body > [data-schoolpay-shell="true"] main { background:rgba(248,250,252,.48)!important; }
     button, [role="button"], a[class*="bg-"] { transition:transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease; }
     button:not(:disabled):active, [role="button"]:active { transform:translateY(1px) scale(.985); }
     button:not(:disabled):hover { filter:brightness(.985); }
@@ -86,12 +88,22 @@
   // Teacher modal preview save.
   const teacherDialog=$('#teacher-modal');
   if(teacherDialog){const b=$$('button',teacherDialog).find(x=>/save|add teacher/i.test(x.textContent));if(b)b.addEventListener('click',()=>{const f=$$('input,select',teacherDialog).map(x=>x.value.trim());if(!f[0]){toast('O‘qituvchi ismini kiriting.','error');return;}const t=storage.get('teachers',[]);t.push({id:Date.now(),name:f[0],phone:f[1],subject:f[2],className:f[3]});storage.set('teachers',t);teacherDialog.close();toast('O‘qituvchi brauzer xotirasiga qo‘shildi.','success');});}
-  // Pricing dialog: save the new amount in local preview storage.
-  const priceDialog=$('#price-confirm-modal');
-  if(priceDialog){const b=$$('button',priceDialog).find(x=>/confirm|apply/i.test(x.textContent));if(b)b.addEventListener('click',()=>{const input=$('#new-price-input');const value=Number(input?.value||0);if(value<=0){toast('Narxni to‘g‘ri kiriting.','error');return;}storage.set('mealPrice',value);const a=storage.get('audit',[]);a.unshift({action:'Meal price changed (browser preview)',detail:money(value),date:new Date().toISOString()});storage.set('audit',a);priceDialog.close();toast('Yangi narx brauzer xotirasiga saqlandi.','success');});}
+  // Pricing is handled by pricing.js and saved to Supabase; never shadow it with local demo storage.
   // Theme buttons and visible tabs.
   $$('button[onclick*="classList.add(' + "'dark'" + ')"]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.classList.add('dark');storage.set('theme','dark');}));
   $$('button[onclick*="classList.remove(' + "'dark'" + ')"]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.classList.remove('dark');storage.set('theme','light');}));
+  // Persist the settings that are currently supported by this browser-only preferences panel.
+  const settingsButton=$('#save-settings');
+  if(settingsButton){
+    const sound=$('#setting-payment-sound'), reminder=$('#setting-billing-reminder');
+    const prefs=storage.get('preferences',{});
+    if(sound) sound.checked=prefs.paymentSound!==false;
+    if(reminder) reminder.checked=prefs.billingReminder!==false;
+    settingsButton.addEventListener('click',()=>{
+      storage.set('preferences',{paymentSound:!!sound?.checked,billingReminder:!!reminder?.checked,theme:document.documentElement.classList.contains('dark')?'dark':'light'});
+      toast('Ko‘rinish va bildirishnoma sozlamalari ushbu brauzerda saqlandi.','success');
+    });
+  }
   // Make CSV import input previewable if present.
   $$('input[type="file"]').forEach(input=>input.addEventListener('change',()=>{const f=input.files?.[0];if(f)toast('Fayl tanlandi: '+f.name+'. Importni server/backend bilan yakunlash kerak.');}));
   // Mark all demo data clearly in browser console and footer notice.
