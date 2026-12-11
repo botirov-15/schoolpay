@@ -269,6 +269,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-body text-body-md">Billing cycle reminder (5th of month)</span>
               <input id="setting-billing-reminder" type="checkbox" checked class="rounded text-light-primary-container focus:ring-light-primary-container">
             </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="font-body text-body-md">Soft button sounds</span>
+              <input id="setting-button-sound" type="checkbox" checked class="rounded text-light-primary-container focus:ring-light-primary-container">
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="font-body text-body-md">Slow ambient background music</span>
+              <input id="setting-background-music" type="checkbox" class="rounded text-light-primary-container focus:ring-light-primary-container">
+            </label>
           </article>
 
           <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
@@ -277,6 +285,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center justify-between"><span class="font-label text-label-md">PARTIAL / DEBT</span><span class="px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Amber (Default)</span></div>
             <div class="flex items-center justify-between"><span class="font-label text-label-md">UNPAID</span><span class="px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">Red (Default)</span></div>
           </article>
+        </section>
+
+        <section class="rounded-md border border-light-outline-variant/60 bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-3">
+          <div>
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Administrator access</h2>
+            <p class="mt-1 text-sm text-light-on-surface-variant">Yangi administratorga xavfsiz email taklif yuborish. Maxfiy kalit brauzerga chiqarilmaydi.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="admin-invite-email" type="email" placeholder="new.admin@example.com" autocomplete="email" class="min-w-0 flex-1 rounded border border-light-outline-variant px-3 py-2 text-body-md">
+            <button id="admin-invite-submit" type="button" class="rounded bg-light-primary-container px-4 py-2 text-light-on-primary-container font-label text-label-md">Taklif yuborish</button>
+          </div>
+          <p id="admin-invite-status" class="text-sm text-light-on-surface-variant" role="status">Taklif yuborish uchun Vercel serverida SUPABASE_SERVICE_ROLE_KEY va SUPABASE_PUBLISHABLE_KEY sozlangan bo‘lishi kerak.</p>
         </section>
 
         <div class="flex justify-end">
