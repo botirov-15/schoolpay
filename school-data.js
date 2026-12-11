@@ -44,6 +44,7 @@ async function initClassList() {
     if(error)return toast('Sinf yangilanmadi: '+error.message,'error');
     toast('Sinf ma’lumotlari yangilandi.','success');await initClassList();
   });
+  }
   try {
     const classes = await loadClasses();
     if (!classes.length) {
