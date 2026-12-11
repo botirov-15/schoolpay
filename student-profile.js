@@ -12,8 +12,10 @@ async function init(){
  const body=$('main table tbody');
  if(!id){if(body)body.innerHTML='<tr><td colspan="6" class="p-6 text-center">O‘quvchini Sinflar yoki Qarzdorlar sahifasidan tanlang.</td></tr>';const h=$('main h1');if(h)h.textContent='O‘quvchi tanlanmagan';return;}
  try{
-  const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw ue||new Error('Sessiya topilmadi');
-  const {data:admin,error:ae}=await db.from('admin_users').select('user_id').eq('user_id',user.id).eq('is_active',true).maybeSingle();if(ae||!admin)throw ae||new Error('Administrator ruxsati yo‘q');
+  let user=window.schoolpayCurrentUser;
+  if(!user){const {data:{session},error:ue}=await db.auth.getSession();if(ue||!session?.user)throw ue||new Error('Sessiya topilmadi');user=session.user;
+   const {data:admin,error:ae}=await db.from('admin_users').select('user_id').eq('user_id',user.id).eq('is_active',true).maybeSingle();if(ae||!admin)throw ae||new Error('Administrator ruxsati yo‘q');window.schoolpayCurrentUser=user;window.schoolpayCurrentAdmin=admin;window.schoolpayCurrentUserId=user.id;
+  }
   const {data:s,error}=await db.from('students').select('id,full_name,guardian_name,guardian_phone,guardian_telegram,notes,class_id,class:classes(name)').eq('id',id).maybeSingle();if(error)throw error;if(!s)throw new Error('O‘quvchi topilmadi');
   const periodDate=(()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-(n.getDate()<5?1:0),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';})();
   let period=await db.from('billing_periods').select('id,opens_on,closes_on').eq('period_month',periodDate).maybeSingle();if(period.error)throw period.error;
