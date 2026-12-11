@@ -76,7 +76,7 @@
     'Recent Payments':'So‘nggi to‘lovlar','Latest recorded student meal transactions':'Oxirgi qayd etilgan o‘quvchi to‘lovlari',
     'All Payments →':'Barcha to‘lovlar →','Recent Activity':'So‘nggi faoliyat','Full Audit Log →':'To‘liq harakatlar tarixi →',
     'Payments Management':'To‘lovlarni boshqarish','Record full or partial meal payments and track real-time student balances.':'To‘liq yoki qisman to‘lovlarni kiriting va o‘quvchi balansini kuzating.',
-    'All':'Barchasi','All Classes':'Barcha sinflar','Search student name...':'O‘quvchi ismini qidiring...','Student Name':'O‘quvchi ismi','Class':'Sinf',
+    'All':'Barchasi','All Classes':'Barcha sinflar','Search student name...':'O‘quvchi ismini qidiring...','Carried forward':'Ko‘chirilgan','Record payment':'To‘lov','Outstanding balance:':'Qarz qoldig‘i:','Payment amount (UZS)':'To‘lov summasi (UZS)','Payment method':'To‘lov usuli','Note':'Izoh','Cash':'Naqd','Other':'Boshqa','Please check the payment amount.':'To‘lov summasini tekshiring.','Payment reversed.':'To‘lov bekor qilindi.','The reversal reason must contain at least 5 characters.':'Tuzatish sababi kamida 5 belgidan iborat bo‘lishi kerak.','Reason for reversing this payment (at least 5 characters):':'Ushbu to‘lovni bekor qilish sababi (kamida 5 belgi):','Student Name':'O‘quvchi ismi','Class':'Sinf',
     'Monthly Fee':'Oylik narx','Amount Paid':'To‘langan summa','Remaining':'Qolgan summa','Status':'Holat','Last Payment':'Oxirgi to‘lov','Action':'Amal',
     'Pay':'To‘lash','Confirm & Save':'Tasdiqlash va saqlash','Confirm Payment':'To‘lovni tasdiqlash',
     'Amount Received (UZS)':'Qabul qilingan summa (UZS)','Current Monthly Fee':'Joriy oylik narx',
