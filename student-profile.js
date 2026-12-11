@@ -25,7 +25,7 @@ async function init(){
    db.from('student_charges').select('id,billing_period_id,amount_due,amount_paid,status,period:billing_periods(opens_on,closes_on,period_month)').eq('student_id',id).order('billing_period_id',{ascending:false}),
    db.from('payments').select('id,amount,method,status,received_at,reversal_reason,billing_period_id,period:billing_periods(opens_on,closes_on,period_month)').eq('student_id',id).order('received_at',{ascending:false})
   ]);if(ce)throw ce;if(pe)throw pe;
-  const allCharges=charges||[],allPayments=payments||[],balance=allCharges.reduce((n,x)=>n+Math.max(0,Number(x.amount_due)-Number(x.amount_paid)),0),paid=allPayments.filter(x=>x.status==='posted').reduce((n,x)=>n+Number(x.amount),0);
+  const allCharges=(charges||[]).filter(x=>String(x.period?.period_month||'').slice(0,10)<=periodDate),allPayments=(payments||[]).filter(x=>String(x.period?.period_month||'').slice(0,10)<=periodDate),balance=allCharges.reduce((n,x)=>n+Math.max(0,Number(x.amount_due)-Number(x.amount_paid)),0),paid=allPayments.filter(x=>x.status==='posted').reduce((n,x)=>n+Number(x.amount),0);
   const currentCharge=period.data?allCharges.find(x=>x.period?.period_month===periodDate):null;const outstandingCharges=allCharges.filter(x=>Number(x.amount_due)>Number(x.amount_paid));
   const h=$('main h1');if(h)h.textContent=s.full_name;
   const initials=s.full_name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
