@@ -7,102 +7,215 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;'
 const money = value => new Intl.NumberFormat('uz-UZ').format(Number(value) || 0) + ' UZS';
 const toast = (message, type='info') => window.schoolpayToast?.(message, type) || alert(message);
 
-async function loadClasses() {
-  const { data, error } = await db.from('classes')
-    .select('id,name,grade,homeroom_teacher_id,teachers:teachers!classes_homeroom_teacher_id_fkey(full_name,phone)')
-    .eq('is_active', true).order('name');
-  if (error) throw error;
-  const classes = data || [];
-  const ids = classes.map(c => c.id);
-  let counts = {};
-  if (ids.length) {
-    const { data: students, error: studentError } = await db.from('students').select('class_id').eq('is_active', true).in('class_id', ids);
-    if (studentError) throw studentError;
-    for (const student of students || []) counts[student.class_id] = (counts[student.class_id] || 0) + 1;
+async function fetchAllRows(table, columns, configure = query => query) {
+  const pageSize = 500;
+  const rows = [];
+  for (let from = 0; ; from += pageSize) {
+    let query = db.from(table).select(columns);
+    query = configure(query);
+    const { data, error } = await query.range(from, from + pageSize - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) break;
   }
-  return classes.map(c => ({...c, student_count: counts[c.id] || 0}));
+  return rows;
+}
+
+async function loadClasses() {
+  const classes = await fetchAllRows('classes',
+    'id,name,grade,homeroom_teacher_id,teachers:teachers!classes_homeroom_teacher_id_fkey(full_name,phone)',
+    query => query.eq('is_active', true).order('name', { ascending: true }).order('id', { ascending: true }));
+  const ids = classes.map(c => c.id);
+  const counts = {};
+  if (ids.length) {
+    const students = await fetchAllRows('students', 'id,class_id',
+      query => query.eq('is_active', true).in('class_id', ids).order('id', { ascending: true }));
+    for (const student of students) counts[student.class_id] = (counts[student.class_id] || 0) + 1;
+  }
+  return classes.map(c => ({ ...c, student_count: counts[c.id] || 0 }));
+}
+
+async function getActiveTeachers() {
+  return fetchAllRows('teachers', 'id,full_name,phone',
+    query => query.eq('is_active', true).order('full_name', { ascending: true }).order('id', { ascending: true }));
+}
+
+function ensureClassStyles() {
+  if (document.getElementById('schoolpay-class-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'schoolpay-class-styles';
+  style.textContent = `
+    [data-class-card][hidden]{display:none!important}
+    html.dark body{background:#0b1120!important;color:#e2e8f0!important}
+    html.dark .bg-light-background,html.dark .bg-light-surface-container-lowest,html.dark .bg-light-surface-bright{background-color:#0f172a!important}
+    html.dark .bg-light-surface-container-low{background-color:#1e293b!important}
+    html.dark .bg-light-surface-container{background-color:#26334a!important}
+    html.dark [class*="text-light-on-surface"]{color:#f1f5f9!important}
+    html.dark [class*="text-light-on-surface-variant"]{color:#cbd5e1!important}
+    html.dark [class*="border-light-outline"]{border-color:#334155!important}
+    html.dark input,html.dark select{background:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}
+    #schoolpay-class-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(2,6,23,.64)}
+    #schoolpay-class-modal[hidden]{display:none}
+    #schoolpay-class-modal .sp-modal-card{width:min(100%,480px);max-height:90vh;overflow:auto;background:#fff;color:#0f172a;border-radius:16px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+    html.dark #schoolpay-class-modal .sp-modal-card{background:#0f172a;color:#f1f5f9}
+    #schoolpay-class-modal label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+    #schoolpay-class-modal input,#schoolpay-class-modal select{width:100%;min-height:44px;border:1px solid #94a3b8;border-radius:8px;padding:8px 12px}
+  `;
+  document.head.append(style);
+}
+
+function ensureClassModal() {
+  ensureClassStyles();
+  let modal = document.getElementById('schoolpay-class-modal');
+  if (modal) return modal;
+  modal = document.createElement('div');
+  modal.id = 'schoolpay-class-modal';
+  modal.hidden = true;
+  modal.innerHTML = `<div class="sp-modal-card" role="dialog" aria-modal="true" aria-labelledby="sp-class-modal-title">
+    <div class="flex items-center justify-between gap-3"><h2 id="sp-class-modal-title" class="text-xl font-bold">Sinf ma’lumotlari</h2><button type="button" id="sp-class-close" class="rounded px-3 py-2 border" aria-label="Yopish">✕</button></div>
+    <form id="sp-class-form">
+      <label for="sp-class-name">Sinf nomi</label><input id="sp-class-name" maxlength="30" required placeholder="Masalan, 5-A">
+      <label for="sp-class-grade">Sinf bosqichi (ixtiyoriy)</label><input id="sp-class-grade" type="number" min="1" max="12" placeholder="5">
+      <label for="sp-class-teacher">Sinf rahbari</label><select id="sp-class-teacher"><option value="">Rahbar belgilanmagan</option></select>
+      <div class="mt-5 flex flex-wrap justify-end gap-2"><button type="button" id="sp-class-cancel" class="rounded border px-4 py-2">Bekor qilish</button><button type="submit" id="sp-class-save" class="rounded bg-blue-700 text-white px-4 py-2">Saqlash</button></div>
+    </form>
+  </div>`;
+  document.body.append(modal);
+  const close = () => { modal.hidden = true; };
+  modal.querySelector('#sp-class-close').addEventListener('click', close);
+  modal.querySelector('#sp-class-cancel').addEventListener('click', close);
+  modal.addEventListener('click', event => { if (event.target === modal) close(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) close(); });
+  return modal;
+}
+
+async function openClassEditor(classRecord = null) {
+  const modal = ensureClassModal();
+  const form = modal.querySelector('#sp-class-form');
+  const name = modal.querySelector('#sp-class-name');
+  const grade = modal.querySelector('#sp-class-grade');
+  const teacher = modal.querySelector('#sp-class-teacher');
+  const save = modal.querySelector('#sp-class-save');
+  const title = modal.querySelector('#sp-class-modal-title');
+  title.textContent = classRecord ? 'Sinfni tahrirlash' : 'Yangi sinf qo‘shish';
+  name.value = classRecord?.name || '';
+  grade.value = classRecord?.grade ?? '';
+  save.disabled = true;
+  teacher.innerHTML = '<option value="">Yuklanmoqda…</option>';
+  try {
+    const teachers = await getActiveTeachers();
+    teacher.innerHTML = '<option value="">Rahbar belgilanmagan</option>' +
+      teachers.map(t => `<option value="${esc(t.id)}">${esc(t.full_name)}${t.phone ? ' · '+esc(t.phone) : ''}</option>`).join('');
+    teacher.value = classRecord?.homeroom_teacher_id || '';
+  } catch (error) {
+    teacher.innerHTML = '<option value="">O‘qituvchilar yuklanmadi</option>';
+    toast('O‘qituvchilar ro‘yxatini yuklab bo‘lmadi: ' + error.message, 'error');
+  }
+  save.disabled = false;
+  modal.hidden = false;
+  name.focus();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const cleanName = name.value.trim().replace(/\s+/g, ' ');
+    const gradeNumber = grade.value.trim() ? Number(grade.value) : null;
+    if (!cleanName) return toast('Sinf nomini kiriting.', 'error');
+    if (gradeNumber !== null && (!Number.isInteger(gradeNumber) || gradeNumber < 1 || gradeNumber > 12))
+      return toast('Sinf bosqichi 1 dan 12 gacha bo‘lishi kerak.', 'error');
+    save.disabled = true; save.textContent = 'Saqlanmoqda…';
+    try {
+      const payload = { name: cleanName, grade: gradeNumber, homeroom_teacher_id: teacher.value || null };
+      let result;
+      if (classRecord) result = await db.from('classes').update(payload).eq('id', classRecord.id);
+      else result = await db.from('classes').insert(payload);
+      if (result.error) throw result.error;
+      modal.hidden = true;
+      toast(classRecord ? 'Sinf ma’lumotlari yangilandi.' : 'Yangi sinf qo‘shildi.', 'success');
+      await initClassList();
+    } catch (error) {
+      toast(/duplicate|unique/i.test(error.message || '') ? 'Bu nomdagi sinf mavjud.' : 'Saqlashda xatolik: ' + error.message, 'error');
+    } finally {
+      save.disabled = false; save.textContent = 'Saqlash';
+    }
+  };
+}
+
+async function archiveClass(classId) {
+  const { count, error: countError } = await db.from('students').select('id', { count: 'exact', head: true }).eq('class_id', classId).eq('is_active', true);
+  if (countError) return toast('Sinf o‘quvchilarini tekshirib bo‘lmadi: ' + countError.message, 'error');
+  if (count > 0) return toast('Bu sinfda faol o‘quvchilar bor. Avval ularni boshqa sinfga o‘tkazing.', 'warning');
+  if (!confirm('Bu sinfni arxivlashni xohlaysizmi? Sinf o‘chmaydi, faolsizlantiriladi.')) return;
+  const { error } = await db.from('classes').update({ is_active: false }).eq('id', classId);
+  if (error) return toast('Sinf arxivlanmadi: ' + error.message, 'error');
+  toast('Sinf arxivlandi.', 'success');
+  await initClassList();
 }
 
 async function initClassList() {
   if (window.schoolpayAuthReady) await window.schoolpayAuthReady;
   const grid = $('main section.grid');
   if (!grid) return;
-
-  // Restore the direct button binding used by the earlier working class screen.
-  // Assigning onclick is idempotent, so refreshing the list never stacks handlers.
+  ensureClassStyles();
+  const search = $('#class-search') || $('main input[type="search"]');
   const addButton = $('#create-class');
-  if (addButton) addButton.onclick = createClass;
-
-  const search = $('main input[type="search"]');
+  if (addButton) addButton.onclick = () => openClassEditor();
+  const applySearch = () => {
+    const q = (search?.value || '').trim().toLocaleLowerCase('uz');
+    const cards = $$('[data-class-card]', grid);
+    let shown = 0;
+    cards.forEach(card => {
+      const match = card.textContent.toLocaleLowerCase('uz').includes(q);
+      card.hidden = !match;
+      if (match) shown++;
+    });
+    const empty = grid.querySelector('[data-class-no-results]');
+    if (empty) empty.remove();
+    if (cards.length && shown === 0) {
+      const p = document.createElement('p');
+      p.dataset.classNoResults = '1';
+      p.className = 'col-span-full p-6 text-center text-light-on-surface-variant';
+      p.textContent = 'Qidiruv bo‘yicha sinf topilmadi.';
+      grid.append(p);
+    }
+  };
+  if (search && !search.dataset.spBound) {
+    search.dataset.spBound = '1';
+    search.addEventListener('input', applySearch);
+  }
   if (!grid.dataset.spBound) {
     grid.dataset.spBound = '1';
-    search?.addEventListener('input', () => {
-      const q = search.value.trim().toLocaleLowerCase('uz');
-      $$('[data-class-card]', grid).forEach(card => {
-        card.hidden = !card.textContent.toLocaleLowerCase('uz').includes(q);
-      });
-    });
     grid.addEventListener('click', async event => {
-      const button = event.target.closest('[data-edit-class]');
-      if (!button) return;
-      const item = await db.from('classes').select('id,name,grade')
-        .eq('id', button.dataset.editClass).maybeSingle();
-      if (item.error || !item.data) {
-        return toast('Sinf ma’lumotini olishda xatolik: ' + (item.error?.message || 'Topilmadi'), 'error');
+      const edit = event.target.closest('[data-edit-class]');
+      const archive = event.target.closest('[data-archive-class]');
+      if (edit) {
+        const item = await db.from('classes').select('id,name,grade,homeroom_teacher_id').eq('id', edit.dataset.editClass).maybeSingle();
+        if (item.error || !item.data) return toast('Sinf topilmadi: ' + (item.error?.message || ''), 'error');
+        await openClassEditor(item.data);
+      } else if (archive) {
+        await archiveClass(archive.dataset.archiveClass);
       }
-      const nextName = prompt('Sinf nomini tahrirlang:', item.data.name);
-      if (!nextName?.trim() || nextName.trim() === item.data.name) return;
-      const { error } = await db.from('classes')
-        .update({ name: nextName.trim(), grade: Number.parseInt(nextName.trim(), 10) || null })
-        .eq('id', item.data.id);
-      if (error) return toast('Sinf yangilanmadi: ' + error.message, 'error');
-      toast('Sinf ma’lumotlari yangilandi.', 'success');
-      await initClassList();
     });
   }
-
   grid.innerHTML = '<p class="col-span-full p-6 text-center text-light-on-surface-variant">Sinflar yuklanmoqda…</p>';
   try {
     const classes = await loadClasses();
     if (!classes.length) {
-      grid.innerHTML = '<div class="col-span-full rounded-xl border border-dashed p-8 text-center"><p class="mb-3 text-light-on-surface-variant">Bazaga hali sinflar kiritilmagan.</p><button id="create-first-class" type="button" class="rounded bg-blue-700 px-4 py-2 text-white">Birinchi sinfni yaratish</button></div>';
-      const firstButton = $('#create-first-class');
-      if (firstButton) firstButton.onclick = createClass;
+      grid.innerHTML = '<div class="col-span-full rounded-xl border border-dashed p-8 text-center"><p class="mb-3 text-light-on-surface-variant">Faol sinflar topilmadi.</p><button id="create-first-class" type="button" class="rounded bg-blue-700 px-4 py-2 text-white min-h-[44px]">Birinchi sinfni yaratish</button></div>';
+      $('#create-first-class')?.addEventListener('click', () => openClassEditor());
       return;
     }
-    grid.innerHTML = classes.map(c => `<article data-class-card class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md"><header class="flex items-center justify-between gap-2"><div><h2 class="font-headline text-headline-sm text-light-on-surface">${esc(c.name)}</h2><p class="font-body text-body-md text-light-on-surface-variant">Sinf sardori: ${esc(c.teachers?.full_name || 'Belgilanmagan')}</p></div><span class="rounded-full bg-light-secondary-container px-2.5 py-1 text-xs">${c.student_count} o‘quvchi</span></header><footer class="flex items-center justify-between gap-2 border-t border-light-outline-variant/50 pt-3 text-sm"><a href="../class-details/index.html?id=${encodeURIComponent(c.id)}" class="text-light-primary-container">Sinfni ochish →</a><button type="button" data-edit-class="${c.id}" class="rounded border border-light-outline-variant px-3 py-1.5 text-light-on-surface">Tahrirlash</button></footer></article>`).join('');
-    const summary = $('main')?.previousElementSibling?.querySelector('span.font-label');
+    grid.innerHTML = classes.map(c => `<article data-class-card class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+      <header class="flex items-start justify-between gap-2"><div class="min-w-0"><h2 class="font-headline text-headline-sm text-light-on-surface">${esc(c.name)}</h2>
+      <p class="font-body text-body-md text-light-on-surface-variant mt-1">Sinf rahbari: ${esc(c.teachers?.full_name || 'Belgilanmagan')}</p></div>
+      <span class="shrink-0 rounded-full bg-light-secondary-container px-2.5 py-1 text-xs">${c.student_count} o‘quvchi</span></header>
+      <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-light-outline-variant/50 pt-3 text-sm">
+      <a href="../class-details/index.html?id=${encodeURIComponent(c.id)}" class="text-light-primary-container min-h-[44px] inline-flex items-center">Sinfni ochish →</a>
+      <div class="flex gap-2"><button type="button" data-edit-class="${esc(c.id)}" class="rounded border border-light-outline-variant px-3 py-2 min-h-[44px] text-light-on-surface">Tahrirlash</button>
+      <button type="button" data-archive-class="${esc(c.id)}" class="rounded border border-amber-500 px-3 py-2 min-h-[44px] text-amber-700">Arxivlash</button></div></footer></article>`).join('');
+    const summary = $('#class-summary');
     if (summary) summary.textContent = `${classes.length} ta faol sinf · ${classes.reduce((n, item) => n + item.student_count, 0)} nafar o‘quvchi`;
-    if (search?.value) {
-      const q = search.value.trim().toLocaleLowerCase('uz');
-      $$('[data-class-card]', grid).forEach(card => {
-        card.hidden = !card.textContent.toLocaleLowerCase('uz').includes(q);
-      });
-    }
+    applySearch();
   } catch (error) {
     grid.innerHTML = `<p class="col-span-full p-6 text-red-600">Sinflarni yuklab bo‘lmadi: ${esc(error.message)}</p>`;
-  }
-}
-
-async function createClass() {
-  const name = prompt('Yangi sinf nomi (masalan, 5-A):');
-  if (!name?.trim()) return;
-  const cleanName = name.trim();
-  const grade = Number.parseInt(cleanName, 10) || null;
-  const button = $('#create-class');
-  if (button) button.disabled = true;
-  try {
-    const { error } = await db.from('classes').insert({ name: cleanName, grade });
-    if (error) throw error;
-    toast('Sinf bazaga muvaffaqiyatli qo‘shildi.', 'success');
-    await initClassList();
-  } catch (error) {
-    const message = /duplicate|unique/i.test(error.message || '')
-      ? 'Bu nomdagi sinf avvaldan mavjud.'
-      : 'Sinf yaratilmadi: ' + (error.message || 'Noma’lum xatolik');
-    toast(message, 'error');
-  } finally {
-    if (button) button.disabled = false;
   }
 }
 
@@ -303,7 +416,8 @@ async function initClassDetails() {
     ]);
     if(studentResult.error)throw studentResult.error;if(periodResult.error)throw periodResult.error;
     const students=studentResult.data||[];let period=periodResult.data;
-    if(!period){const opened=await db.rpc('open_monthly_billing_period',{p_period_month:(()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-(n.getDate()<5?1:0),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';})()});if(!opened.error){const fetched=await db.from('billing_periods').select('id,opens_on,closes_on,period_month').eq('id',opened.data).single();if(fetched.error)throw fetched.error;period=fetched.data;}else if(!/No meal price/i.test(opened.error.message))throw opened.error;}
+    // Viewing a class must never create or mutate a billing period.
+    // If no period exists, show the class roster without payment-period figures.
     const ids=students.map(s=>s.id);let chargeMap={},lastMap={},price=null;
     if(period&&ids.length){
       const [charges,payments,priceResult]=await Promise.all([
