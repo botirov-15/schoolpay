@@ -154,10 +154,10 @@ async function initDashboard(){
    period?db.from('student_charges').select('amount_due,amount_paid,status,student:students(full_name,class:classes(name))').eq('billing_period_id',period.id):Promise.resolve({data:[],error:null}),
    db.from('payments').select('amount,received_at,student:students(full_name,class:classes(name))').eq('status','posted').order('received_at',{ascending:false}).limit(8),
    db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(6),
-   db.from('student_charges').select('student_id,amount_due,amount_paid,student:students(full_name,class:classes(name))')
+   db.from('student_charges').select('student_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))')
   ]);
   if(charges.error)throw charges.error;if(payments.error)throw payments.error;if(audit.error)throw audit.error;if(allChargesResult.error)throw allChargesResult.error;
-  const list=charges.data||[],allChargeRows=allChargesResult.data||[];
+  const list=charges.data||[],currentMonth=periodMonth(),allChargeRows=(allChargesResult.data||[]).filter(x=>x.student&&x.student.is_active!==false&&String(x.period?.period_month||'').slice(0,10)<=currentMonth);
   const paid=list.reduce((a,x)=>a+Number(x.amount_paid),0);
   // Debt KPI and overview include unpaid balances carried forward from earlier billing periods.
   const debt=allChargeRows.reduce((sum,x)=>sum+Math.max(0,Number(x.amount_due)-Number(x.amount_paid)),0);
