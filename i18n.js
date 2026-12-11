@@ -138,6 +138,7 @@
     try { localStorage.setItem(langKey, safeLang); } catch {}
     if (typeof previous === 'function') previous(document.getElementById('lang-en') ? safeLang : (safeLang === 'en' ? 'uz' : safeLang));
     translate(safeLang);
+    window.schoolpayRefreshDashboard?.();
   };
   // Re-translate dynamically rendered database rows and modal content when the language is Cyrillic.
   const observer = new MutationObserver(() => translate(getLang()));
