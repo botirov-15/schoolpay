@@ -232,7 +232,7 @@ async function initDashboard(){
     'student_id,billing_period_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))',
     q=>q.order('student_id',{ascending:true}).order('billing_period_id',{ascending:true}));
    const paymentsPromise=fetchAll('payments','amount,received_at',
-    q=>q.eq('status','posted').lte('received_at',now.toISOString()).order('received_at',{ascending:true}));
+    q=>q.eq('status','posted').lte('received_at',now.toISOString()).order('received_at',{ascending:true}).order('id',{ascending:true}));
    const recentPromise=db.from('payments')
     .select('amount,received_at,student:students(full_name,class:classes(name))')
     .eq('status','posted').lte('received_at',now.toISOString()).order('received_at',{ascending:false}).limit(8);
@@ -242,7 +242,7 @@ async function initDashboard(){
    const analyticsStart=new Date(now.getFullYear(),now.getMonth()-5,1);
    const analyticsPromise=fetchAll('payments','amount,received_at',
     q=>q.eq('status','posted').gte('received_at',analyticsStart.toISOString())
-     .lte('received_at',now.toISOString()).order('received_at',{ascending:true}));
+     .lte('received_at',now.toISOString()).order('received_at',{ascending:true}).order('id',{ascending:true}));
    const [chargeResult,paymentResult,recentResult,auditResult,analyticsResult]=await Promise.allSettled([
     chargesPromise,paymentsPromise,recentPromise,auditPromise,analyticsPromise
    ]);
