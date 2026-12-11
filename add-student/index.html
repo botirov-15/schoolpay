@@ -272,58 +272,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </section>
 
           <!-- Excel Import Interface (6 cols) -->
-          <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="font-headline text-headline-sm text-light-on-surface">Excel Student Import</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant">Upload `.xlsx` or `.csv` and preview rows before saving</p>
-              </div>
-              <span class="px-2.5 py-1 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Preview Ready</span>
-            </div>
-
-            <div class="border-2 border-dashed border-light-outline-variant rounded-md p-gutter-lg text-center bg-light-surface-container-low/50 flex flex-col items-center gap-2">
-              <span class="material-symbols-outlined text-headline-lg text-light-primary-container" aria-hidden="true">upload_file</span>
-              <p class="font-label text-label-lg text-light-on-surface">students_grade_7a_import.xlsx</p>
-              <p class="font-body text-body-md text-light-on-surface-variant">3 valid student records detected · 0 errors</p>
-            </div>
-
-            <div class="border border-light-outline-variant/60 rounded-md overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-                  <tr>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Full Name</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Class</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Parent Phone</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-light-outline-variant/50">
-                  <tr>
-                    <td class="px-3 py-2.5 font-body text-body-md">Diyora Xasanova</td>
-                    <td class="px-3 py-2.5 font-body text-body-md">7-A</td>
-                    <td class="px-3 py-2.5 font-mono text-mono-md">+998 90 231 44 55</td>
-                    <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Ready</span></td>
-                  </tr>
-                  <tr>
-                    <td class="px-3 py-2.5 font-body text-body-md">Firdavsbek Yo&#39;ldoshev</td>
-                    <td class="px-3 py-2.5 font-body text-body-md">7-A</td>
-                    <td class="px-3 py-2.5 font-mono text-mono-md">+998 91 774 19 02</td>
-                    <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Ready</span></td>
-                  </tr>
-                  <tr>
-                    <td class="px-3 py-2.5 font-body text-body-md">Zarina Abdullayeva</td>
-                    <td class="px-3 py-2.5 font-body text-body-md">7-A</td>
-                    <td class="px-3 py-2.5 font-mono text-mono-md">+998 94 318 09 44</td>
-                    <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Ready</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="button" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Import &amp; Save 3 Students</button>
-            </div>
-          </section>
+          <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md"><h2 class="font-headline text-headline-sm text-light-on-surface">Excel / CSV import</h2><p class="font-body text-body-md text-light-on-surface-variant">Fayllardan ommaviy import funksiyasi hali ulanmagan. Bu bo‘limda demo o‘quvchilar ko‘rsatilmaydi. Hozircha o‘quvchilarni yuqoridagi forma orqali bittalab qo‘shing.</p><button type="button" disabled class="self-start rounded border px-4 py-2 opacity-50 cursor-not-allowed">Import vaqtincha mavjud emas</button></section>
         </div>
       </main>
     </div>
