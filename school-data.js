@@ -33,6 +33,17 @@ async function initClassList() {
     const q=search.value.trim().toLocaleLowerCase('uz');
     $('a',grid).forEach(card=>card.hidden=!card.textContent.toLocaleLowerCase('uz').includes(q));
   });
+  grid.addEventListener('click', async event => {
+    const button=event.target.closest('[data-edit-class]');
+    if(!button)return;
+    const item=await db.from('classes').select('id,name,grade').eq('id',button.dataset.editClass).maybeSingle();
+    if(item.error||!item.data)return toast('Sinf ma’lumotini olishda xatolik: '+(item.error?.message||'Topilmadi'),'error');
+    const nextName=prompt('Sinf nomini tahrirlang:',item.data.name);
+    if(!nextName?.trim()||nextName.trim()===item.data.name)return;
+    const {error}=await db.from('classes').update({name:nextName.trim(),grade:Number.parseInt(nextName.trim(),10)||null}).eq('id',item.data.id);
+    if(error)return toast('Sinf yangilanmadi: '+error.message,'error');
+    toast('Sinf ma’lumotlari yangilandi.','success');await initClassList();
+  });
   try {
     const classes = await loadClasses();
     if (!classes.length) {
@@ -40,7 +51,7 @@ async function initClassList() {
       $('#create-first-class')?.addEventListener('click', createClass);
       return;
     }
-    grid.innerHTML = classes.map(c => `<a href="../class-details/index.html?id=${encodeURIComponent(c.id)}" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm hover:border-light-primary-container hover:shadow-md transition-colors flex flex-col justify-between gap-gutter-md"><header class="flex items-center justify-between gap-2"><div><h2 class="font-headline text-headline-sm text-light-on-surface">${esc(c.name)}</h2><p class="font-body text-body-md text-light-on-surface-variant">${esc(c.teachers?.full_name || 'Sinf rahbari belgilanmagan')}</p></div><span class="rounded-full bg-light-secondary-container px-2.5 py-1 text-xs">${c.student_count} o‘quvchi</span></header><footer class="border-t border-light-outline-variant/50 pt-3 text-sm text-light-primary-container">Sinfni ochish →</footer></a>`).join('');
+    grid.innerHTML = classes.map(c => `<article data-class-card class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm hover:border-light-primary-container hover:shadow-md transition-colors flex flex-col justify-between gap-gutter-md"><header class="flex items-center justify-between gap-2"><div><h2 class="font-headline text-headline-sm text-light-on-surface">${esc(c.name)}</h2><p class="font-body text-body-md text-light-on-surface-variant">Sinf rahbari: ${esc(c.teachers?.full_name || 'Belgilanmagan')}</p></div><span class="rounded-full bg-light-secondary-container px-2.5 py-1 text-xs">${c.student_count} o‘quvchi</span></header><footer class="flex items-center justify-between gap-2 border-t border-light-outline-variant/50 pt-3 text-sm"><a href="../class-details/index.html?id=${encodeURIComponent(c.id)}" class="text-light-primary-container">Sinfni ochish →</a><button type="button" data-edit-class="${c.id}" class="rounded border border-light-outline-variant px-3 py-1.5 text-light-on-surface">Tahrirlash</button></footer></article>`).join('');
     const summary = $('main')?.previousElementSibling?.querySelector('span.font-label');
     if (summary) summary.textContent = `${classes.length} ta faol sinf · ${classes.reduce((n,c)=>n+c.student_count,0)} nafar o‘quvchi`;
   } catch (error) { grid.innerHTML = `<p class="text-red-600">Sinflarni yuklab bo‘lmadi: ${esc(error.message)}</p>`; }
@@ -118,41 +129,54 @@ async function initClassDetails() {
   if (!tableBody) return;
   const params = new URLSearchParams(location.search);
   let classId = params.get('id');
+  const search=$('main input[type="search"]'), selects=$$('main select');
   try {
-    let classes = await loadClasses();
+    const [classes] = await Promise.all([loadClasses()]);
     if (!classId && classes.length) classId = classes[0].id;
     const current = classes.find(c=>c.id===classId);
     if (!current) { tableBody.innerHTML = '<tr><td colspan="7" class="p-6 text-center">Sinf topilmadi. Avval Sinflar bo‘limida sinf yarating.</td></tr>'; return; }
     const heading = $('main h1'); if (heading) heading.textContent = current.name;
-    const count = $('main h1')?.parentElement?.querySelector('span'); if (count) count.textContent = `${current.student_count} Students`;
+    const count = $('main h1')?.parentElement?.querySelector('span'); if (count) count.textContent = `${current.student_count} o‘quvchi`;
     const teacherLine = $('main h1')?.closest('section')?.querySelector('p');
     if (teacherLine) teacherLine.innerHTML = `Sinf rahbari: <strong>${esc(current.teachers?.full_name || 'Belgilanmagan')}</strong>${current.teachers?.phone ? ' · '+esc(current.teachers.phone) : ''}`;
     const addLink = $('main a[href*="add-student"]'); if (addLink) addLink.href = `../add-student/index.html?class_id=${encodeURIComponent(current.id)}`;
-    const { data: students, error } = await db.from('students').select('id,full_name,guardian_phone,guardian_telegram').eq('class_id', current.id).eq('is_active', true).order('full_name');
-    if (error) throw error;
-    const today = new Date(), periodStart = new Date(today.getFullYear(), today.getMonth() - (today.getDate() < 5 ? 1 : 0), 1), billingDate = periodStart.getFullYear()+'-'+String(periodStart.getMonth()+1).padStart(2,'0')+'-01';
-    let period = await db.from('billing_periods').select('id,opens_on,closes_on').eq('period_month',billingDate).maybeSingle();
-    if (period.error) throw period.error;
-    if (!period.data) {
-      const opened = await db.rpc('open_monthly_billing_period',{p_period_month:billingDate});
-      if (!opened.error) period = await db.from('billing_periods').select('id,opens_on,closes_on').eq('id',opened.data).single();
-      else if (!/No meal price/i.test(opened.error.message)) throw opened.error;
-    }
-    const ids=(students||[]).map(s=>s.id);
-    let chargeMap={}, lastMap={};
-    if (period.data && ids.length) {
-      const {data:charges,error:chargeError}=await db.from('student_charges').select('student_id,amount_due,amount_paid,status').eq('billing_period_id',period.data.id).in('student_id',ids);
-      if(chargeError)throw chargeError;
-      (charges||[]).forEach(x=>chargeMap[x.student_id]=x);
-      const {data:payments,error:paymentError}=await db.from('payments').select('student_id,received_at').eq('billing_period_id',period.data.id).eq('status','posted').in('student_id',ids).order('received_at',{ascending:false});
-      if(paymentError)throw paymentError;
-      (payments||[]).forEach(x=>{if(!lastMap[x.student_id])lastMap[x.student_id]=x.received_at;});
+    const [studentResult,periodResult]=await Promise.all([
+      db.from('students').select('id,full_name,guardian_phone,guardian_telegram').eq('class_id',current.id).eq('is_active',true).order('full_name'),
+      db.from('billing_periods').select('id,opens_on,closes_on,period_month').eq('period_month',(()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-(n.getDate()<5?1:0),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';})()).maybeSingle()
+    ]);
+    if(studentResult.error)throw studentResult.error;if(periodResult.error)throw periodResult.error;
+    const students=studentResult.data||[];let period=periodResult.data;
+    if(!period){const opened=await db.rpc('open_monthly_billing_period',{p_period_month:(()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-(n.getDate()<5?1:0),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';})()});if(!opened.error){const fetched=await db.from('billing_periods').select('id,opens_on,closes_on,period_month').eq('id',opened.data).single();if(fetched.error)throw fetched.error;period=fetched.data;}else if(!/No meal price/i.test(opened.error.message))throw opened.error;}
+    const ids=students.map(s=>s.id);let chargeMap={},lastMap={},price=null;
+    if(period&&ids.length){
+      const [charges,payments,priceResult]=await Promise.all([
+        db.from('student_charges').select('student_id,amount_due,amount_paid,status').eq('billing_period_id',period.id).in('student_id',ids),
+        db.from('payments').select('student_id,received_at').eq('billing_period_id',period.id).eq('status','posted').in('student_id',ids).order('received_at',{ascending:false}),
+        db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle()
+      ]);
+      if(charges.error)throw charges.error;if(payments.error)throw payments.error;if(priceResult.error)throw priceResult.error;
+      (charges.data||[]).forEach(x=>chargeMap[x.student_id]=x);
+      (payments.data||[]).forEach(x=>{if(!lastMap[x.student_id])lastMap[x.student_id]=x.received_at;});
+      price=priceResult.data?.amount??null;
     }
     const fmt = v => new Intl.NumberFormat('uz-UZ').format(Number(v)||0)+' UZS';
-    tableBody.innerHTML = (students || []).map(s=>{const ch=chargeMap[s.id];const due=ch?Number(ch.amount_due):0,paid=ch?Number(ch.amount_paid):0,remaining=Math.max(0,due-paid);const status=ch?(ch.status==='paid'?'To‘langan':ch.status==='partial'?'Qisman':'To‘lanmagan'):'Narx belgilanmagan';return `<tr><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container"><a href="../student-profile/index.html?id=${s.id}" class="hover:underline">${esc(s.full_name)}</a></td><td class="px-gutter-md py-3.5">${status}</td><td class="px-gutter-md py-3.5 text-right">${ch?fmt(paid):'—'}</td><td class="px-gutter-md py-3.5 text-right">${ch?fmt(remaining):'—'}</td><td class="px-gutter-md py-3.5">${lastMap[s.id]?new Date(lastMap[s.id]).toLocaleDateString('uz-UZ'):'—'}</td><td class="px-gutter-md py-3.5">${esc(s.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(s.guardian_telegram || '—')}</td></tr>`}).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
+    const rows=students.map(s=>{const ch=chargeMap[s.id];const due=ch?Number(ch.amount_due):0,paid=ch?Number(ch.amount_paid):0;return {student:s,charge:ch,due,paid,remaining:Math.max(0,due-paid),last:lastMap[s.id]};});
+    const summary=$('main h1')?.closest('section')?.querySelectorAll(':scope > div.grid > div');
+    const paidTotal=rows.reduce((n,x)=>n+x.paid,0),debtTotal=rows.reduce((n,x)=>n+x.remaining,0);
+    const paidCount=rows.filter(x=>x.charge?.status==='paid').length,partialCount=rows.filter(x=>x.charge?.status==='partial').length,unpaidCount=rows.filter(x=>x.charge?.status==='unpaid').length;
+    if(summary?.[0])summary[0].querySelectorAll('p')[1].textContent=fmt(paidTotal);
+    if(summary?.[1])summary[1].querySelectorAll('p')[1].textContent=fmt(debtTotal);
+    if(summary?.[2])summary[2].querySelectorAll('p')[1].textContent=`${paidCount} to‘langan · ${partialCount} qisman · ${unpaidCount} to‘lanmagan`;
+    if(summary?.[3])summary[3].querySelectorAll('p')[1].textContent=price?fmt(price):'Narx belgilanmagan';
+    const render=()=>{
+      const q=(search?.value||'').trim().toLocaleLowerCase('uz'),status=(selects[0]?.value||'').toLowerCase(),sort=selects[1]?.selectedIndex||0;
+      let list=rows.filter(x=>(!q||[x.student.full_name,x.student.guardian_phone,x.student.guardian_telegram].join(' ').toLocaleLowerCase('uz').includes(q))&&(!status||status==='all statuses'||(x.charge?.status||'unpaid')===status));
+      list.sort(sort===1?(a,b)=>b.remaining-a.remaining:(a,b)=>a.student.full_name.localeCompare(b.student.full_name,'uz'));
+      tableBody.innerHTML=list.map(x=>`<tr><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container"><a href="../student-profile/index.html?id=${x.student.id}" class="hover:underline">${esc(x.student.full_name)}</a></td><td class="px-gutter-md py-3.5">${x.charge?(x.charge.status==='paid'?'To‘langan':x.charge.status==='partial'?'Qisman':'To‘lanmagan'):'Narx belgilanmagan'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.paid):'—'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.remaining):'—'}</td><td class="px-gutter-md py-3.5">${x.last?new Date(x.last).toLocaleDateString('uz-UZ'):'—'}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_telegram||'—')}</td></tr>`).join('')||'<tr><td colspan="7" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
+    };
+    search?.addEventListener('input',render);selects.forEach(s=>s.addEventListener('change',render));render();
   } catch (error) { tableBody.innerHTML = `<tr><td colspan="7" class="p-6 text-red-600">Ma’lumot yuklanmadi: ${esc(error.message)}</td></tr>`; }
 }
-
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 if (location.pathname.includes('/classes/')) initClassList();
 if (location.pathname.includes('/add-student/')) initStudentForm();
