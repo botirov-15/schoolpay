@@ -64,7 +64,7 @@ async function initPayments(){
   const cls=selects[0]?.value||'';
   const state=window.__spPaymentState||'all';
   const filtered=rows.filter(r=>(!q||r.student.full_name.toLocaleLowerCase('uz').includes(q)||r.student.guardian_phone?.includes(q))&&(!cls||r.student.class_id===cls)&&(!state||state==='all'||r.status===state));
-  tbody.innerHTML=filtered.map(r=>`<tr><td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id=${r.student.id}">${esc(r.student.full_name)}</a></td><td class="px-4 py-3">${esc(r.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(r.amount_due)}</td><td class="px-4 py-3 text-right">${money(r.amount_paid)}</td><td class="px-4 py-3 text-right">${money(r.amount_due-r.amount_paid)}</td><td class="px-4 py-3">${r.status==='paid'?'To‘langan':r.status==='partial'?'Qisman':'To‘lanmagan'}</td><td class="px-4 py-3">${dateText(r.last_payment)}</td><td class="px-4 py-3 text-right">${r.status==='paid'?'—':`<button data-pay="${r.id}" class="rounded bg-blue-700 px-3 py-1.5 text-white">To‘lov</button>`}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Bu davr uchun ma’lumot topilmadi.</td></tr>';
+  tbody.innerHTML=filtered.map(r=>`<tr><td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id=${r.student.id}">${esc(r.student.full_name)}</a></td><td class="px-4 py-3">${esc(r.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(r.amount_due)}</td><td class="px-4 py-3 text-right">${money(r.amount_paid)}</td><td class="px-4 py-3 text-right">${money(r.amount_due-r.amount_paid)}</td><td class="px-4 py-3">${r.status==='paid'?'To‘langan':r.status==='partial'?'Qisman':'To‘lanmagan'}</td><td class="px-4 py-3">${dateText(r.last_payment?.received_at)}</td><td class="px-4 py-3 text-right">${r.status==='paid'?'—':`<button data-pay="${r.id}" class="rounded bg-blue-700 px-3 py-1.5 text-white">To‘lov</button>`} ${r.last_payment?`<button data-reverse="${r.last_payment.id}" class="rounded border px-2 py-1.5">Tuzatish</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Bu davr uchun ma’lumot topilmadi.</td></tr>';
   statusButtons.forEach(b=>{const key=/partially/i.test(b.textContent)?'partial':/unpaid/i.test(b.textContent)?'unpaid':/paid/i.test(b.textContent)&&!/partially/i.test(b.textContent)?'paid':'all';b.classList.toggle('bg-light-primary-container',key===state);});
  };
  try{
@@ -78,9 +78,9 @@ async function initPayments(){
   ]);
   if(error)throw error;if(ce)throw ce;if(pe)throw pe;
   const ids=(charges||[]).map(c=>c.student_id);
-  const {data:payments,error:payErr}=ids.length?await db.from('payments').select('student_id,received_at').eq('billing_period_id',period.id).eq('status','posted').in('student_id',ids).order('received_at',{ascending:false}):{data:[],error:null};
+  const {data:payments,error:payErr}=ids.length?await db.from('payments').select('id,student_id,amount,method,received_at').eq('billing_period_id',period.id).eq('status','posted').in('student_id',ids).order('received_at',{ascending:false}):{data:[],error:null};
   if(payErr)throw payErr;
-  const last={};(payments||[]).forEach(p=>{if(!last[p.student_id])last[p.student_id]=p.received_at;});
+  const last={};(payments||[]).forEach(p=>{if(!last[p.student_id])last[p.student_id]=p;});
   rows=(charges||[]).filter(c=>c.student).map(c=>({...c,last_payment:last[c.student_id]}));
   if(fee)fee.textContent=price?money(price.amount):'Narx yo‘q';
   if(selects[0])selects[0].innerHTML='<option value="">Barcha sinflar</option>'+(classes||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
@@ -90,7 +90,24 @@ async function initPayments(){
   render();
   search?.addEventListener('input',render);selects[0]?.addEventListener('change',render);
   statusButtons.forEach(b=>b.addEventListener('click',()=>{window.__spPaymentState=b.dataset.spState||'all';render();}));
-  tbody.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;current=rows.find(r=>r.id===b.dataset.pay);$('#sp-pay-student').textContent=current.student.full_name+' · '+(current.student.class?.name||'');$('#sp-pay-due').textContent=money(current.amount_due-current.amount_paid);$('#sp-pay-amount').value=current.amount_due-current.amount_paid;$('#sp-pay-amount').max=current.amount_due-current.amount_paid;dialog.showModal();});
+  tbody.addEventListener('click',async e=>{
+   const reverse=e.target.closest('[data-reverse]');
+   if(reverse){
+    const payment=Object.values(last).find(p=>p.id===reverse.dataset.reverse);
+    if(!payment)return;
+    const reason=prompt('Ushbu to‘lovni bekor qilish sababi (kamida 5 belgi):');
+    if(!reason||reason.trim().length<5)return notify('Tuzatish sababi kamida 5 belgidan iborat bo‘lishi kerak.','error');
+    reverse.disabled=true;
+    try{
+      const {error}=await db.rpc('reverse_payment',{p_payment_id:payment.id,p_reason:reason.trim()});
+      if(error)throw error;
+      const row=rows.find(x=>x.student_id===payment.student_id);
+      if(row){row.amount_paid=Math.max(0,Number(row.amount_paid)-Number(payment.amount));row.status=row.amount_paid<=0?'unpaid':row.amount_paid>=Number(row.amount_due)?'paid':'partial';row.last_payment=null;}
+      delete last[payment.student_id];render();notify('To‘lov bekor qilindi. Endi to‘g‘ri usul va summa bilan qayta kiriting.','success');
+    }catch(err){notify(err.message,'error');reverse.disabled=false;}
+    return;
+   }
+   const b=e.target.closest('[data-pay]');if(!b)return;current=rows.find(r=>r.id===b.dataset.pay);$('#sp-pay-student').textContent=current.student.full_name+' · '+(current.student.class?.name||'');$('#sp-pay-due').textContent=money(current.amount_due-current.amount_paid);$('#sp-pay-amount').value=current.amount_due-current.amount_paid;$('#sp-pay-amount').max=current.amount_due-current.amount_paid;dialog.showModal();});
   const close=()=>dialog.close();$('#sp-pay-close').addEventListener('click',close);$('#sp-pay-cancel').addEventListener('click',close);
   $('#sp-payment-form').addEventListener('submit',async e=>{e.preventDefault();if(!current)return;const amount=Number($('#sp-pay-amount').value);if(!Number.isFinite(amount)||amount<=0||amount>current.amount_due-current.amount_paid)return notify('To‘lov summasini tekshiring.','error');const btn=$('#sp-payment-form button[type=submit]');btn.disabled=true;btn.textContent='Saqlanmoqda…';try{const {error}=await db.rpc('record_payment',{p_student_id:current.student_id,p_billing_period_id:period.id,p_amount:amount,p_method:$('#sp-pay-method').value,p_note:$('#sp-pay-note').value.trim()||null});if(error)throw error;playPaymentSound();current.amount_paid=Number(current.amount_paid)+amount;current.status=current.amount_paid>=Number(current.amount_due)?'paid':'partial';current.last_payment=new Date().toISOString();close();render();notify('To‘lov bazaga saqlandi.','success');}catch(err){notify(err.message,'error');}finally{btn.disabled=false;btn.textContent='Saqlash';}});
  }catch(e){fail(e,tbody);}
