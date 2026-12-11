@@ -95,6 +95,9 @@
     if (typeof previous === 'function') previous(safeLang);
     translate(safeLang);
   };
+  // Re-translate dynamically rendered database rows and modal content when the language is Cyrillic.
+  const observer = new MutationObserver(() => translate(getLang()));
+  observer.observe(document.body, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => translate(getLang()));
   if (document.readyState !== 'loading') translate(getLang());
 })();
