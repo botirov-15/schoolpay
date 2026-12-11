@@ -64,12 +64,12 @@ async function initPayments(){
  const render=()=>{
   const q=(search?.value||'').toLocaleLowerCase('uz'),cls=classSelect?.value||'',state=window.__spPaymentState||'all';
   const filtered=rows.filter(r=>(!q||r.student.full_name.toLocaleLowerCase('uz').includes(q)||r.student.guardian_phone?.includes(q))&&(!cls||r.student.class_id===cls)&&(!state||state==='all'||r.status===state));
-  tbody.innerHTML=filtered.map(r=>`<tr><td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id=${r.student.id}">${esc(r.student.full_name)}</a></td><td class="px-4 py-3">${esc(r.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.carry_forward_in||0)))}</td><td class="px-4 py-3 text-right">${money(r.carry_forward_in||0)}</td><td class="px-4 py-3 text-right">${money(r.amount_paid)}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0)))}</td><td class="px-4 py-3">${r.status==='carried'?'Keyingi oyga ko‘chirilgan':r.status==='paid'?'To‘langan':r.status==='partial'?'Qisman':'To‘lanmagan'}</td><td class="px-4 py-3">${dateText(r.last_payment?.received_at)}</td><td class="px-4 py-3 text-right">${Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0))<=0?'—':`<button data-pay="${r.id}" class="rounded bg-blue-700 px-3 py-1.5 text-white">To‘lov</button>`} ${r.last_payment?`<button data-reverse="${r.last_payment.id}" class="rounded border px-2 py-1.5">Tuzatish</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Tanlangan davr uchun to‘lov yozuvlari topilmadi.</td></tr>';
+  tbody.innerHTML=filtered.map(r=>`<tr><td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id=${r.student.id}">${esc(r.student.full_name)}</a></td><td class="px-4 py-3">${esc(r.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.carry_forward_in||0)))}</td><td class="px-4 py-3 text-right">${money(r.carry_forward_in||0)}</td><td class="px-4 py-3 text-right">${money(r.amount_paid)}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0)))}</td><td class="px-4 py-3">${r.status==='carried'?'Keyingi oyga ko‘chirilgan':r.status==='paid'?'To‘langan':r.status==='partial'?'Qisman':'To‘lanmagan'}</td><td class="px-4 py-3">${dateText(r.last_payment?.received_at)}</td><td class="px-4 py-3 text-right">${Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0))<=0?'—':`<button data-pay="${r.id}" class="rounded bg-blue-700 px-3 py-1.5 text-white">To‘lov</button>`} ${r.last_payment?`<button data-reverse="${r.last_payment.id}" class="rounded border px-2 py-1.5">Tuzatish</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="p-6 text-center text-slate-500">Tanlangan davr uchun to‘lov yozuvlari topilmadi.</td></tr>';
   statusButtons.forEach(b=>{const key=b.dataset.spState||(/partially|qisman/i.test(b.textContent)?'partial':/unpaid|to‘lanmagan/i.test(b.textContent)?'unpaid':/paid|to‘langan/i.test(b.textContent)?'paid':'all');b.classList.toggle('bg-light-primary-container',key===state);});
  };
  const loadPeriod=async id=>{
   period=periods.find(x=>x.id===id)||null;rows=[];last={};
-  if(!period){if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="8" class="p-6 text-center">Hisob-kitob davri mavjud emas. Avval Narxlar bo‘limida narx kiriting.</td></tr>';return;}
+  if(!period){if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center">Hisob-kitob davri mavjud emas. Avval Narxlar bo‘limida narx kiriting.</td></tr>';return;}
   const [{data:charges,error},{data:price,error:priceError},{data:payments,error:paymentError}]=await Promise.all([
    db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,status,student:students(id,full_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('created_at',{ascending:false}),
    db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle(),
@@ -101,7 +101,7 @@ async function initPayments(){
   const selected=currentPeriod?.id||periods[0]?.id||'';
   if(periodSelect)periodSelect.value=selected;
   if(selected)await loadPeriod(selected);
-  else {if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="8" class="p-6 text-center">Joriy hisob-kitob davri uchun narx belgilanmagan. Narxlar bo‘limida sanani va narxni tekshiring.</td></tr>';}
+  else {if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center">Joriy hisob-kitob davri uchun narx belgilanmagan. Narxlar bo‘limida sanani va narxni tekshiring.</td></tr>';}
   search?.addEventListener('input',render);classSelect?.addEventListener('change',render);
   periodSelect?.addEventListener('change',async()=>{try{await loadPeriod(periodSelect.value);}catch(e){fail(e,tbody);}});
   statusButtons.forEach(b=>b.addEventListener('click',()=>{window.__spPaymentState=b.dataset.spState||'all';render();}));
@@ -120,9 +120,9 @@ async function initPayments(){
    const b=e.target.closest('[data-pay]');if(!b)return;
    current=rows.find(r=>r.id===b.dataset.pay);if(!current||!period)return;
    $('#sp-pay-student').textContent=current.student.full_name+' · '+(current.student.class?.name||'');
-   $('#sp-pay-due').textContent=money(Math.max(0,Number(current.amount_due)-Number(current.amount_paid)));
-   $('#sp-pay-amount').value=Math.max(0,Number(current.amount_due)-Number(current.amount_paid));
-   $('#sp-pay-amount').max=Math.max(0,Number(current.amount_due)-Number(current.amount_paid));
+   $('#sp-pay-due').textContent=money(Math.max(0,Number(current.amount_due)-Number(current.amount_paid)-Number(current.carried_forward_out||0)));
+   $('#sp-pay-amount').value=Math.max(0,Number(current.amount_due)-Number(current.amount_paid)-Number(current.carried_forward_out||0));
+   $('#sp-pay-amount').max=Math.max(0,Number(current.amount_due)-Number(current.amount_paid)-Number(current.carried_forward_out||0));
    dialog.showModal();
   });
   const close=()=>dialog.close();$('#sp-pay-close').addEventListener('click',close);$('#sp-pay-cancel').addEventListener('click',close);
