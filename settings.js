@@ -20,15 +20,15 @@ const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
  if(buttonSound)buttonSound.checked=prefs.buttonSound!==false;
  if(backgroundMusic)backgroundMusic.checked=prefs.backgroundMusic===true;
  const theme=(()=>{try{const raw=localStorage.getItem('schoolpay:theme');if(!raw)return 'light';try{return JSON.parse(raw)}catch{return raw}}catch{return 'light'}})();
- window.schoolpayApplyTheme?.(theme);
+ if(window.schoolpayApplyTheme)window.schoolpayApplyTheme(theme);else document.documentElement.classList.toggle('dark',theme==='dark');
  const themeButtons=all('main button[onclick*="classList.add"],main button[onclick*="classList.remove"]');
- themeButtons.forEach(b=>b.addEventListener('click',()=>window.schoolpayApplyTheme?.(document.documentElement.classList.contains('dark')?'dark':'light')));
+ themeButtons.forEach(b=>b.addEventListener('click',()=>{const next=document.documentElement.classList.contains('dark')?'dark':'light';if(window.schoolpayApplyTheme)window.schoolpayApplyTheme(next);else localStorage.setItem('schoolpay:theme',JSON.stringify(next));}));
  backgroundMusic?.addEventListener('change',()=>window.schoolpayAudio?.setMusic(backgroundMusic.checked));
  $('#save-settings')?.addEventListener('click',()=>{
   const preferences={paymentSound:!!sound?.checked,billingReminder:!!reminder?.checked,buttonSound:!!buttonSound?.checked,backgroundMusic:!!backgroundMusic?.checked};
   localStorage.setItem('schoolpay:preferences',JSON.stringify(preferences));
   window.schoolpayAudio?.setMusic(preferences.backgroundMusic);
-  localStorage.setItem('schoolpay:theme',document.documentElement.classList.contains('dark')?'dark':'light');
+  const currentTheme=document.documentElement.classList.contains('dark')?'dark':'light';if(window.schoolpayApplyTheme)window.schoolpayApplyTheme(currentTheme);else localStorage.setItem('schoolpay:theme',JSON.stringify(currentTheme));
   toast('Sozlamalar ushbu qurilmada saqlandi.','success');
  });
 })();
