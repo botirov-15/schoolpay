@@ -14,7 +14,7 @@
     'Settings':'Sozlamalar','Manage administrator profile, language, appearance, notification sounds, and status indicator colors.':'Administrator profili, til, ko‘rinish, bildirishnomalar va holat ranglarini boshqaring.',
     'Administrator Profile':'Administrator profili','Change Profile Photo':'Profil rasmini o‘zgartirish','First Name':'Ism','Last Name':'Familiya',
     'Administrator Email':'Administrator email manzili','Language Settings':'Til sozlamalari',
-    'Switch the entire application between Uzbek Latin and Uzbek Cyrillic.':'Butun platforma tilini o‘zbek lotin yoki o‘zbek kirill tiliga almashtiring.',
+    'Switch the application between English, Uzbek Latin, and Uzbek Cyrillic.':'Platforma tilini inglizcha, o‘zbek lotin yoki o‘zbek kirill tiliga almashtiring.',
     'Uzbek Latin (UZ)':'O‘zbekcha (Lotin)','Appearance & Theme':'Ko‘rinish va mavzu','Choose light or dark workspace mode.':'Yorug‘ yoki qorong‘i ko‘rinishni tanlang.',
     'Light Mode':'Yorug‘ rejim','Dark Mode':'Qorong‘i rejim','Notifications':'Bildirishnomalar',
     'Enable notification sounds on payment':'To‘lovda ovozli bildirishnoma','Billing cycle reminder (5th of month)':'Hisob-kitob davri eslatmasi (oyning 5-kuni)',
