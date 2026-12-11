@@ -13,7 +13,7 @@ const loginPath = path.includes('/schoolpay/') ? '../login/index.html' : '/login
 
 async function getAuthorizedUser() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) return { user: null, error: userError };
+  if (userError || !user) { window.schoolpayCurrentUser=null;window.schoolpayCurrentAdmin=null;window.schoolpayCurrentUserId=null;return { user: null, error: userError }; }
   const { data: admin, error } = await supabase
     .from('admin_users')
     .select('user_id, display_name, is_active')
@@ -21,9 +21,11 @@ async function getAuthorizedUser() {
     .eq('is_active', true)
     .maybeSingle();
   if (error || !admin) {
+    window.schoolpayCurrentUser=null;window.schoolpayCurrentAdmin=null;window.schoolpayCurrentUserId=null;
     await supabase.auth.signOut();
     return { user: null, error: error || new Error('Bu akkauntga SchoolPay ruxsati berilmagan.') };
   }
+  window.schoolpayCurrentUser=user;window.schoolpayCurrentAdmin=admin;window.schoolpayCurrentUserId=user.id;
   return { user, admin };
 }
 
