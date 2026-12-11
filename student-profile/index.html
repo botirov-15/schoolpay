@@ -229,10 +229,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="w-16 h-16 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-headline text-headline-md shrink-0">BI</div>
               <div>
                 <div class="flex flex-wrap items-center gap-3">
-                  <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Behruzbek Ismoilov</h1>
-                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">PARTIAL / DEBT</span>
+                  <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">O‘quvchi ma’lumotlari</h1>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Holat yuklanmoqda</span>
                 </div>
-                <p class="font-body text-body-md text-light-on-surface-variant mt-1">Class 7-A · Parent: Ravshan Ismoilov · +998 91 345 67 89 · @ismoilov_oila</p>
+                <p class="font-body text-body-md text-light-on-surface-variant mt-1">O‘quvchi profili bazadan yuklanadi.</p>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-gutter-sm">
@@ -250,18 +250,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-outline-variant/60">
             <div class="p-gutter-md rounded bg-light-surface-container-low">
               <p class="font-label text-label-sm text-light-on-surface-variant">Total Amount Due (Dec)</p>
-              <p class="font-headline text-headline-md text-light-on-surface tabular-nums mt-1">200 000 UZS</p>
-              <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">150 000 fee + 50 000 prev. debt</p>
+              <p class="font-headline text-headline-md text-light-on-surface tabular-nums mt-1">—</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Joriy va oldingi davrlar</p>
             </div>
             <div class="p-gutter-md rounded bg-light-surface-container-low">
               <p class="font-label text-label-sm text-light-on-surface-variant">Amount Paid</p>
-              <p class="font-headline text-headline-md text-success tabular-nums mt-1">100 000 UZS</p>
-              <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Last paid on 06/12/2026</p>
+              <p class="font-headline text-headline-md text-success tabular-nums mt-1">—</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">To‘lov tarixi bazadan olinadi</p>
             </div>
             <div class="p-gutter-md rounded bg-light-error-container/40 border border-light-error/20">
               <p class="font-label text-label-sm text-light-error">Remaining Debt</p>
-              <p class="font-headline text-headline-md text-light-error tabular-nums mt-1">100 000 UZS</p>
-              <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Carries forward if unpaid by 05/01/2027</p>
+              <p class="font-headline text-headline-md text-light-error tabular-nums mt-1">—</p>
+              <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Barcha davrlar qoldig‘i</p>
             </div>
           </div>
         </section>
@@ -284,32 +284,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase">Status</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-light-outline-variant/50">
-                <tr class="hover:bg-light-surface-container-low/60">
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md tabular-nums">06/12/2026</td>
-                  <td class="px-gutter-md py-3.5 font-body text-body-md">05/12/2026 – 04/01/2027</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums">50 000 UZS</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-success">100 000 UZS</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-warning">100 000 UZS</td>
-                  <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">PARTIAL</span></td>
-                </tr>
-                <tr class="hover:bg-light-surface-container-low/60">
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md tabular-nums">09/11/2026</td>
-                  <td class="px-gutter-md py-3.5 font-body text-body-md">05/11/2026 – 04/12/2026</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums">0 UZS</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-success">100 000 UZS</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-warning">50 000 UZS</td>
-                  <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">PARTIAL</span></td>
-                </tr>
-                <tr class="hover:bg-light-surface-container-low/60">
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md tabular-nums">07/10/2026</td>
-                  <td class="px-gutter-md py-3.5 font-body text-body-md">05/10/2026 – 04/11/2026</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums">0 UZS</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-success">150 000 UZS</td>
-                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-right tabular-nums text-success">0 UZS</td>
-                  <td class="px-gutter-md py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">PAID</span></td>
-                </tr>
-              </tbody>
+              <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="6" class="p-6 text-center">To‘lovlar tarixi yuklanmoqda…</td></tr></tbody>
             </table>
           </div>
         </section>
@@ -363,4 +338,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <script type="module" src="../auth.js"></script>
 <script src="../app.js" defer></script>
 <script src="../i18n.js" defer></script>
+<script type="module" src="../student-profile.js"></script>
 </body></html>
