@@ -11,12 +11,12 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&'
 const toast = (message, type='info') => window.schoolpayToast?.(message, type) || alert(message);
 
 async function getAdmin() {
-  const { data: { user }, error: authError } = await db.auth.getUser();
-  if (authError || !user) throw new Error('Administrator sessiyasi topilmadi. Qayta tizimga kiring.');
-  const { data: admin, error } = await db.from('admin_users')
-    .select('user_id,display_name,is_active').eq('user_id', user.id).eq('is_active', true).maybeSingle();
-  if (error || !admin) throw new Error('Bu akkauntda narxlarni boshqarish huquqi yo‘q.');
-  return { user, admin };
+  if(window.schoolpayCurrentUser&&window.schoolpayCurrentAdmin)return {user:window.schoolpayCurrentUser,admin:window.schoolpayCurrentAdmin};
+  const {data:{session},error:authError}=await db.auth.getSession();const user=session?.user;
+  if(authError||!user)throw new Error('Administrator sessiyasi topilmadi. Qayta tizimga kiring.');
+  const {data:admin,error}=await db.from('admin_users').select('user_id,display_name,is_active').eq('user_id',user.id).eq('is_active',true).maybeSingle();
+  if(error||!admin)throw new Error('Bu akkauntda narxlarni boshqarish huquqi yo‘q.');
+  window.schoolpayCurrentUser=user;window.schoolpayCurrentAdmin=admin;window.schoolpayCurrentUserId=user.id;return {user,admin};
 }
 
 async function loadPrices() {
