@@ -60,7 +60,7 @@ async function savePrice() {
   const now = new Date();
   const {data:existingPrices,error:existingPriceError}=await db.from('meal_prices').select('id').limit(1);
   if(existingPriceError){toast(existingPriceError.message,'error');return;}
-  const earliest = new Date(now.getFullYear(), now.getMonth() + (existingPrices?.length && now.getDate() >= 5 ? 1 : 0), 5);
+  const earliest = existingPrices?.length ? new Date(now.getFullYear(), now.getMonth() + (now.getDate() >= 5 ? 1 : 0), 5) : new Date(now.getFullYear(), now.getMonth() - (now.getDate() < 5 ? 1 : 0), 5);
   const earliestText = earliest.getFullYear()+'-'+String(earliest.getMonth()+1).padStart(2,'0')+'-'+String(earliest.getDate()).padStart(2,'0');
   if (effective < earliestText) {
     toast('Narxni oldingi hisob-kitob davriga orqaga qarab o‘zgartirib bo‘lmaydi. Eng erta sana: '+dateText(earliestText), 'error'); return;
@@ -86,7 +86,7 @@ async function savePrice() {
     const loaded = await loadPrices();
     const dateInput=$('#price-effective-date');
     if(dateInput){
-      const now=new Date(), start=new Date(now.getFullYear(),now.getMonth()+(loaded.rows.length&&now.getDate()>=5?1:0),5);
+      const now=new Date(), start=loaded.rows.length?new Date(now.getFullYear(),now.getMonth()+(now.getDate()>=5?1:0),5):new Date(now.getFullYear(),now.getMonth()-(now.getDate()<5?1:0),5);
       const min=start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-'+String(start.getDate()).padStart(2,'0');
       dateInput.min=min;
       if(!loaded.rows.length)dateInput.value=min;
