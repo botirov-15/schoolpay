@@ -62,6 +62,19 @@
     .dark .bg-white { background-color:#111c2e!important; }
     .dark .text-slate-500,.dark .text-slate-600 { color:#a9b8cc!important; }
     .dark .border-slate-200,.dark .border-slate-300 { border-color:#40516b!important; }
+    .dark .bg-success-container { background:#14532d!important; }
+    .dark .text-on-success-container { color:#bbf7d0!important; }
+    .dark .bg-warning-container { background:#78350f!important; }
+    .dark .text-on-warning-container { color:#fde68a!important; }
+    .dark .bg-light-error-container { background:#7f1d1d!important; }
+    .dark .text-light-on-error-container { color:#fecaca!important; }
+    .dark .bg-light-secondary-container { background:#273858!important; }
+    .dark .text-light-on-secondary-container { color:#dbeafe!important; }
+    .dark .bg-light-primary-container { background:#1d4ed8!important; }
+    .dark .text-light-on-primary-container { color:#fff!important; }
+    .dark .text-success { color:#86efac!important; }
+    .dark .text-warning { color:#fcd34d!important; }
+    .dark .text-light-error { color:#fca5a5!important; }
     @media (max-width: 767px) {
       body > [data-schoolpay-shell="true"] { margin:16px; min-height:calc(100vh - 32px); border-radius:16px; }
     }
