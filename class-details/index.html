@@ -260,15 +260,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <input type="search" id="class-student-search" aria-label="O‘quvchi yoki ota-ona telefonini qidirish" placeholder="O‘quvchi yoki ota-ona telefonini qidiring..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
           </div>
           <div class="flex flex-wrap items-center gap-gutter-sm">
-            <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
-              <option>All Statuses</option>
-              <option>PAID</option>
-              <option>PARTIAL</option>
-              <option>UNPAID</option>
+            <select id="class-status-filter" aria-label="To‘lov holati" class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
+              <option value="all">Barcha holatlar</option>
+              <option value="paid">To‘langan</option>
+              <option value="partial">Qisman</option>
+              <option value="unpaid">To‘lanmagan</option>
             </select>
-            <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
-              <option>Sort: Alphabetical (A–Z)</option>
-              <option>Sort: Highest Debt</option>
+            <select id="class-sort-filter" aria-label="Saralash" class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
+              <option value="alphabetical">Alifbo tartibida (A–Z)</option>
+              <option value="debt">Qarz miqdori bo‘yicha</option>
             </select>
           </div>
         </div>
