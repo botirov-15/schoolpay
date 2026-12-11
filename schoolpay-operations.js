@@ -177,13 +177,15 @@ async function initDashboard(){
    db.from('teachers').select('id',{count:'exact',head:true}).eq('is_active',true)
   ]);
   if(students.error)throw students.error;if(classes.error)throw classes.error;if(teachers.error)throw teachers.error;
-  const [charges,payments,audit,allChargesResult]=await Promise.all([
+  const analyticsStart=new Date();analyticsStart.setMonth(analyticsStart.getMonth()-5);analyticsStart.setDate(1);analyticsStart.setHours(0,0,0,0);
+  const [charges,payments,audit,allChargesResult,analyticsPayments]=await Promise.all([
    period?db.from('student_charges').select('amount_due,amount_paid,status,student:students(full_name,class:classes(name))').eq('billing_period_id',period.id):Promise.resolve({data:[],error:null}),
    db.from('payments').select('amount,received_at,student:students(full_name,class:classes(name))').eq('status','posted').order('received_at',{ascending:false}).limit(8),
    db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(6),
-   db.from('student_charges').select('student_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))')
+   db.from('student_charges').select('student_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))'),
+   db.from('payments').select('amount,received_at').eq('status','posted').gte('received_at',analyticsStart.toISOString()).order('received_at',{ascending:true})
   ]);
-  if(charges.error)throw charges.error;if(payments.error)throw payments.error;if(audit.error)throw audit.error;if(allChargesResult.error)throw allChargesResult.error;
+  if(charges.error)throw charges.error;if(payments.error)throw payments.error;if(audit.error)throw audit.error;if(allChargesResult.error)throw allChargesResult.error;if(analyticsPayments.error)throw analyticsPayments.error;
   const list=charges.data||[],currentMonth=periodMonth(),allChargeRows=(allChargesResult.data||[]).filter(x=>x.student&&x.student.is_active!==false&&String(x.period?.period_month||'').slice(0,10)<=currentMonth);
   const paid=list.reduce((a,x)=>a+Number(x.amount_paid),0);
   // Debt KPI and overview include unpaid balances carried forward from earlier billing periods.
@@ -200,6 +202,14 @@ async function initDashboard(){
   if(recent[1])recent[1].innerHTML=(payments.data||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)}</td><td class="px-4 py-3">${esc(p.student?.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">Qayd etilgan</td></tr>`).join('')||'<tr><td colspan="5" class="p-5 text-center">Hozircha to‘lov yo‘q.</td></tr>';
   const feed=$('#recent-activity-feed');
   if(feed)feed.innerHTML=(audit.data||[]).map(a=>`<div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant/50 py-2 last:border-0"><span class="font-medium">${esc(a.action)}</span><span class="text-xs text-slate-500">${esc(a.entity_type)} · ${new Date(a.created_at).toLocaleString('uz-UZ')}</span></div>`).join('')||'<p class="text-sm text-slate-500">Hozircha audit harakatlari yo‘q.</p>';
+  const chart=$('#financial-analytics-chart');
+  if(chart){
+   const today=new Date(),months=Array.from({length:6},(_,i)=>new Date(today.getFullYear(),today.getMonth()-5+i,1));
+   const totals=new Map(months.map(m=>[m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),0]));
+   (analyticsPayments.data||[]).forEach(p=>{const d=new Date(p.received_at),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(totals.has(key))totals.set(key,totals.get(key)+Number(p.amount||0));});
+   const max=Math.max(0,...totals.values());
+   chart.innerHTML=max===0?'<p class="rounded-md bg-light-surface-container-low p-6 text-center text-sm text-light-on-surface-variant">Hozircha grafik uchun tasdiqlangan to‘lovlar mavjud emas. To‘lovlar kiritilgach, bu yerda oylik tushum ko‘rsatiladi.</p>':'<div class="grid grid-cols-6 gap-2 items-end h-48">'+months.map(m=>{const key=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),value=totals.get(key)||0,height=max?Math.max(value>0?5:0,value/max*100):0,label=m.toLocaleDateString("uz-UZ",{month:"short"});return '<div class="h-full flex flex-col justify-end items-center gap-2 min-w-0"><div class="text-[10px] text-light-on-surface-variant text-center">'+(value?money(value):'—')+'</div><div class="w-full flex-1 flex items-end"><div title="'+esc(label)+': '+money(value)+'" class="w-full rounded-t bg-blue-600" style="height:'+height+'%;min-height:'+(value?4:0)+'px"></div></div><span class="text-xs text-light-on-surface-variant">'+esc(label)+'</span></div>';}).join('')+'</div>';
+  }
  }catch(e){console.error(e);notify('Dashboard ma’lumotlari yuklanmadi: '+e.message,'error');}
 }
 async function initDebtors(){
