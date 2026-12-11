@@ -165,9 +165,32 @@ async function initTeachers(){
  }catch(e){grid.innerHTML='<p class="col-span-full p-6 text-red-600">'+esc(e.message)+'</p>';}
 }
 async function initDashboard(){
- const main=$('main');if(!main)return;
  const cards=$$('section[aria-label="Key Statistics"] article');
  if(!cards.length)return;
+ const debtorBadge=$('#dashboard-debtor-count');
+ const periodLabel=$('#dashboard-billing-period');
+ const debtorBody=$$('main tbody')[0];
+ const paymentsBody=$$('main tbody')[1];
+ const activityFeed=$('#recent-activity-feed');
+ const chart=$('#financial-analytics-chart');
+ const showError=(target,message,colspan=5)=>{
+  if(target)target.innerHTML='<tr><td colspan="'+colspan+'" class="p-6 text-center text-red-600">'+esc(message)+'</td></tr>';
+ };
+ const loadAllChargeRows=async()=>{
+  const rows=[];
+  const pageSize=1000;
+  for(let from=0;;from+=pageSize){
+   const result=await db.from('student_charges')
+    .select('student_id,billing_period_id,amount_due,amount_paid,status,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))')
+    .order('student_id',{ascending:true})
+    .order('billing_period_id',{ascending:true})
+    .range(from,from+pageSize-1);
+   if(result.error)throw result.error;
+   rows.push(...(result.data||[]));
+   if(!result.data||result.data.length<pageSize)break;
+  }
+  return rows;
+ };
  try{
   await activeAdmin();
   const [period,students,classes,teachers]=await Promise.all([
@@ -176,41 +199,106 @@ async function initDashboard(){
    db.from('classes').select('id',{count:'exact',head:true}).eq('is_active',true),
    db.from('teachers').select('id',{count:'exact',head:true}).eq('is_active',true)
   ]);
-  if(students.error)throw students.error;if(classes.error)throw classes.error;if(teachers.error)throw teachers.error;
-  const analyticsStart=new Date();analyticsStart.setMonth(analyticsStart.getMonth()-5);analyticsStart.setDate(1);analyticsStart.setHours(0,0,0,0);
-  const [charges,payments,audit,allChargesResult,analyticsPayments]=await Promise.all([
-   period?db.from('student_charges').select('amount_due,amount_paid,status,student:students(full_name,class:classes(name))').eq('billing_period_id',period.id):Promise.resolve({data:[],error:null}),
+  if(students.error)throw students.error;
+  if(classes.error)throw classes.error;
+  if(teachers.error)throw teachers.error;
+
+  const analyticsStart=new Date();
+  analyticsStart.setMonth(analyticsStart.getMonth()-5);
+  analyticsStart.setDate(1);
+  analyticsStart.setHours(0,0,0,0);
+  const [allChargeRowsRaw,payments,audit,analyticsPayments]=await Promise.all([
+   loadAllChargeRows(),
    db.from('payments').select('amount,received_at,student:students(full_name,class:classes(name))').eq('status','posted').order('received_at',{ascending:false}).limit(8),
    db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(6),
-   db.from('student_charges').select('student_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))'),
    db.from('payments').select('amount,received_at').eq('status','posted').gte('received_at',analyticsStart.toISOString()).order('received_at',{ascending:true})
   ]);
-  if(charges.error)throw charges.error;if(payments.error)throw payments.error;if(audit.error)throw audit.error;if(allChargesResult.error)throw allChargesResult.error;if(analyticsPayments.error)throw analyticsPayments.error;
-  const list=charges.data||[],currentMonth=periodMonth(),allChargeRows=(allChargesResult.data||[]).filter(x=>x.student&&x.student.is_active!==false&&String(x.period?.period_month||'').slice(0,10)<=currentMonth);
-  const paid=list.reduce((a,x)=>a+Number(x.amount_paid),0);
-  // Debt KPI and overview include unpaid balances carried forward from earlier billing periods.
-  const debt=allChargeRows.reduce((sum,x)=>sum+Math.max(0,Number(x.amount_due)-Number(x.amount_paid)),0);
-  const vals=[students.count||0,classes.count||0,teachers.count||0,money(paid),money(debt),list.filter(x=>x.status==='paid').length,list.filter(x=>x.status==='partial').length,list.filter(x=>x.status==='unpaid').length];
-  cards.forEach((card,i)=>{const h=card.querySelector('h2');if(h)h.textContent=vals[i]??'—';const p=card.querySelector('p.text-success,p.text-warning,p.text-light-error,p.text-light-on-surface-variant');if(p&&i>=5)p.textContent=period?'Joriy davr bo‘yicha':'Narx va davr hali sozlanmagan';});
-  const recent=$$('main tbody');
-  if(recent[0]){
-   const groupedDebts=new Map();
-   allChargeRows.forEach(x=>{if(!x.student)return;const balance=Math.max(0,Number(x.amount_due)-Number(x.amount_paid));if(!balance)return;const item=groupedDebts.get(x.student_id)||{student:x.student,balance:0};item.balance+=balance;groupedDebts.set(x.student_id,item);});
-   const debtors=[...groupedDebts.values()].sort((a,b)=>b.balance-a.balance).slice(0,6);
-   recent[0].innerHTML=debtors.map(x=>`<tr><td class="px-4 py-3">${esc(x.student.full_name)}</td><td class="px-4 py-3">${esc(x.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(x.balance)}</td><td class="px-4 py-3">Qarzdor</td></tr>`).join('')||'<tr><td colspan="4" class="p-5 text-center">Qarzdorlar yo‘q.</td></tr>';
+  if(payments.error)throw payments.error;
+  if(audit.error)throw audit.error;
+  if(analyticsPayments.error)throw analyticsPayments.error;
+
+  const currentMonth=periodMonth();
+  const allChargeRows=allChargeRowsRaw.filter(x=>{
+   const month=String(x.period?.period_month||'').slice(0,10);
+   return Boolean(month)&&month<=currentMonth&&x.student&&x.student.is_active!==false;
+  });
+  const list=period?allChargeRows.filter(x=>String(x.period?.period_month||'').slice(0,10)===String(period.period_month||'').slice(0,10)):[];
+  const paid=list.reduce((sum,x)=>sum+Math.max(0,Number(x.amount_paid)||0),0);
+  const debt=allChargeRows.reduce((sum,x)=>sum+Math.max(0,(Number(x.amount_due)||0)-(Number(x.amount_paid)||0)),0);
+  const fullyPaid=list.filter(x=>(Number(x.amount_due)||0)>0&&(Number(x.amount_paid)||0)>=(Number(x.amount_due)||0)).length;
+  const partiallyPaid=list.filter(x=>(Number(x.amount_paid)||0)>0&&(Number(x.amount_paid)||0)<(Number(x.amount_due)||0)).length;
+  const unpaid=list.filter(x=>(Number(x.amount_due)||0)>0&&(Number(x.amount_paid)||0)<=0).length;
+  const vals=[students.count||0,classes.count||0,teachers.count||0,money(paid),money(debt),period?fullyPaid:'—',period?partiallyPaid:'—',period?unpaid:'—'];
+  cards.forEach((card,i)=>{
+   const value=card.querySelector('h2');
+   if(value)value.textContent=String(vals[i]??'—');
+   const caption=card.querySelector('header')?.parentElement?.querySelector(':scope > p');
+   if(caption){
+    if(i>=5)caption.textContent=period?'Joriy davr bo‘yicha':'Hisob-kitob davri ochilmagan';
+    else if(i===3||i===4)caption.textContent=period?'Joriy va oldingi davrlar hisoboti':'Ma’lumotlar bazasidan';
+   }
+  });
+
+  if(periodLabel){
+   periodLabel.textContent=period
+    ?'Hisob-kitob davri: '+dateText(period.opens_on)+' – '+dateText(period.closes_on)
+    :'Joriy hisob-kitob davri ochilmagan';
   }
-  if(recent[1])recent[1].innerHTML=(payments.data||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)}</td><td class="px-4 py-3">${esc(p.student?.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">Qayd etilgan</td></tr>`).join('')||'<tr><td colspan="5" class="p-5 text-center">Hozircha to‘lov yo‘q.</td></tr>';
-  const feed=$('#recent-activity-feed');
-  if(feed)feed.innerHTML=(audit.data||[]).map(a=>`<div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant/50 py-2 last:border-0"><span class="font-medium">${esc(a.action)}</span><span class="text-xs text-slate-500">${esc(a.entity_type)} · ${new Date(a.created_at).toLocaleString('uz-UZ')}</span></div>`).join('')||'<p class="text-sm text-slate-500">Hozircha audit harakatlari yo‘q.</p>';
-  const chart=$('#financial-analytics-chart');
+
+  const groupedDebts=new Map();
+  allChargeRows.forEach(x=>{
+   if(!x.student)return;
+   const balance=Math.max(0,(Number(x.amount_due)||0)-(Number(x.amount_paid)||0));
+   if(!balance)return;
+   const item=groupedDebts.get(x.student_id)||{student:x.student,balance:0};
+   item.balance+=balance;
+   groupedDebts.set(x.student_id,item);
+  });
+  const debtors=[...groupedDebts.values()].sort((a,b)=>b.balance-a.balance);
+  if(debtorBadge)debtorBadge.textContent=String(debtors.length);
+  if(debtorBody){
+   debtorBody.innerHTML=debtors.slice(0,6).map(x=>'<tr><td class="px-4 py-3">'+esc(x.student.full_name)+'</td><td class="px-4 py-3">'+esc(x.student.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(x.balance)+'</td><td class="px-4 py-3">Qarzdor</td></tr>').join('')
+    ||'<tr><td colspan="4" class="p-5 text-center">Qarzdorlar yo‘q.</td></tr>';
+  }
+  if(paymentsBody){
+   paymentsBody.innerHTML=(payments.data||[]).map(p=>'<tr><td class="px-4 py-3">'+esc(p.student?.full_name||'—')+'</td><td class="px-4 py-3">'+esc(p.student?.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(p.amount)+'</td><td class="px-4 py-3">'+dateText(p.received_at)+' '+new Date(p.received_at).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})+'</td><td class="px-4 py-3">Qayd etilgan</td></tr>').join('')
+    ||'<tr><td colspan="5" class="p-5 text-center">Hozircha to‘lov yo‘q.</td></tr>';
+  }
+  if(activityFeed){
+   activityFeed.innerHTML=(audit.data||[]).map(a=>'<div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant/50 py-2 last:border-0"><span class="font-medium">'+esc(a.action)+'</span><span class="text-xs text-slate-500">'+esc(a.entity_type)+' · '+new Date(a.created_at).toLocaleString('uz-UZ')+'</span></div>').join('')
+    ||'<p class="text-sm text-slate-500">Hozircha audit harakatlari yo‘q.</p>';
+  }
   if(chart){
-   const today=new Date(),months=Array.from({length:6},(_,i)=>new Date(today.getFullYear(),today.getMonth()-5+i,1));
+   const today=new Date();
+   const months=Array.from({length:6},(_,i)=>new Date(today.getFullYear(),today.getMonth()-5+i,1));
    const totals=new Map(months.map(m=>[m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),0]));
-   (analyticsPayments.data||[]).forEach(p=>{const d=new Date(p.received_at),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(totals.has(key))totals.set(key,totals.get(key)+Number(p.amount||0));});
+   (analyticsPayments.data||[]).forEach(p=>{
+    const d=new Date(p.received_at);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    if(totals.has(key))totals.set(key,totals.get(key)+(Number(p.amount)||0));
+   });
    const max=Math.max(0,...totals.values());
-   chart.innerHTML=max===0?'<p class="rounded-md bg-light-surface-container-low p-6 text-center text-sm text-light-on-surface-variant">Hozircha grafik uchun tasdiqlangan to‘lovlar mavjud emas. To‘lovlar kiritilgach, bu yerda oylik tushum ko‘rsatiladi.</p>':'<div class="grid grid-cols-6 gap-2 items-end h-48">'+months.map(m=>{const key=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),value=totals.get(key)||0,height=max?Math.max(value>0?5:0,value/max*100):0,label=m.toLocaleDateString("uz-UZ",{month:"short"});return '<div class="h-full flex flex-col justify-end items-center gap-2 min-w-0"><div class="text-[10px] text-light-on-surface-variant text-center">'+(value?money(value):'—')+'</div><div class="w-full flex-1 flex items-end"><div title="'+esc(label)+': '+money(value)+'" class="w-full rounded-t bg-blue-600" style="height:'+height+'%;min-height:'+(value?4:0)+'px"></div></div><span class="text-xs text-light-on-surface-variant">'+esc(label)+'</span></div>';}).join('')+'</div>';
+   chart.innerHTML=max===0
+    ?'<p class="rounded-md bg-light-surface-container-low p-6 text-center text-sm text-light-on-surface-variant">Hozircha grafik uchun tasdiqlangan to‘lovlar mavjud emas. To‘lovlar kiritilgach, bu yerda oylik tushum ko‘rsatiladi.</p>'
+    :'<div class="grid grid-cols-6 gap-2 items-end h-48">'+months.map(m=>{
+      const key=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0');
+      const value=totals.get(key)||0;
+      const height=max?Math.max(value>0?5:0,value/max*100):0;
+      const label=m.toLocaleDateString('uz-UZ',{month:'short'});
+      return '<div class="h-full flex flex-col justify-end items-center gap-2 min-w-0"><div class="text-[10px] text-light-on-surface-variant text-center">'+(value?money(value):'—')+'</div><div class="w-full flex-1 flex items-end"><div title="'+esc(label)+': '+money(value)+'" class="w-full rounded-t bg-blue-600" style="height:'+height+'%;min-height:'+(value?4:0)+'px"></div></div><span class="text-xs text-light-on-surface-variant">'+esc(label)+'</span></div>';
+     }).join('')+'</div>';
   }
- }catch(e){console.error(e);notify('Dashboard ma’lumotlari yuklanmadi: '+e.message,'error');}
+ }catch(e){
+  console.error('Dashboard failed:',e);
+  cards.forEach(card=>{const value=card.querySelector('h2');if(value)value.textContent='—';});
+  showError(debtorBody,'Qarzdorlar yuklanmadi: '+(e.message||'Noma’lum xatolik'),4);
+  showError(paymentsBody,'To‘lovlar yuklanmadi: '+(e.message||'Noma’lum xatolik'),5);
+  if(activityFeed)activityFeed.textContent='Faoliyat tarixini yuklashda xatolik: '+(e.message||'Noma’lum xatolik');
+  if(chart)chart.textContent='Moliyaviy tahlilni yuklashda xatolik: '+(e.message||'Noma’lum xatolik');
+  if(periodLabel)periodLabel.textContent='Hisob-kitob davri ma’lumotlari yuklanmadi';
+  if(debtorBadge)debtorBadge.textContent='—';
+  notify('Boshqaruv paneli ma’lumotlarini yuklashda xatolik: '+(e.message||'Noma’lum xatolik'),'error');
+ }
 }
 async function initDebtors(){
  const tbody=$('main table tbody');if(!tbody)return;
