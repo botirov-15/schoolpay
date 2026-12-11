@@ -273,7 +273,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </section>
 
           <!-- Excel Import Interface (6 cols) -->
-          <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md"><h2 class="font-headline text-headline-sm text-light-on-surface">Excel / CSV import</h2><p class="font-body text-body-md text-light-on-surface-variant">Fayllardan ommaviy import funksiyasi hali ulanmagan. Bu bo‘limda demo o‘quvchilar ko‘rsatilmaydi. Hozircha o‘quvchilarni yuqoridagi forma orqali bittalab qo‘shing.</p><button type="button" disabled class="self-start rounded border px-4 py-2 opacity-50 cursor-not-allowed">Import vaqtincha mavjud emas</button></section>
+          <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Excel / CSV import</h2>
+            <p class="text-sm text-light-on-surface-variant">Excel faylida ustun nomlari: Class, Full Name, Parent Name, Parent Phone, Telegram, Notes. Class nomi Sinflar bo‘limidagi nom bilan bir xil bo‘lishi kerak.</p>
+            <label class="flex flex-col gap-2 text-sm"><span>Excel yoki CSV faylini tanlang</span><input id="student-import-file" type="file" accept=".xlsx,.xls,.csv" class="rounded border p-2"></label>
+            <p id="student-import-status" class="text-sm text-light-on-surface-variant" role="status">Fayl tanlangandan keyin tekshiruv natijasi shu yerda ko‘rinadi.</p>
+            <div id="student-import-preview" class="overflow-x-auto text-sm"></div>
+            <button id="student-import-submit" type="button" disabled class="self-start rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">O‘quvchilarni import qilish</button>
+          </section>
         </div>
       </main>
     </div>
@@ -300,7 +307,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
 <script type="module" src="../auth.js"></script>
-<script type="module" src="../school-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module" src="../school-data.js"></script>
 <script src="../app.js" defer></script>
 <script src="../i18n.js" defer></script>
 </body></html>
