@@ -154,7 +154,7 @@ async function initDashboard(){
   const list=charges.data||[], total=list.reduce((a,x)=>a+Number(x.amount_due),0), paid=list.reduce((a,x)=>a+Number(x.amount_paid),0), debt=total-paid;
   const vals=[students.count||0,classes.count||0,teachers.count||0,money(paid),money(debt),list.filter(x=>x.status==='paid').length,list.filter(x=>x.status==='partial').length,list.filter(x=>x.status==='unpaid').length];
   cards.forEach((card,i)=>{const h=card.querySelector('h2');if(h)h.textContent=vals[i]??'—';const p=card.querySelector('p.text-success,p.text-warning,p.text-light-error,p.text-light-on-surface-variant');if(p&&i>=5)p.textContent=period?'Joriy davr bo‘yicha':'Narx va davr hali sozlanmagan';});
-  const recent=$('main tbody');
+  const recent=$$('main tbody');
   if(recent[0]&&period){const {data:debtRows,error:debtError}=await db.from('student_charges').select('amount_due,amount_paid,status,student:students(full_name,class:classes(name))').eq('billing_period_id',period.id);if(debtError)throw debtError;const debtors=(debtRows||[]).filter(x=>x.student&&Number(x.amount_due)>Number(x.amount_paid)).sort((a,b)=>(Number(b.amount_due)-Number(b.amount_paid))-(Number(a.amount_due)-Number(a.amount_paid))).slice(0,6);recent[0].innerHTML=debtors.map(x=>`<tr><td class="px-4 py-3">${esc(x.student.full_name)}</td><td class="px-4 py-3">${esc(x.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(Number(x.amount_due)-Number(x.amount_paid))}</td><td class="px-4 py-3">${x.status==='partial'?'Qisman':'To‘lanmagan'}</td></tr>`).join('')||'<tr><td colspan="4" class="p-5 text-center">Qarzdorlar yo‘q.</td></tr>';}
   if(recent[1]){const {data:payments,error}=await db.from('payments').select('amount,received_at,student:students(full_name,class:classes(name))').eq('status','posted').order('received_at',{ascending:false}).limit(8);if(error)throw error;recent[1].innerHTML=(payments||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)}</td><td class="px-4 py-3">${esc(p.student?.class?.name)}</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">Qayd etilgan</td></tr>`).join('')||'<tr><td colspan="5" class="p-5 text-center">Hozircha to‘lov yo‘q.</td></tr>';}
  }catch(e){console.error(e);notify('Dashboard ma’lumotlari yuklanmadi: '+e.message,'error');}
@@ -172,7 +172,7 @@ async function initDebtors(){
   let rows=[...grouped.values()].filter(x=>x.current+x.previous>0);
   const classes=[...new Map(rows.map(x=>[x.student.class?.id,x.student.class]).filter(x=>x[0])).values()];
   if(selects[0])selects[0].innerHTML='<option value="">Barcha sinflar</option>'+classes.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
-  const stats=$('main > section.grid article');
+  const stats=$$('main > section.grid article');
   const total=rows.reduce((n,x)=>n+x.current+x.previous,0);
   if(stats[0]){const ps=stats[0].querySelectorAll('p');if(ps[1])ps[1].textContent=rows.length+' nafar';if(ps[2])ps[2].textContent=rows.filter(x=>x.current+x.previous>0).length+' qarzdor';}
   if(stats[1]){const ps=stats[1].querySelectorAll('p');if(ps[1])ps[1].textContent=money(total);if(ps[2])ps[2].textContent='Joriy va oldingi davrlar jami';}
@@ -182,7 +182,7 @@ async function initDebtors(){
  }catch(e){fail(e,tbody);}
 }
 async function initHistory(){
- const bodies=$('main table tbody');if(bodies.length<2)return;
+ const bodies=$$('main table tbody');if(bodies.length<2)return;
  try{
   await activeAdmin();
   const [payments,audit]=await Promise.all([
@@ -192,7 +192,7 @@ async function initHistory(){
   if(payments.error)throw payments.error;if(audit.error)throw audit.error;
   bodies[0].innerHTML=(payments.data||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)} (${esc(p.student?.class?.name||'—')})</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">${dateText(p.period?.opens_on)} – ${dateText(p.period?.closes_on)}</td><td class="px-4 py-3 text-right">—</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3 text-right">—</td><td class="px-4 py-3">${p.status==='reversed'?'Bekor qilingan':'Qayd etilgan'}${p.reversal_reason?' · '+esc(p.reversal_reason):''}</td></tr>`).join('')||'<tr><td colspan="7" class="p-6 text-center">Hozircha to‘lovlar tarixi mavjud emas.</td></tr>';
   bodies[1].innerHTML=(audit.data||[]).map(a=>`<tr><td class="px-4 py-3">${esc(a.action)}</td><td class="px-4 py-3">${esc(a.entity_type)} · ${esc(a.entity_id||'')}</td><td class="px-4 py-3">${new Date(a.created_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">—</td><td class="px-4 py-3">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join('')||'<tr><td colspan="5" class="p-6 text-center">Audit yozuvlari hali mavjud emas.</td></tr>';
-  const current=await getPeriod();if(current){const {data,error}=await db.from('student_charges').select('amount_due,amount_paid,status').eq('billing_period_id',current.id);if(error)throw error;const list=data||[],expected=list.reduce((n,x)=>n+Number(x.amount_due),0),collected=list.reduce((n,x)=>n+Number(x.amount_paid),0),debt=expected-collected;const cards=$('main > section.grid article');const values=[money(expected),money(collected),money(debt)];cards.slice(0,3).forEach((card,i)=>{const p=card.querySelectorAll('p');if(p[1])p[1].textContent=values[i];if(p[2])p[2].textContent='Joriy hisob-kitob davri';});}
+  const current=await getPeriod();if(current){const {data,error}=await db.from('student_charges').select('amount_due,amount_paid,status').eq('billing_period_id',current.id);if(error)throw error;const list=data||[],expected=list.reduce((n,x)=>n+Number(x.amount_due),0),collected=list.reduce((n,x)=>n+Number(x.amount_paid),0),debt=expected-collected;const cards=$$('main > section.grid article');const values=[money(expected),money(collected),money(debt)];cards.slice(0,3).forEach((card,i)=>{const p=card.querySelectorAll('p');if(p[1])p[1].textContent=values[i];if(p[2])p[2].textContent='Joriy hisob-kitob davri';});}
  }catch(e){fail(e,bodies[0]);}
 }
 
