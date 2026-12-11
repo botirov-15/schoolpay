@@ -392,6 +392,7 @@ async function initStudentImport() {
 
 async function initClassDetails() {
   if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
+  ensureClassStyles();
   const tableBody = $('tbody');
   if (!tableBody) return;
   const params = new URLSearchParams(location.search);
