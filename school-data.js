@@ -468,9 +468,7 @@ async function initClassDetails() {
       tableBody.innerHTML=list.map(x=>`<tr><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container"><a href="../student-profile/index.html?id=${x.student.id}" class="hover:underline">${esc(x.student.full_name)}</a></td><td class="px-gutter-md py-3.5">${x.charge?(x.charge.status==='paid'?'To‘lagan':x.charge.status==='partial'?'Chala':'To‘lamagan'):'Hisob ochilmagan'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.paid):'—'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.remaining):'—'}</td><td class="px-gutter-md py-3.5">${x.last?new Date(x.last).toLocaleDateString('uz-UZ'):'—'}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_telegram||'—')}</td><td class="px-gutter-md py-3.5 text-right">${x.charge&&x.remaining>0?`<button type="button" data-class-pay="${esc(x.student.id)}" class="rounded bg-blue-700 px-3 py-2 text-white min-h-[40px]">To‘lov kiritish</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
     };
     search?.addEventListener('input',render);selects.forEach(s=>s.addEventListener('change',render));render();
-    if (!tableBody.dataset.paymentBound) {
-      tableBody.dataset.paymentBound = '1';
-      tableBody.addEventListener('click', event => {
+    tableBody.onclick = event => {
         const button = event.target.closest('[data-class-pay]');
         if (!button) return;
         const item = rows.find(x => x.student.id === button.dataset.classPay);
@@ -514,9 +512,8 @@ async function initClassDetails() {
             submit.textContent = 'Saqlash';
           }
         };
-      });
-    }
-  } catch (error) { tableBody.innerHTML = `<tr><td colspan="7" class="p-6 text-red-600">Ma’lumot yuklanmadi: ${esc(error.message)}</td></tr>`; }
+      };
+  } catch (error) { tableBody.innerHTML = `<tr><td colspan="8" class="p-6 text-red-600">Ma’lumot yuklanmadi: ${esc(error.message)}</td></tr>`; }
 }
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 if (location.pathname.includes('/classes/')) initClassList();
