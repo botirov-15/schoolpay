@@ -64,14 +64,14 @@ async function initPayments(){
  const render=()=>{
   const q=(search?.value||'').toLocaleLowerCase('uz'),cls=classSelect?.value||'',state=window.__spPaymentState||'all';
   const filtered=rows.filter(r=>(!q||r.student.full_name.toLocaleLowerCase('uz').includes(q)||r.student.guardian_phone?.includes(q))&&(!cls||r.student.class_id===cls)&&(!state||state==='all'||r.status===state));
-  tbody.innerHTML=filtered.map(r=>`<tr><td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id=${r.student.id}">${esc(r.student.full_name)}</a></td><td class="px-4 py-3">${esc(r.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(r.amount_due)}</td><td class="px-4 py-3 text-right">${money(r.amount_paid)}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.amount_paid)))}</td><td class="px-4 py-3">${r.status==='paid'?'To‘langan':r.status==='partial'?'Qisman':'To‘lanmagan'}</td><td class="px-4 py-3">${dateText(r.last_payment?.received_at)}</td><td class="px-4 py-3 text-right">${r.status==='paid'?'—':`<button data-pay="${r.id}" class="rounded bg-blue-700 px-3 py-1.5 text-white">To‘lov</button>`} ${r.last_payment?`<button data-reverse="${r.last_payment.id}" class="rounded border px-2 py-1.5">Tuzatish</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Tanlangan davr uchun to‘lov yozuvlari topilmadi.</td></tr>';
+  tbody.innerHTML=filtered.map(r=>`<tr><td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id=${r.student.id}">${esc(r.student.full_name)}</a></td><td class="px-4 py-3">${esc(r.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(r.amount_due)}</td><td class="px-4 py-3 text-right">${money(r.amount_paid)}</td><td class="px-4 py-3 text-right">${money(Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0)))}</td><td class="px-4 py-3">${r.status==='carried'?'Keyingi oyga ko‘chirilgan':r.status==='paid'?'To‘langan':r.status==='partial'?'Qisman':'To‘lanmagan'}</td><td class="px-4 py-3">${dateText(r.last_payment?.received_at)}</td><td class="px-4 py-3 text-right">${Math.max(0,Number(r.amount_due)-Number(r.amount_paid)-Number(r.carried_forward_out||0))<=0?'—':`<button data-pay="${r.id}" class="rounded bg-blue-700 px-3 py-1.5 text-white">To‘lov</button>`} ${r.last_payment?`<button data-reverse="${r.last_payment.id}" class="rounded border px-2 py-1.5">Tuzatish</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Tanlangan davr uchun to‘lov yozuvlari topilmadi.</td></tr>';
   statusButtons.forEach(b=>{const key=b.dataset.spState||(/partially|qisman/i.test(b.textContent)?'partial':/unpaid|to‘lanmagan/i.test(b.textContent)?'unpaid':/paid|to‘langan/i.test(b.textContent)?'paid':'all');b.classList.toggle('bg-light-primary-container',key===state);});
  };
  const loadPeriod=async id=>{
   period=periods.find(x=>x.id===id)||null;rows=[];last={};
   if(!period){if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="8" class="p-6 text-center">Hisob-kitob davri mavjud emas. Avval Narxlar bo‘limida narx kiriting.</td></tr>';return;}
   const [{data:charges,error},{data:price,error:priceError},{data:payments,error:paymentError}]=await Promise.all([
-   db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,status,student:students(id,full_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('created_at',{ascending:false}),
+   db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,status,student:students(id,full_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('created_at',{ascending:false}),
    db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle(),
    db.from('payments').select('id,student_id,amount,method,received_at').eq('billing_period_id',period.id).eq('status','posted').order('received_at',{ascending:false})
   ]);
@@ -128,7 +128,7 @@ async function initPayments(){
   const close=()=>dialog.close();$('#sp-pay-close').addEventListener('click',close);$('#sp-pay-cancel').addEventListener('click',close);
   $('#sp-payment-form').addEventListener('submit',async e=>{
    e.preventDefault();if(!current||!period)return;
-   const amount=Number($('#sp-pay-amount').value),remaining=Math.max(0,Number(current.amount_due)-Number(current.amount_paid));
+   const amount=Number($('#sp-pay-amount').value),remaining=Math.max(0,Number(current.amount_due)-Number(current.amount_paid)-Number(current.carried_forward_out||0));
    if(!Number.isFinite(amount)||amount<=0||amount>remaining)return notify('To‘lov summasini tekshiring.','error');
    const btn=$('#sp-payment-form button[type=submit]');btn.disabled=true;btn.textContent='Saqlanmoqda…';
    try{
@@ -229,7 +229,7 @@ async function initDashboard(){
     :localize('Bu oy uchun hisob-kitob davri ochilmagan','No billing period is open for this month');
 
    const chargesPromise=fetchAll('student_charges',
-    'student_id,billing_period_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))',
+    'student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))',
     q=>q.order('student_id',{ascending:true}).order('billing_period_id',{ascending:true}));
    const paymentsPromise=fetchAll('payments','amount,received_at',
     q=>q.eq('status','posted').lte('received_at',now.toISOString()).order('received_at',{ascending:true}).order('id',{ascending:true}));
@@ -256,7 +256,7 @@ async function initDashboard(){
     const currentCharges=period?activeCharges.filter(x=>String(x.period?.period_month||'').slice(0,10)===String(period.period_month||'').slice(0,10)):[];
     const debtByStudent=new Map();
     activeCharges.forEach(x=>{
-     const balance=Math.max(0,(Number(x.amount_due)||0)-(Number(x.amount_paid)||0));
+     const balance=Math.max(0,(Number(x.amount_due)||0)-(Number(x.amount_paid)||0)-(Number(x.carried_forward_out)||0));
      if(balance<=0)return;
      const item=debtByStudent.get(x.student_id)||{student:x.student,balance:0};
      item.balance+=balance;debtByStudent.set(x.student_id,item);
@@ -359,7 +359,7 @@ async function initDebtors(){
  try{
   await activeAdmin();
   const [chargeResult,classResult,periodResult,priceResult]=await Promise.all([
-   db.from('student_charges').select('student_id,amount_due,amount_paid,billing_period_id,period:billing_periods(period_month),student:students(id,full_name,is_active,guardian_name,guardian_phone,guardian_telegram,class:classes(id,name))'),
+   db.from('student_charges').select('student_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,billing_period_id,period:billing_periods(period_month),student:students(id,full_name,is_active,guardian_name,guardian_phone,guardian_telegram,class:classes(id,name))'),
    db.from('classes').select('id,name').eq('is_active',true).order('name'),
    db.from('billing_periods').select('id,period_month,opens_on,closes_on').eq('period_month',current).maybeSingle(),
    db.from('meal_prices').select('amount,effective_from').order('effective_from',{ascending:false})
@@ -379,9 +379,9 @@ async function initDebtors(){
    if(!student||student.is_active===false||!periodMonthValue||periodMonthValue>current)return;
    const id=student.id;
    const item=grouped.get(id)||{student,current:0,previous:0};
-   const balance=Math.max(0,Number(charge.amount_due||0)-Number(charge.amount_paid||0));
-   if(periodMonthValue===current)item.current+=balance;
-   else item.previous+=balance;
+   const due=Math.max(0,Number(charge.amount_due||0)),paid=Math.max(0,Number(charge.amount_paid||0)),carry=Math.max(0,Number(charge.carry_forward_in||0)),carriedOut=Math.max(0,Number(charge.carried_forward_out||0));
+   if(periodMonthValue===current){item.previous+=Math.max(0,carry-paid);item.current+=Math.max(0,due-carry-Math.max(0,paid-carry));}
+   else item.previous+=Math.max(0,due-paid-carriedOut);
    grouped.set(id,item);
   });
 
@@ -480,7 +480,7 @@ async function initHistory(){
   const [payments,audit,charges]=await Promise.all([
    db.from('payments').select('id,student_id,billing_period_id,amount,method,status,received_at,reversed_at,reversal_reason,student:students(full_name,class:classes(name)),period:billing_periods(opens_on,closes_on,period_month)').order('received_at',{ascending:false}).limit(1000),
    db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(200),
-   db.from('student_charges').select('student_id,billing_period_id,amount_due,period:billing_periods(period_month)').limit(5000)
+   db.from('student_charges').select('student_id,billing_period_id,amount_due,carried_forward_out,period:billing_periods(period_month)').limit(5000)
   ]);
   if(payments.error)throw payments.error;if(audit.error)throw audit.error;if(charges.error)throw charges.error;
   const paymentRows=payments.data||[],chargeRows=charges.data||[];
@@ -489,7 +489,7 @@ async function initHistory(){
    const month=String(p.period?.period_month||'').slice(0,10);
    let previousDebt=0,remaining=0;
    chargeRows.filter(ch=>ch.student_id===p.student_id&&String(ch.period?.period_month||'').slice(0,10)<=month).forEach(ch=>{
-    const due=Math.max(0,Number(ch.amount_due)-paidAt(p.student_id,ch.billing_period_id,p.received_at));
+    const due=Math.max(0,Number(ch.amount_due)-paidAt(p.student_id,ch.billing_period_id,p.received_at)-Number(ch.carried_forward_out||0));
     remaining+=due;
     if(String(ch.period?.period_month||'').slice(0,10)<month)previousDebt+=due;
    });
@@ -499,7 +499,7 @@ async function initHistory(){
   bodies[1].innerHTML=(audit.data||[]).map(a=>`<tr><td class="px-4 py-3">${esc(a.action)}</td><td class="px-4 py-3">${esc(a.entity_type)} · ${esc(a.entity_id||'')}</td><td class="px-4 py-3">${new Date(a.created_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">—</td><td class="px-4 py-3">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join('')||'<tr><td colspan="5" class="p-6 text-center">Audit yozuvlari hali mavjud emas.</td></tr>';
   const historySearch=$('main input[type="search"]');
   historySearch?.addEventListener('input',()=>{const q=historySearch.value.trim().toLocaleLowerCase('uz');bodies.forEach(body=>$$('tr',body).forEach(row=>row.hidden=!row.textContent.toLocaleLowerCase('uz').includes(q)));});
-  const current=await getPeriod();if(current){const {data,error}=await db.from('student_charges').select('amount_due,amount_paid,status').eq('billing_period_id',current.id);if(error)throw error;const list=data||[],expected=list.reduce((n,x)=>n+Number(x.amount_due),0),collected=list.reduce((n,x)=>n+Number(x.amount_paid),0),debt=expected-collected;const cards=$$('main > section.grid article');const values=[money(expected),money(collected),money(debt)];cards.slice(0,3).forEach((card,i)=>{const p=card.querySelectorAll('p');if(p[1])p[1].textContent=values[i];if(p[2])p[2].textContent='Joriy hisob-kitob davri';});}
+  const current=await getPeriod();if(current){const {data,error}=await db.from('student_charges').select('amount_due,amount_paid,carried_forward_out,status').eq('billing_period_id',current.id);if(error)throw error;const list=data||[],expected=list.reduce((n,x)=>n+Number(x.amount_due),0),collected=list.reduce((n,x)=>n+Number(x.amount_paid),0),carriedOut=list.reduce((n,x)=>n+Number(x.carried_forward_out||0),0),debt=Math.max(0,expected-collected-carriedOut);const cards=$$('main > section.grid article');const values=[money(expected),money(collected),money(debt)];cards.slice(0,3).forEach((card,i)=>{const p=card.querySelectorAll('p');if(p[1])p[1].textContent=values[i];if(p[2])p[2].textContent='Joriy hisob-kitob davri';});}
  }catch(e){
   console.error(e);
   bodies.forEach(body=>{if(body)body.innerHTML='<tr><td colspan="12" class="p-6 text-center text-red-600">Tarix ma’lumotlarini yuklashda xatolik: '+esc(e.message)+'</td></tr>';});
