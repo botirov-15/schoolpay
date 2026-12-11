@@ -158,7 +158,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+#payment-entry-modal { max-height:90vh; overflow-y:auto; }
+#payment-entry-modal button { min-height:44px; }
+html.dark #payment-entry-modal { background:#111c2e; color:#e5edf8; border-color:#40516b; }
+html.dark #payment-entry-modal .bg-slate-50 { background:#1e293b; color:#e5edf8; }
+html.dark #payment-entry-modal input, html.dark #payment-entry-modal select { background:#0f172a; color:#e5edf8; border-color:#40516b; color-scheme:dark; }
+</style>
 </head>
 <body class="bg-light-background text-light-on-background font-body antialiased">
   <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -235,11 +242,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">To‘langan</button>
             <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">Qisman</button>
             <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">To‘lanmagan</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">Ko‘chirilgan</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-              <input type="search" placeholder="Search student name..." class="w-full pl-10 pr-4 py-2 rounded border border-light-outline-variant text-body-md">
+              <input type="search" placeholder="O‘quvchi ismini qidiring..." class="w-full pl-10 pr-4 py-2 rounded border border-light-outline-variant text-body-md">
             </div>
             <select class="px-3 py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">
               <option value="">Sinflar yuklanmoqda…</option></select>
