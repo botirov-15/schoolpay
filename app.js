@@ -35,15 +35,33 @@
   visualStyle.id = 'schoolpay-global-visuals';
   visualStyle.textContent = `
     body { min-height:100vh; background-color:#eaf0fa; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2393a9cc' stroke-opacity='.22' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 35l9-7 9 7-9 7zM31 28v14M82 22c8 0 13 6 13 13s-5 13-13 13-13-6-13-13 5-13 13-13zm-5 13l4 4 7-9M151 29l14 7-14 7zM183 77c-9-7-17 3-10 10l10 9 10-9c7-7-1-17-10-10zM29 119c8-9 17-9 25 0-8 9-17 9-25 0zm-4 0h33M92 105l8 8-8 8-8-8zM148 116c0-8 6-14 14-14s14 6 14 14-6 14-14 14-14-6-14-14zm7 0h14M24 183l13-14 13 14-13 14zM107 171c8 0 14 6 14 14s-6 14-14 14-14-6-14-14 6-14 14-14zm-5 14h10M173 176l12-7 12 7-12 7z'/%3E%3C/g%3E%3C/svg%3E"); background-attachment:fixed; }
-    body > [data-schoolpay-shell="true"] { margin:30px; min-height:calc(100vh - 60px); border:1px solid rgba(255,255,255,.68); border-radius:22px; overflow:hidden; box-shadow:0 22px 70px rgba(28,48,82,.18); background:rgba(248,250,252,.62); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-    body > [data-schoolpay-shell="true"] > div:last-child { background:rgba(248,250,252,.58)!important; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
-    body > [data-schoolpay-shell="true"] main { background:rgba(248,250,252,.48)!important; }
+    body > [data-schoolpay-shell="true"] { margin:30px; min-height:calc(100vh - 60px); border:1px solid rgba(255,255,255,.68); border-radius:22px; overflow:hidden; box-shadow:0 22px 70px rgba(28,48,82,.18); background:rgba(248,250,252,.40); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+    body > [data-schoolpay-shell="true"] > div:last-child { background:rgba(248,250,252,.40)!important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    body > [data-schoolpay-shell="true"] main { background:rgba(248,250,252,.38)!important; }
     button, [role="button"], a[class*="bg-"] { transition:transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease; }
     button:not(:disabled):active, [role="button"]:active { transform:translateY(1px) scale(.985); }
     button:not(:disabled):hover { filter:brightness(.985); }
     button:disabled { cursor:not-allowed; opacity:.58; }
     a[class*="bg-"]:hover { transform:translateY(-1px); box-shadow:0 5px 14px rgba(15,23,42,.10); }
     :focus-visible { outline:3px solid rgba(37,99,235,.45); outline-offset:2px; }
+    .dark body { background-color:#080f1e!important; background-image:radial-gradient(circle at 15% 10%,rgba(37,99,235,.12),transparent 32%),radial-gradient(circle at 85% 80%,rgba(14,116,144,.10),transparent 34%)!important; color:#e5e7eb!important; }
+    .dark body > [data-schoolpay-shell="true"] { background:rgba(15,23,42,.40)!important; border-color:rgba(148,163,184,.34)!important; box-shadow:0 24px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)!important; }
+    .dark body > [data-schoolpay-shell="true"] > div:last-child,.dark body > [data-schoolpay-shell="true"] main { background:rgba(15,23,42,.38)!important; }
+    .dark .bg-light-background { background-color:#0b1220!important; }
+    .dark .bg-light-surface-container-lowest { background-color:#111c2e!important; }
+    .dark .bg-light-surface-container-low { background-color:#1b2940!important; }
+    .dark .bg-light-surface-container { background-color:#24334a!important; }
+    .dark .text-light-on-surface,.dark .text-light-on-background { color:#e5edf8!important; }
+    .dark .text-light-on-surface-variant { color:#a9b8cc!important; }
+    .dark .text-light-primary-container,.dark .text-light-primary { color:#9dbbff!important; }
+    .dark .border-light-outline-variant,.dark .border-light-outline { border-color:#40516b!important; }
+    .dark input:not([type=checkbox]):not([type=radio]),.dark select,.dark textarea { background-color:#111c2e!important; color:#e5edf8!important; border-color:#40516b!important; color-scheme:dark; }
+    .dark input::placeholder,.dark textarea::placeholder { color:#8293aa!important; }
+    .dark table thead,.dark .bg-light-surface-container-low { background-color:#1b2940!important; }
+    .dark dialog { background-color:#111c2e!important; color:#e5edf8!important; border-color:#40516b!important; }
+    .dark .bg-white { background-color:#111c2e!important; }
+    .dark .text-slate-500,.dark .text-slate-600 { color:#a9b8cc!important; }
+    .dark .border-slate-200,.dark .border-slate-300 { border-color:#40516b!important; }
     @media (max-width: 767px) {
       body > [data-schoolpay-shell="true"] { margin:16px; min-height:calc(100vh - 32px); border-radius:16px; }
     }
@@ -59,13 +77,39 @@
   window.setLang=function(lang){ storage.set('language',lang); if(typeof originalSetLang==='function') originalSetLang(lang); toast(lang==='cyrl'?'Интерфейс тили танланди':'Interfeys tili tanlandi'); };
   const savedLanguage=storage.get('language','uz');
   if(typeof originalSetLang==='function') originalSetLang(savedLanguage);
-  // Restore theme preference.
-  const theme=storage.get('theme','light'); if(theme==='dark') document.documentElement.classList.add('dark');
-  // Data mutations are handled by the Supabase-backed page modules, never browser-only preview handlers.
-  // Pricing is handled by pricing.js and saved to Supabase; never shadow it with local demo storage.
-  // Theme buttons and visible tabs.
-  $$('button[onclick*="classList.add(' + "'dark'" + ')"]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.classList.add('dark');storage.set('theme','dark');}));
-  $$('button[onclick*="classList.remove(' + "'dark'" + ')"]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.classList.remove('dark');storage.set('theme','light');}));
+  // Apply and persist theme consistently across every screen.
+  const themeButtons=$$('button[onclick*="classList.add(\\'dark\\')"],button[onclick*="classList.remove(\\'dark\\')"]');
+  const applyTheme=(theme)=>{
+    document.documentElement.classList.toggle('dark',theme==='dark');
+    storage.set('theme',theme);
+    themeButtons.forEach(b=>{
+      const selected=(theme==='dark'&&b.getAttribute('onclick')?.includes('classList.add'))||(theme==='light'&&b.getAttribute('onclick')?.includes('classList.remove'));
+      b.setAttribute('aria-pressed',String(selected));
+      b.style.background=selected?(theme==='dark'?'#1d4ed8':'#1d4ed8'):'transparent';
+      b.style.color=selected?'#fff':'';
+      b.style.borderColor=selected?'#1d4ed8':'';
+      b.style.boxShadow=selected?'0 0 0 2px rgba(59,130,246,.18)':'none';
+    });
+  };
+  applyTheme(storage.get('theme','light'));
+  themeButtons.forEach(b=>b.addEventListener('click',()=>applyTheme(b.getAttribute('onclick')?.includes('classList.add')?'dark':'light')));
+  window.schoolpayApplyTheme=applyTheme;
+  // Lightweight optional ambient audio; playback starts only after an explicit user action.
+  let audioContext=null,musicNodes=[];
+  const getAudio=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioContext)audioContext=new C();if(audioContext.state==='suspended')audioContext.resume();return audioContext;};
+  const clickTone=()=>{
+    try{const prefs=storage.get('preferences',{});if(prefs.buttonSound===false)return;const ctx=getAudio();if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(660,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+.055);g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.025,ctx.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.11);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.12);}catch(e){console.debug('UI sound unavailable',e);}
+  };
+  const stopMusic=()=>{musicNodes.forEach(n=>{try{n.stop?.();n.disconnect?.();}catch{}});musicNodes=[];};
+  const startMusic=()=>{
+    try{const ctx=getAudio();if(!ctx||musicNodes.length)return;const master=ctx.createGain();master.gain.value=.012;master.connect(ctx.destination);musicNodes.push(master);
+      [110,164.81,220].forEach((freq,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.value=i===0?.45:.22;o.connect(g);g.connect(master);o.start();musicNodes.push(o,g);});
+      const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=.08;depth.gain.value=.003;lfo.connect(depth);depth.connect(master.gain);lfo.start();musicNodes.push(lfo,depth);
+    }catch(e){console.debug('Ambient music unavailable',e);}
+  };
+  window.schoolpayAudio={setMusic:on=>{if(on)startMusic();else stopMusic();},click:clickTone};
+  document.addEventListener('click',e=>{if(e.target.closest('button,[role="button"]')&&!e.target.closest('button:disabled'))clickTone();},{capture:true});
+  if(storage.get('preferences',{}).backgroundMusic===true)document.addEventListener('pointerdown',()=>startMusic(),{once:true});
   // Persist the settings that are currently supported by this browser-only preferences panel.
   const settingsButton=$('#save-settings');
   if(settingsButton){
