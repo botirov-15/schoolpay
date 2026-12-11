@@ -58,6 +58,25 @@
     'Email or Username':'Email yoki foydalanuvchi nomi','Password':'Parol','Remember me':'Meni eslab qol',
     'Forgot password?':'Parolni unutdingizmi?','Sign In to SchoolPay':'SchoolPay tizimiga kirish'
   };
+  const dynamicEnglish = {
+    'To‘langan':'Paid','Qisman':'Partial','To‘lanmagan':'Unpaid','Barchasi':'All',
+    'Qarzdorlar yo‘q.':'No debtors found.','Hozircha to‘lov yo‘q.':'No payments recorded yet.',
+    'Hozircha to‘lovlar tarixi mavjud emas.':'No payment history yet.','Audit yozuvlari hali mavjud emas.':'No audit records yet.',
+    'O‘quvchi topilmadi':'Student not found','O‘quvchi tanlanmagan':'No student selected',
+    'Hisoblanmagan':'Not calculated','Qarzdor':'In debt','Qisman to‘langan':'Partially paid',
+    'Narx belgilanmagan':'Price not configured','Narx hali belgilanmagan':'Price not configured',
+    'O‘qituvchi qo‘shish':'Add teacher','O‘qituvchi ma’lumotlari':'Teacher details',
+    'O‘quvchini tahrirlash':'Edit student','To‘lovni qayd etish':'Record payment',
+    'Saqlash':'Save','Bekor qilish':'Cancel','Qidirish':'Search',
+    'Sinflar yuklanmoqda…':'Loading classes…','O‘quvchilar va to‘lovlar yuklanmoqda…':'Loading students and payments…',
+    'To‘lovlar tarixi yuklanmoqda…':'Loading payment history…','Qarzdorlar yuklanmoqda…':'Loading debtors…',
+    'To‘lovlar yuklanmoqda…':'Loading payments…','O‘qituvchilar bazadan yuklanmoqda…':'Loading teachers from database…',
+    'Ma’lumot bazadan olinadi':'Data is loaded from the database',
+    'Hozircha o‘qituvchi kiritilmagan.':'No teachers added yet.',
+    'Bu davr uchun ma’lumot topilmadi.':'No records found for this period.',
+    'Bu sinfda hali o‘quvchi yo‘q.':'No students in this class yet.',
+    'Narxlar tarixi hozircha bo‘sh.':'No price history yet.'
+  };
   const toCyrillic = (s) => {
     const pairs = [['o‘','ў'],['g‘','ғ'],['sh','ш'],['ch','ч'],['yo','ё'],['yu','ю'],['ya','я'],['ye','е'],['ng','нг']];
     let value = s;
@@ -75,6 +94,10 @@
       if (node.__schoolpayOriginal === undefined) node.__schoolpayOriginal = node.nodeValue;
       const original = node.__schoolpayOriginal;
       const key = original.trim();
+      if (lang === 'en') {
+        node.nodeValue = original.replace(key, dynamicEnglish[key] || key);
+        continue;
+      }
       const uz = translations[key];
       if (!uz) continue;
       const rendered = lang === 'cyrl' ? toCyrillic(uz) : uz;
@@ -82,17 +105,21 @@
     }
     document.querySelectorAll('input[placeholder],button[aria-label],input[aria-label],a[aria-label],title').forEach(el => {
       const attr = el.tagName === 'TITLE' ? 'textContent' : (el.hasAttribute('placeholder') ? 'placeholder' : 'aria-label');
-      const value = attr === 'textContent' ? el.textContent.trim() : el.getAttribute(attr);
-      if (translations[value]) el[attr] = lang === 'cyrl' ? toCyrillic(translations[value]) : translations[value];
+      const current = attr === 'textContent' ? el.textContent.trim() : el.getAttribute(attr);
+      const prop='__schoolpayOriginal_'+attr;
+      if(el[prop]===undefined)el[prop]=current;
+      const value=el[prop];
+      if(lang==='en'){el[attr]=dynamicEnglish[value]||value;return;}
+      if(translations[value])el[attr]=lang==='cyrl'?toCyrillic(translations[value]):translations[value];
     });
-    document.documentElement.lang = lang === 'cyrl' ? 'uz-Cyrl' : 'uz';
+    document.documentElement.lang = lang === 'cyrl' ? 'uz-Cyrl' : lang === 'en' ? 'en' : 'uz';
     document.documentElement.dataset.schoolpayLanguage = lang;
   };
   const previous = window.setLang;
   window.setLang = (lang) => {
-    const safeLang = lang === 'cyrl' ? 'cyrl' : 'uz';
+    const safeLang = lang === 'cyrl' ? 'cyrl' : lang === 'en' ? 'en' : 'uz';
     try { localStorage.setItem(langKey, safeLang); } catch {}
-    if (typeof previous === 'function') previous(safeLang);
+    if (typeof previous === 'function') previous(document.getElementById('lang-en') ? safeLang : (safeLang === 'en' ? 'uz' : safeLang));
     translate(safeLang);
   };
   // Re-translate dynamically rendered database rows and modal content when the language is Cyrillic.
