@@ -27,6 +27,12 @@ async function initClassList() {
   const grid = $('main section.grid');
   if (!grid) return;
   grid.innerHTML = '<p class="text-sm text-slate-500">Sinflar yuklanmoqda...</p>';
+  $('#create-class')?.addEventListener('click', createClass);
+  const search = $('main input[type="search"]');
+  search?.addEventListener('input', () => {
+    const q=search.value.trim().toLocaleLowerCase('uz');
+    $('a',grid).forEach(card=>card.hidden=!card.textContent.toLocaleLowerCase('uz').includes(q));
+  });
   try {
     const classes = await loadClasses();
     if (!classes.length) {
