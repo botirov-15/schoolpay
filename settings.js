@@ -3,8 +3,8 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
 (async()=>{
  try{
-  const {data:{user},error}=await db.auth.getUser();if(error||!user)throw error||new Error('Sessiya topilmadi');
-  const {data:admin}=await db.from('admin_users').select('display_name').eq('user_id',user.id).maybeSingle();
+  let user=window.schoolpayCurrentUser,admin=window.schoolpayCurrentAdmin;
+  if(!user){const {data:{session},error}=await db.auth.getSession();if(error||!session?.user)throw error||new Error('Sessiya topilmadi');user=session.user;const result=await db.from('admin_users').select('user_id,display_name,is_active').eq('user_id',user.id).eq('is_active',true).maybeSingle();if(result.error||!result.data)throw result.error||new Error('Administrator ruxsati yo‘q');admin=result.data;}
   const name=(admin?.display_name||'').trim().split(/\s+/);
   const inputs=all('input');
   const first=$('input[value="Abdurasul"]'),last=$('input[value="Botirov"]'),email=$('input[type="email"]');
