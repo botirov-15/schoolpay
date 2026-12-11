@@ -24,6 +24,7 @@ async function loadClasses() {
 }
 
 async function initClassList() {
+  if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
   const grid=$('main section.grid');if(!grid)return;
   const search=$('main input[type="search"]');
   if(!grid.dataset.spBound){
@@ -68,6 +69,7 @@ async function createClass() {
 }
 
 async function initStudentForm() {
+  if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
   const form = $('form');
   if (!form || !$('#save-success')) return;
   const inputs = $$('input,select,textarea', form);
@@ -125,6 +127,7 @@ async function initStudentForm() {
 }
 
 async function initClassDetails() {
+  if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
   const tableBody = $('tbody');
   if (!tableBody) return;
   const params = new URLSearchParams(location.search);
