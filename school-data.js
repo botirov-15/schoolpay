@@ -106,7 +106,26 @@ async function initClassDetails() {
     const addLink = $('main a[href*="add-student"]'); if (addLink) addLink.href = `../add-student/index.html?class_id=${encodeURIComponent(current.id)}`;
     const { data: students, error } = await db.from('students').select('id,full_name,guardian_phone,guardian_telegram').eq('class_id', current.id).eq('is_active', true).order('full_name');
     if (error) throw error;
-    tableBody.innerHTML = (students || []).map(s=>`<tr class="hover:bg-light-surface-container-low/60"><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container">${esc(s.full_name)}</td><td class="px-gutter-md py-3.5">—</td><td class="px-gutter-md py-3.5 text-right">—</td><td class="px-gutter-md py-3.5 text-right">—</td><td class="px-gutter-md py-3.5">—</td><td class="px-gutter-md py-3.5">${esc(s.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(s.guardian_telegram || '—')}</td></tr>`).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
+    const today = new Date(), billingDate = new Date(today.getFullYear(), today.getMonth() - (today.getDate() < 5 ? 1 : 0), 1).toISOString().slice(0,10);
+    let period = await db.from('billing_periods').select('id,opens_on,closes_on').eq('period_month',billingDate).maybeSingle();
+    if (period.error) throw period.error;
+    if (!period.data) {
+      const opened = await db.rpc('open_monthly_billing_period',{p_period_month:billingDate});
+      if (!opened.error) period = await db.from('billing_periods').select('id,opens_on,closes_on').eq('id',opened.data).single();
+      else if (!/No meal price/i.test(opened.error.message)) throw opened.error;
+    }
+    const ids=(students||[]).map(s=>s.id);
+    let chargeMap={}, lastMap={};
+    if (period.data && ids.length) {
+      const {data:charges,error:chargeError}=await db.from('student_charges').select('student_id,amount_due,amount_paid,status').eq('billing_period_id',period.data.id).in('student_id',ids);
+      if(chargeError)throw chargeError;
+      (charges||[]).forEach(x=>chargeMap[x.student_id]=x);
+      const {data:payments,error:paymentError}=await db.from('payments').select('student_id,received_at').eq('billing_period_id',period.data.id).eq('status','posted').in('student_id',ids).order('received_at',{ascending:false});
+      if(paymentError)throw paymentError;
+      (payments||[]).forEach(x=>{if(!lastMap[x.student_id])lastMap[x.student_id]=x.received_at;});
+    }
+    const fmt = v => new Intl.NumberFormat('uz-UZ').format(Number(v)||0)+' UZS';
+    tableBody.innerHTML = (students || []).map(s=>{const ch=chargeMap[s.id];const due=ch?Number(ch.amount_due):0,paid=ch?Number(ch.amount_paid):0,remaining=Math.max(0,due-paid);const status=ch?(ch.status==='paid'?'To‘langan':ch.status==='partial'?'Qisman':'To‘lanmagan'):'Narx belgilanmagan';return `<tr><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container">${esc(s.full_name)}</td><td class="px-gutter-md py-3.5">${status}</td><td class="px-gutter-md py-3.5 text-right">${ch?fmt(paid):'—'}</td><td class="px-gutter-md py-3.5 text-right">${ch?fmt(remaining):'—'}</td><td class="px-gutter-md py-3.5">${lastMap[s.id]?new Date(lastMap[s.id]).toLocaleDateString('uz-UZ'):'—'}</td><td class="px-gutter-md py-3.5">${esc(s.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(s.guardian_telegram || '—')}</td></tr>`}).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
   } catch (error) { tableBody.innerHTML = `<tr><td colspan="7" class="p-6 text-red-600">Ma’lumot yuklanmadi: ${esc(error.message)}</td></tr>`; }
 }
 
