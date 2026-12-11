@@ -229,8 +229,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="font-label text-label-md text-light-on-surface-variant">Active Monthly Meal Fee</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Active</span>
               </div>
-              <p class="font-headline text-display-lg text-light-on-surface tabular-nums mt-2">150 000 UZS</p>
-              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Effective from 05/09/2026 · Applies to all 482 students</p>
+              <p id="active-meal-price" class="font-headline text-display-lg text-light-on-surface tabular-nums mt-2">Yuklanmoqda…</p>
+              <p id="active-meal-price-meta" class="font-body text-body-md text-light-on-surface-variant mt-1">Narx bazadan yuklanmoqda…</p>
             </article>
 
             <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
@@ -245,10 +245,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </label>
               <label class="flex flex-col gap-1.5">
                 <span class="font-label text-label-md text-light-on-surface">Effective From Billing Period</span>
-                <select class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
-                  <option>05/01/2027 (January Billing Period)</option>
-                  <option>05/02/2027 (February Billing Period)</option>
-                </select>
+                <input type="date" id="price-effective-date" value="2027-01-05" min="2026-12-11" class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
               </label>
               <button type="button" onclick="document.getElementById(&#39;price-confirm-modal&#39;).showModal()" class="w-full py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Update Meal Price</button>
             </article>
@@ -270,20 +267,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Updated By</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-light-outline-variant/50">
-                  <tr>
-                    <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">05/09/2026</td>
-                    <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-on-surface-variant">130 000 UZS</td>
-                    <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums font-semibold">150 000 UZS</td>
-                    <td class="px-4 py-3.5 font-body text-body-md">Botirov Abdurasul</td>
-                  </tr>
-                  <tr>
-                    <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">05/01/2026</td>
-                    <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-light-on-surface-variant">120 000 UZS</td>
-                    <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums font-semibold">130 000 UZS</td>
-                    <td class="px-4 py-3.5 font-body text-body-md">Botirov Abdurasul</td>
-                  </tr>
-                </tbody>
+                <tbody id="price-history-body" class="divide-y divide-light-outline-variant/50"><tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Narxlar tarixi yuklanmoqda…</td></tr></tbody>
               </table>
             </div>
           </section>
@@ -298,11 +282,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <h2 class="font-headline text-headline-sm text-light-on-surface">Confirm Meal Price Change?</h2>
     </header>
     <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg">
-      The monthly meal fee will change from <strong>150 000 UZS</strong> to <strong>165 000 UZS</strong> starting <strong>05/01/2027</strong>. All prior billing periods and payment records will remain untouched.
+      Yangi narx tanlangan hisob-kitob davridan boshlab qo‘llanadi. Oldingi hisob-kitob davrlari va to‘lov yozuvlari o‘zgarmaydi.
     </p>
     <footer class="flex justify-end gap-gutter-sm">
       <button type="button" onclick="document.getElementById(&#39;price-confirm-modal&#39;).close()" class="px-gutter-md py-2 rounded border border-light-outline-variant font-label text-label-lg">Cancel</button>
-      <button type="button" onclick="document.getElementById(&#39;price-confirm-modal&#39;).close()" class="px-gutter-md py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">Confirm &amp; Apply</button>
+      <button type="button" id="confirm-price-change" class="px-gutter-md py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">Tasdiqlash va saqlash</button>
     </footer>
   </dialog>
 
@@ -326,4 +310,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 <script type="module" src="../auth.js"></script>
 <script src="../app.js" defer></script>
+<script type="module" src="../pricing.js"></script>
 </body></html>
