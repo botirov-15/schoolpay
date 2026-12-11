@@ -24,40 +24,39 @@ async function loadClasses() {
 }
 
 async function initClassList() {
-  const grid = $('main section.grid');
-  if (!grid) return;
-  grid.innerHTML = '<p class="text-sm text-slate-500">Sinflar yuklanmoqda...</p>';
-  $('#create-class')?.addEventListener('click', createClass);
-  const search = $('main input[type="search"]');
-  search?.addEventListener('input', () => {
-    const q=search.value.trim().toLocaleLowerCase('uz');
-    $('a',grid).forEach(card=>card.hidden=!card.textContent.toLocaleLowerCase('uz').includes(q));
-  });
-  grid.addEventListener('click', async event => {
-    const button=event.target.closest('[data-edit-class]');
-    if(!button)return;
-    const item=await db.from('classes').select('id,name,grade').eq('id',button.dataset.editClass).maybeSingle();
-    if(item.error||!item.data)return toast('Sinf ma’lumotini olishda xatolik: '+(item.error?.message||'Topilmadi'),'error');
-    const nextName=prompt('Sinf nomini tahrirlang:',item.data.name);
-    if(!nextName?.trim()||nextName.trim()===item.data.name)return;
-    const {error}=await db.from('classes').update({name:nextName.trim(),grade:Number.parseInt(nextName.trim(),10)||null}).eq('id',item.data.id);
-    if(error)return toast('Sinf yangilanmadi: '+error.message,'error');
-    toast('Sinf ma’lumotlari yangilandi.','success');await initClassList();
-  });
+  const grid=$('main section.grid');if(!grid)return;
+  const search=$('main input[type="search"]');
+  if(!grid.dataset.spBound){
+    grid.dataset.spBound='1';
+    $('#create-class')?.addEventListener('click',createClass);
+    search?.addEventListener('input',()=>{
+      const q=search.value.trim().toLocaleLowerCase('uz');
+      $$('[data-class-card]',grid).forEach(card=>card.hidden=!card.textContent.toLocaleLowerCase('uz').includes(q));
+    });
+    grid.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-edit-class]');if(!button)return;
+      const item=await db.from('classes').select('id,name,grade').eq('id',button.dataset.editClass).maybeSingle();
+      if(item.error||!item.data)return toast('Sinf ma’lumotini olishda xatolik: '+(item.error?.message||'Topilmadi'),'error');
+      const nextName=prompt('Sinf nomini tahrirlang:',item.data.name);
+      if(!nextName?.trim()||nextName.trim()===item.data.name)return;
+      const {error}=await db.from('classes').update({name:nextName.trim(),grade:Number.parseInt(nextName.trim(),10)||null}).eq('id',item.data.id);
+      if(error)return toast('Sinf yangilanmadi: '+error.message,'error');
+      toast('Sinf ma’lumotlari yangilandi.','success');await initClassList();
+    });
   }
-  try {
-    const classes = await loadClasses();
-    if (!classes.length) {
-      grid.innerHTML = `<div class="col-span-full rounded-xl border border-dashed p-8 text-center"><p class="mb-3 text-slate-600">Bazaga hali sinflar kiritilmagan.</p><button id="create-first-class" type="button" class="rounded bg-blue-700 px-4 py-2 text-white">Birinchi sinfni yaratish</button></div>`;
-      $('#create-first-class')?.addEventListener('click', createClass);
-      return;
+  grid.innerHTML='<p class="col-span-full p-6 text-center text-light-on-surface-variant">Sinflar bazadan yuklanmoqda…</p>';
+  try{
+    const classes=await loadClasses();
+    if(!classes.length){
+      grid.innerHTML='<div class="col-span-full rounded-xl border border-dashed p-8 text-center"><p class="mb-3 text-light-on-surface-variant">Bazaga hali sinflar kiritilmagan.</p><button id="create-first-class" type="button" class="rounded bg-blue-700 px-4 py-2 text-white">Birinchi sinfni yaratish</button></div>';
+      $('#create-first-class')?.addEventListener('click',createClass);return;
     }
-    grid.innerHTML = classes.map(c => `<article data-class-card class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm hover:border-light-primary-container hover:shadow-md transition-colors flex flex-col justify-between gap-gutter-md"><header class="flex items-center justify-between gap-2"><div><h2 class="font-headline text-headline-sm text-light-on-surface">${esc(c.name)}</h2><p class="font-body text-body-md text-light-on-surface-variant">Sinf rahbari: ${esc(c.teachers?.full_name || 'Belgilanmagan')}</p></div><span class="rounded-full bg-light-secondary-container px-2.5 py-1 text-xs">${c.student_count} o‘quvchi</span></header><footer class="flex items-center justify-between gap-2 border-t border-light-outline-variant/50 pt-3 text-sm"><a href="../class-details/index.html?id=${encodeURIComponent(c.id)}" class="text-light-primary-container">Sinfni ochish →</a><button type="button" data-edit-class="${c.id}" class="rounded border border-light-outline-variant px-3 py-1.5 text-light-on-surface">Tahrirlash</button></footer></article>`).join('');
-    const summary = $('main')?.previousElementSibling?.querySelector('span.font-label');
-    if (summary) summary.textContent = `${classes.length} ta faol sinf · ${classes.reduce((n,c)=>n+c.student_count,0)} nafar o‘quvchi`;
-  } catch (error) { grid.innerHTML = `<p class="text-red-600">Sinflarni yuklab bo‘lmadi: ${esc(error.message)}</p>`; }
+    grid.innerHTML=classes.map(c=>`<article data-class-card class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md"><header class="flex items-center justify-between gap-2"><div><h2 class="font-headline text-headline-sm text-light-on-surface">${esc(c.name)}</h2><p class="font-body text-body-md text-light-on-surface-variant">Sinf sardori: ${esc(c.teachers?.full_name||'Belgilanmagan')}</p></div><span class="rounded-full bg-light-secondary-container px-2.5 py-1 text-xs">${c.student_count} o‘quvchi</span></header><footer class="flex items-center justify-between gap-2 border-t border-light-outline-variant/50 pt-3 text-sm"><a href="../class-details/index.html?id=${encodeURIComponent(c.id)}" class="text-light-primary-container">Sinfni ochish →</a><button type="button" data-edit-class="${c.id}" class="rounded border border-light-outline-variant px-3 py-1.5 text-light-on-surface">Tahrirlash</button></footer></article>`).join('');
+    const summary=$('main')?.previousElementSibling?.querySelector('span.font-label');
+    if(summary)summary.textContent=`${classes.length} ta faol sinf · ${classes.reduce((n,x)=>n+x.student_count,0)} nafar o‘quvchi`;
+    if(search?.value){const q=search.value.trim().toLocaleLowerCase('uz');$$('[data-class-card]',grid).forEach(card=>card.hidden=!card.textContent.toLocaleLowerCase('uz').includes(q));}
+  }catch(error){grid.innerHTML=`<p class="col-span-full p-6 text-red-600">Sinflarni yuklab bo‘lmadi: ${esc(error.message)}</p>`;}
 }
-
 async function createClass() {
   const name = prompt('Yangi sinf nomi (masalan, 5-A):');
   if (!name?.trim()) return;
