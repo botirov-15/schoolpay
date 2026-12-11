@@ -25,7 +25,7 @@ async function loadPrices() {
     .order('effective_from', { ascending: false });
   if (error) throw error;
   const rows = data || [];
-  const today = new Date().toISOString().slice(0,10);
+  const now = new Date(); const today = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   const active = rows.find(row => row.effective_from <= today) || null;
   const amountEl = $('#active-meal-price');
   const metaEl = $('#active-meal-price-meta');
@@ -56,6 +56,12 @@ async function savePrice() {
   }
   if (!effective || !/^\d{4}-\d{2}-\d{2}$/.test(effective)) {
     toast('Narx amal qiladigan sanani tanlang.', 'error'); return;
+  }
+  const now = new Date();
+  const earliest = new Date(now.getFullYear(), now.getMonth() + (now.getDate() >= 5 ? 1 : 0), 5);
+  const earliestText = earliest.getFullYear()+'-'+String(earliest.getMonth()+1).padStart(2,'0')+'-'+String(earliest.getDate()).padStart(2,'0');
+  if (effective < earliestText) {
+    toast('Yangi narx joriy hisob-kitob davriga orqaga qarab qo‘llanmaydi. Eng erta sana: '+dateText(earliestText), 'error'); return;
   }
   const day = Number(effective.slice(-2));
   if (day !== 5) {
