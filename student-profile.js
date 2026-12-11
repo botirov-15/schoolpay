@@ -28,6 +28,11 @@ async function init(){
   const allCharges=charges||[],allPayments=payments||[],balance=allCharges.reduce((n,x)=>n+Math.max(0,Number(x.amount_due)-Number(x.amount_paid)),0),paid=allPayments.filter(x=>x.status==='posted').reduce((n,x)=>n+Number(x.amount),0);
   const currentCharge=period.data?allCharges.find(x=>x.period?.period_month===periodDate):null;const outstandingCharges=allCharges.filter(x=>Number(x.amount_due)>Number(x.amount_paid));
   const h=$('main h1');if(h)h.textContent=s.full_name;
+  const initials=s.full_name.trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+  const avatar=$('main section:first-of-type .rounded-full');if(avatar)avatar.textContent=initials;
+  const crumb=$('nav[aria-label="Breadcrumb"] span.text-light-on-surface');if(crumb)crumb.textContent=s.full_name;
+  const classCrumb=$('nav[aria-label="Breadcrumb"] a[href*="class-details"]');if(classCrumb){classCrumb.textContent=s.class?.name||'Sinf';classCrumb.href='../class-details/index.html?id='+encodeURIComponent(s.class_id);}
+
   const status=!allCharges.length?'Hisoblanmagan':balance<=0?'To‘langan':currentCharge?.status==='partial'?'Qisman to‘langan':'Qarzdor';
   const badge=$('main h1')?.parentElement?.querySelector('span');if(badge)badge.textContent=status;
   const subtitle=$('main h1')?.closest('section')?.querySelector('p');if(subtitle)subtitle.textContent=(s.class?.name||'Sinf yo‘q')+' · Ota-ona: '+(s.guardian_name||'—')+' · '+(s.guardian_phone||'—')+' · '+(s.guardian_telegram||'');
