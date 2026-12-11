@@ -262,11 +262,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h2 class="font-headline text-headline-sm">Notifications</h2>
             <label class="flex items-center justify-between cursor-pointer">
               <span class="font-body text-body-md">Enable notification sounds on payment</span>
-              <input type="checkbox" checked class="rounded text-light-primary-container focus:ring-light-primary-container">
+              <input id="setting-payment-sound" type="checkbox" checked class="rounded text-light-primary-container focus:ring-light-primary-container">
             </label>
             <label class="flex items-center justify-between cursor-pointer">
               <span class="font-body text-body-md">Billing cycle reminder (5th of month)</span>
-              <input type="checkbox" checked class="rounded text-light-primary-container focus:ring-light-primary-container">
+              <input id="setting-billing-reminder" type="checkbox" checked class="rounded text-light-primary-container focus:ring-light-primary-container">
             </label>
           </article>
 
@@ -279,7 +279,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <div class="flex justify-end">
-          <button type="button" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Save Settings</button>
+          <button id="save-settings" type="button" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Save Settings</button>
         </div>
       </main>
     </div>
