@@ -38,14 +38,14 @@ async function getPeriod(){
 }
 let adminCheckPromise;
 async function activeAdmin(){
+  if(window.schoolpayCurrentUser&&window.schoolpayCurrentAdmin)return window.schoolpayCurrentUser;
   if(adminCheckPromise)return adminCheckPromise;
   adminCheckPromise=(async()=>{
-    const {data:{session},error}=await db.auth.getSession();
-    const user=session?.user;
-    if(error||!user) throw error||new Error('Sessiya topilmadi. Qayta kiring.');
-    const {data:admin,error:aerr}=await db.from('admin_users').select('user_id').eq('user_id',user.id).eq('is_active',true).maybeSingle();
-    if(aerr||!admin) throw aerr||new Error('Administrator ruxsati yo‘q.');
-    return user;
+    const {data:{session},error}=await db.auth.getSession();const user=session?.user;
+    if(error||!user)throw error||new Error('Sessiya topilmadi. Qayta kiring.');
+    const {data:admin,error:aerr}=await db.from('admin_users').select('user_id,display_name,is_active').eq('user_id',user.id).eq('is_active',true).maybeSingle();
+    if(aerr||!admin)throw aerr||new Error('Administrator ruxsati yo‘q.');
+    window.schoolpayCurrentUser=user;window.schoolpayCurrentAdmin=admin;window.schoolpayCurrentUserId=user.id;return user;
   })();
   try{return await adminCheckPromise;}catch(e){adminCheckPromise=null;throw e;}
 }
