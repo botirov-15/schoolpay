@@ -177,7 +177,7 @@ async function initDashboard(){
 }
 async function initDebtors(){
  const tbody=$('main table tbody');if(!tbody)return;
- const search=$('main input[type=search]'), selects=$('main select');
+ const search=$('main input[type=search]'), selects=$$('main select');
  try{
   await activeAdmin();
   const {data,error}=await db.from('student_charges').select('student_id,amount_due,amount_paid,status,period:billing_periods(period_month),student:students(id,full_name,guardian_name,guardian_phone,guardian_telegram,class:classes(id,name))');
