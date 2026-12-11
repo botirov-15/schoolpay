@@ -6,7 +6,7 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = v => new Intl.NumberFormat('uz-UZ').format(Number(v)||0) + ' UZS';
-const dateText = v => v ? new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v)) ? v+'T00:00:00' : v).toLocaleDateString('uz-UZ') : '—';
+const dateText = v => v ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? v+'T00:00:00' : v).toLocaleDateString('uz-UZ') : '—';
 const notify = (m,t='info') => window.schoolpayToast?.(m,t) || alert(m);
 const playPaymentSound = () => {
   try {
@@ -312,12 +312,25 @@ async function initHistory(){
  const bodies=$$('main table tbody');if(bodies.length<2)return;
  try{
   await activeAdmin();
-  const [payments,audit]=await Promise.all([
-   db.from('payments').select('id,amount,method,status,received_at,reversal_reason,student:students(full_name,class:classes(name)),period:billing_periods(opens_on,closes_on,period_month)').order('received_at',{ascending:false}).limit(200),
-   db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(200)
+  const [payments,audit,charges]=await Promise.all([
+   db.from('payments').select('id,student_id,billing_period_id,amount,method,status,received_at,reversed_at,reversal_reason,student:students(full_name,class:classes(name)),period:billing_periods(opens_on,closes_on,period_month)').order('received_at',{ascending:false}).limit(1000),
+   db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(200),
+   db.from('student_charges').select('student_id,billing_period_id,amount_due,period:billing_periods(period_month)').limit(5000)
   ]);
-  if(payments.error)throw payments.error;if(audit.error)throw audit.error;
-  bodies[0].innerHTML=(payments.data||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)} (${esc(p.student?.class?.name||'—')})</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">${dateText(p.period?.opens_on)} – ${dateText(p.period?.closes_on)}</td><td class="px-4 py-3 text-right">—</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3 text-right">—</td><td class="px-4 py-3">${p.status==='reversed'?'Bekor qilingan':'Qayd etilgan'}${p.reversal_reason?' · '+esc(p.reversal_reason):''}</td></tr>`).join('')||'<tr><td colspan="7" class="p-6 text-center">Hozircha to‘lovlar tarixi mavjud emas.</td></tr>';
+  if(payments.error)throw payments.error;if(audit.error)throw audit.error;if(charges.error)throw charges.error;
+  const paymentRows=payments.data||[],chargeRows=charges.data||[];
+  const paidAt=(studentId,periodId,at)=>paymentRows.filter(x=>x.student_id===studentId&&x.billing_period_id===periodId&&x.received_at<=at&&(x.status==='posted'||(x.status==='reversed'&&x.reversed_at&&x.reversed_at>at))).reduce((sum,x)=>sum+Number(x.amount),0);
+  const ledgerRows=paymentRows.map(p=>{
+   const month=String(p.period?.period_month||'').slice(0,10);
+   let previousDebt=0,remaining=0;
+   chargeRows.filter(ch=>ch.student_id===p.student_id&&String(ch.period?.period_month||'').slice(0,10)<=month).forEach(ch=>{
+    const due=Math.max(0,Number(ch.amount_due)-paidAt(p.student_id,ch.billing_period_id,p.received_at));
+    remaining+=due;
+    if(String(ch.period?.period_month||'').slice(0,10)<month)previousDebt+=due;
+   });
+   return {...p,previousDebt,remaining};
+  });
+  bodies[0].innerHTML=ledgerRows.map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)} (${esc(p.student?.class?.name||'—')})</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">${dateText(p.period?.opens_on)} – ${dateText(p.period?.closes_on)}</td><td class="px-4 py-3 text-right">${money(p.previousDebt)}</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3 text-right">${money(p.remaining)}</td><td class="px-4 py-3">${p.status==='reversed'?'Bekor qilingan':'Qayd etilgan'}${p.reversal_reason?' · '+esc(p.reversal_reason):''}</td></tr>`).join('')||'<tr><td colspan="7" class="p-6 text-center">Hozircha to‘lovlar tarixi mavjud emas.</td></tr>';
   bodies[1].innerHTML=(audit.data||[]).map(a=>`<tr><td class="px-4 py-3">${esc(a.action)}</td><td class="px-4 py-3">${esc(a.entity_type)} · ${esc(a.entity_id||'')}</td><td class="px-4 py-3">${new Date(a.created_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">—</td><td class="px-4 py-3">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join('')||'<tr><td colspan="5" class="p-6 text-center">Audit yozuvlari hali mavjud emas.</td></tr>';
   const historySearch=$('main input[type="search"]');
   historySearch?.addEventListener('input',()=>{const q=historySearch.value.trim().toLocaleLowerCase('uz');bodies.forEach(body=>$$('tr',body).forEach(row=>row.hidden=!row.textContent.toLocaleLowerCase('uz').includes(q)));});
