@@ -38,6 +38,7 @@ async function getPeriod(){
 }
 let adminCheckPromise;
 async function activeAdmin(){
+  if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
   if(window.schoolpayCurrentUser&&window.schoolpayCurrentAdmin)return window.schoolpayCurrentUser;
   if(adminCheckPromise)return adminCheckPromise;
   adminCheckPromise=(async()=>{
