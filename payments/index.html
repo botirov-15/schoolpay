@@ -223,7 +223,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Record full or partial meal payments and track real-time student balances.</p>
           </div>
           <div class="flex items-center gap-2 px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant/60">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Current Monthly Fee:</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Joriy narx:</span>
             <span class="font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">Narx yuklanmoqda…</span>
           </div>
         </div>
@@ -271,34 +271,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <!-- Payment Entry Modal -->
-  <dialog id="payment-entry-modal" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-lg max-w-md w-full backdrop:bg-light-scrim/50">
-    <header class="flex items-start justify-between mb-gutter-md">
-      <div>
-        <h2 class="font-headline text-headline-sm text-light-on-surface">Record Meal Payment</h2>
-        <p id="modal-student-label" class="font-body text-body-md text-light-on-surface-variant">Jasurbek Qodirov · Class 7-A</p>
-      </div>
-      <button type="button" onclick="document.getElementById(&#39;payment-entry-modal&#39;).close()" aria-label="Close" class="p-1 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined">close</span></button>
-    </header>
-    <div class="flex flex-col gap-gutter-md mb-gutter-lg">
-      <div class="p-3.5 rounded bg-light-surface-container-low flex flex-col gap-1.5">
-        <div class="flex justify-between font-body text-body-md"><span class="text-light-on-surface-variant">Previous Debt:</span><span id="modal-prev-debt" class="font-mono tabular-nums text-light-error">150 000 UZS</span></div>
-        <div class="flex justify-between font-body text-body-md"><span class="text-light-on-surface-variant">Current Month Fee:</span><span class="font-mono tabular-nums">150 000 UZS</span></div>
-        <div class="flex justify-between font-label text-label-lg pt-1.5 border-t border-light-outline-variant"><span>Total Amount Due:</span><span id="modal-total-due" class="font-mono tabular-nums">300 000 UZS</span></div>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="document.getElementById(&#39;pay-amount&#39;).value=300000" class="flex-1 py-1.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Full Payment</button>
-        <button type="button" onclick="document.getElementById(&#39;pay-amount&#39;).value=150000" class="flex-1 py-1.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Partial (150 000)</button>
-      </div>
-      <label class="flex flex-col gap-1.5">
-        <span class="font-label text-label-md text-light-on-surface">Amount Received (UZS)</span>
-        <input id="pay-amount" type="number" value="300000" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant font-mono text-mono-md">
-      </label>
-    </div>
-    <footer class="flex justify-end gap-gutter-sm">
-      <button type="button" onclick="document.getElementById(&#39;payment-entry-modal&#39;).close()" class="px-gutter-md py-2 rounded border border-light-outline-variant font-label text-label-lg">Cancel</button>
-      <button type="button" onclick="document.getElementById(&#39;payment-entry-modal&#39;).close()" class="px-gutter-md py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">Confirm &amp; Save</button>
-    </footer>
-  </dialog>
+  <dialog id="payment-entry-modal" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-lg max-w-md w-full backdrop:bg-light-scrim/50"><p class="p-4 text-light-on-surface-variant">To‘lov shakli yuklanmoqda…</p></dialog>
 
   <script>
     function toggleSidebar() {
