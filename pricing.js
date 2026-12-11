@@ -11,6 +11,7 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&'
 const toast = (message, type='info') => window.schoolpayToast?.(message, type) || alert(message);
 
 async function getAdmin() {
+  if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
   if(window.schoolpayCurrentUser&&window.schoolpayCurrentAdmin)return {user:window.schoolpayCurrentUser,admin:window.schoolpayCurrentAdmin};
   const {data:{session},error:authError}=await db.auth.getSession();const user=session?.user;
   if(authError||!user)throw new Error('Administrator sessiyasi topilmadi. Qayta tizimga kiring.');
