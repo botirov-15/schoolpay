@@ -36,12 +36,18 @@ async function getPeriod(){
   }
   return data;
 }
+let adminCheckPromise;
 async function activeAdmin(){
-  const {data:{user},error}=await db.auth.getUser();
-  if(error||!user) throw error||new Error('Sessiya topilmadi. Qayta kiring.');
-  const {data:admin,error:aerr}=await db.from('admin_users').select('user_id').eq('user_id',user.id).eq('is_active',true).maybeSingle();
-  if(aerr||!admin) throw aerr||new Error('Administrator ruxsati yo‘q.');
-  return user;
+  if(adminCheckPromise)return adminCheckPromise;
+  adminCheckPromise=(async()=>{
+    const {data:{session},error}=await db.auth.getSession();
+    const user=session?.user;
+    if(error||!user) throw error||new Error('Sessiya topilmadi. Qayta kiring.');
+    const {data:admin,error:aerr}=await db.from('admin_users').select('user_id').eq('user_id',user.id).eq('is_active',true).maybeSingle();
+    if(aerr||!admin) throw aerr||new Error('Administrator ruxsati yo‘q.');
+    return user;
+  })();
+  try{return await adminCheckPromise;}catch(e){adminCheckPromise=null;throw e;}
 }
 async function initPayments(){
  const tbody=$('main table tbody'); if(!tbody) return;
@@ -86,7 +92,7 @@ async function initPayments(){
   statusButtons.forEach(b=>b.addEventListener('click',()=>{window.__spPaymentState=b.dataset.spState||'all';render();}));
   tbody.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;current=rows.find(r=>r.id===b.dataset.pay);$('#sp-pay-student').textContent=current.student.full_name+' · '+(current.student.class?.name||'');$('#sp-pay-due').textContent=money(current.amount_due-current.amount_paid);$('#sp-pay-amount').value=current.amount_due-current.amount_paid;$('#sp-pay-amount').max=current.amount_due-current.amount_paid;dialog.showModal();});
   const close=()=>dialog.close();$('#sp-pay-close').addEventListener('click',close);$('#sp-pay-cancel').addEventListener('click',close);
-  $('#sp-payment-form').addEventListener('submit',async e=>{e.preventDefault();if(!current)return;const amount=Number($('#sp-pay-amount').value);if(!Number.isFinite(amount)||amount<=0||amount>current.amount_due-current.amount_paid)return notify('To‘lov summasini tekshiring.','error');const btn=$('#sp-payment-form button[type=submit]');btn.disabled=true;btn.textContent='Saqlanmoqda…';try{const {error}=await db.rpc('record_payment',{p_student_id:current.student_id,p_billing_period_id:period.id,p_amount:amount,p_method:$('#sp-pay-method').value,p_note:$('#sp-pay-note').value.trim()||null});if(error)throw error;playPaymentSound();close();notify('To‘lov bazaga saqlandi.','success');location.reload();}catch(err){notify(err.message,'error');}finally{btn.disabled=false;btn.textContent='Saqlash';}});
+  $('#sp-payment-form').addEventListener('submit',async e=>{e.preventDefault();if(!current)return;const amount=Number($('#sp-pay-amount').value);if(!Number.isFinite(amount)||amount<=0||amount>current.amount_due-current.amount_paid)return notify('To‘lov summasini tekshiring.','error');const btn=$('#sp-payment-form button[type=submit]');btn.disabled=true;btn.textContent='Saqlanmoqda…';try{const {error}=await db.rpc('record_payment',{p_student_id:current.student_id,p_billing_period_id:period.id,p_amount:amount,p_method:$('#sp-pay-method').value,p_note:$('#sp-pay-note').value.trim()||null});if(error)throw error;playPaymentSound();current.amount_paid=Number(current.amount_paid)+amount;current.status=current.amount_paid>=Number(current.amount_due)?'paid':'partial';current.last_payment=new Date().toISOString();close();render();notify('To‘lov bazaga saqlandi.','success');}catch(err){notify(err.message,'error');}finally{btn.disabled=false;btn.textContent='Saqlash';}});
  }catch(e){fail(e,tbody);}
 }
 async function initTeachers(){
