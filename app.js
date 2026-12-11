@@ -91,7 +91,7 @@
   const savedLanguage=storage.get('language','uz');
   if(typeof originalSetLang==='function') originalSetLang(savedLanguage);
   // Apply and persist theme consistently across every screen.
-  const themeButtons=$('button[onclick*="classList.add"],button[onclick*="classList.remove"]');
+  const themeButtons=$$('button[onclick*="classList.add"],button[onclick*="classList.remove"]');
   const applyTheme=(theme)=>{
     document.documentElement.classList.toggle('dark',theme==='dark');
     storage.set('theme',theme);
