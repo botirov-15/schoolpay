@@ -139,9 +139,12 @@ async function initClassDetails() {
     const current = classes.find(c=>c.id===classId);
     if (!current) { tableBody.innerHTML = '<tr><td colspan="7" class="p-6 text-center">Sinf topilmadi. Avval Sinflar bo‘limida sinf yarating.</td></tr>'; return; }
     const heading = $('main h1'); if (heading) heading.textContent = current.name;
+    const breadcrumb=$('nav[aria-label="Breadcrumb"] span.text-light-on-surface');if(breadcrumb)breadcrumb.textContent=current.name;
+    const addLabel=$('main a[href*="add-student"] span:last-child');if(addLabel)addLabel.textContent='O‘quvchi qo‘shish';
+
     const count = $('main h1')?.parentElement?.querySelector('span'); if (count) count.textContent = `${current.student_count} o‘quvchi`;
     const teacherLine = $('main h1')?.closest('section')?.querySelector('p');
-    if (teacherLine) teacherLine.innerHTML = `Sinf rahbari: <strong>${esc(current.teachers?.full_name || 'Belgilanmagan')}</strong>${current.teachers?.phone ? ' · '+esc(current.teachers.phone) : ''}`;
+    if (teacherLine) teacherLine.innerHTML = `Sinf sardori: <strong>${esc(current.teachers?.full_name || 'Belgilanmagan')}</strong>${current.teachers?.phone ? ' · '+esc(current.teachers.phone) : ''}`;
     const addLink = $('main a[href*="add-student"]'); if (addLink) addLink.href = `../add-student/index.html?class_id=${encodeURIComponent(current.id)}`;
     const [studentResult,periodResult]=await Promise.all([
       db.from('students').select('id,full_name,guardian_phone,guardian_telegram').eq('class_id',current.id).eq('is_active',true).order('full_name'),
