@@ -142,24 +142,32 @@ async function initDashboard(){
  if(!cards.length)return;
  try{
   await activeAdmin();
-  const period=await getPeriod();
-  const [students,classes,teachers]=await Promise.all([
+  const [period,students,classes,teachers]=await Promise.all([
+   getPeriod(),
    db.from('students').select('id',{count:'exact',head:true}).eq('is_active',true),
    db.from('classes').select('id',{count:'exact',head:true}).eq('is_active',true),
    db.from('teachers').select('id',{count:'exact',head:true}).eq('is_active',true)
   ]);
   if(students.error)throw students.error;if(classes.error)throw classes.error;if(teachers.error)throw teachers.error;
-  const charges=period?await db.from('student_charges').select('amount_due,amount_paid,status').eq('billing_period_id',period.id):{data:[],error:null};
-  if(charges.error)throw charges.error;
-  const list=charges.data||[], total=list.reduce((a,x)=>a+Number(x.amount_due),0), paid=list.reduce((a,x)=>a+Number(x.amount_paid),0), debt=total-paid;
+  const [charges,payments,audit]=await Promise.all([
+   period?db.from('student_charges').select('amount_due,amount_paid,status,student:students(full_name,class:classes(name))').eq('billing_period_id',period.id):Promise.resolve({data:[],error:null}),
+   db.from('payments').select('amount,received_at,student:students(full_name,class:classes(name))').eq('status','posted').order('received_at',{ascending:false}).limit(8),
+   db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(6)
+  ]);
+  if(charges.error)throw charges.error;if(payments.error)throw payments.error;if(audit.error)throw audit.error;
+  const list=charges.data||[],total=list.reduce((a,x)=>a+Number(x.amount_due),0),paid=list.reduce((a,x)=>a+Number(x.amount_paid),0),debt=total-paid;
   const vals=[students.count||0,classes.count||0,teachers.count||0,money(paid),money(debt),list.filter(x=>x.status==='paid').length,list.filter(x=>x.status==='partial').length,list.filter(x=>x.status==='unpaid').length];
   cards.forEach((card,i)=>{const h=card.querySelector('h2');if(h)h.textContent=vals[i]??'—';const p=card.querySelector('p.text-success,p.text-warning,p.text-light-error,p.text-light-on-surface-variant');if(p&&i>=5)p.textContent=period?'Joriy davr bo‘yicha':'Narx va davr hali sozlanmagan';});
   const recent=$$('main tbody');
-  if(recent[0]&&period){const {data:debtRows,error:debtError}=await db.from('student_charges').select('amount_due,amount_paid,status,student:students(full_name,class:classes(name))').eq('billing_period_id',period.id);if(debtError)throw debtError;const debtors=(debtRows||[]).filter(x=>x.student&&Number(x.amount_due)>Number(x.amount_paid)).sort((a,b)=>(Number(b.amount_due)-Number(b.amount_paid))-(Number(a.amount_due)-Number(a.amount_paid))).slice(0,6);recent[0].innerHTML=debtors.map(x=>`<tr><td class="px-4 py-3">${esc(x.student.full_name)}</td><td class="px-4 py-3">${esc(x.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(Number(x.amount_due)-Number(x.amount_paid))}</td><td class="px-4 py-3">${x.status==='partial'?'Qisman':'To‘lanmagan'}</td></tr>`).join('')||'<tr><td colspan="4" class="p-5 text-center">Qarzdorlar yo‘q.</td></tr>';}
-  if(recent[1]){const {data:payments,error}=await db.from('payments').select('amount,received_at,student:students(full_name,class:classes(name))').eq('status','posted').order('received_at',{ascending:false}).limit(8);if(error)throw error;recent[1].innerHTML=(payments||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)}</td><td class="px-4 py-3">${esc(p.student?.class?.name)}</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">Qayd etilgan</td></tr>`).join('')||'<tr><td colspan="5" class="p-5 text-center">Hozircha to‘lov yo‘q.</td></tr>';}
+  if(recent[0]&&period){
+   const debtors=list.filter(x=>x.student&&Number(x.amount_due)>Number(x.amount_paid)).sort((a,b)=>(Number(b.amount_due)-Number(b.amount_paid))-(Number(a.amount_due)-Number(a.amount_paid))).slice(0,6);
+   recent[0].innerHTML=debtors.map(x=>`<tr><td class="px-4 py-3">${esc(x.student.full_name)}</td><td class="px-4 py-3">${esc(x.student.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(Number(x.amount_due)-Number(x.amount_paid))}</td><td class="px-4 py-3">${x.status==='partial'?'Qisman':'To‘lanmagan'}</td></tr>`).join('')||'<tr><td colspan="4" class="p-5 text-center">Qarzdorlar yo‘q.</td></tr>';
+  }
+  if(recent[1])recent[1].innerHTML=(payments.data||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)}</td><td class="px-4 py-3">${esc(p.student?.class?.name||'—')}</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">Qayd etilgan</td></tr>`).join('')||'<tr><td colspan="5" class="p-5 text-center">Hozircha to‘lov yo‘q.</td></tr>';
+  const feed=$('#recent-activity-feed');
+  if(feed)feed.innerHTML=(audit.data||[]).map(a=>`<div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant/50 py-2 last:border-0"><span class="font-medium">${esc(a.action)}</span><span class="text-xs text-slate-500">${esc(a.entity_type)} · ${new Date(a.created_at).toLocaleString('uz-UZ')}</span></div>`).join('')||'<p class="text-sm text-slate-500">Hozircha audit harakatlari yo‘q.</p>';
  }catch(e){console.error(e);notify('Dashboard ma’lumotlari yuklanmadi: '+e.message,'error');}
 }
-
 async function initDebtors(){
  const tbody=$('main table tbody');if(!tbody)return;
  const search=$('main input[type=search]'), selects=$('main select');
