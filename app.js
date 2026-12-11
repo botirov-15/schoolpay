@@ -34,8 +34,19 @@
   const visualStyle = document.createElement('style');
   visualStyle.id = 'schoolpay-global-visuals';
   visualStyle.textContent = `
-    body { min-height:100vh; background-color:#eaf0fa; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2393a9cc' stroke-opacity='.22' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 35l9-7 9 7-9 7zM31 28v14M82 22c8 0 13 6 13 13s-5 13-13 13-13-6-13-13 5-13 13-13zm-5 13l4 4 7-9M151 29l14 7-14 7zM183 77c-9-7-17 3-10 10l10 9 10-9c7-7-1-17-10-10zM29 119c8-9 17-9 25 0-8 9-17 9-25 0zm-4 0h33M92 105l8 8-8 8-8-8zM148 116c0-8 6-14 14-14s14 6 14 14-6 14-14 14-14-6-14-14zm7 0h14M24 183l13-14 13 14-13 14zM107 171c8 0 14 6 14 14s-6 14-14 14-14-6-14-14 6-14 14-14zm-5 14h10M173 176l12-7 12 7-12 7z'/%3E%3C/g%3E%3C/svg%3E"); background-attachment:fixed; }
+    body { min-height:100vh; background-color:#eaf0fa; background-image:linear-gradient(rgba(234,240,250,.68),rgba(234,240,250,.68)),url('/assets/telegram-wallpaper.svg'); background-size:auto,320px 320px; background-repeat:repeat; background-attachment:fixed; }
     body > [data-schoolpay-shell="true"] { margin:30px; min-height:calc(100vh - 60px); border:1px solid rgba(255,255,255,.68); border-radius:22px; overflow:hidden; box-shadow:0 22px 70px rgba(28,48,82,.18); background:rgba(248,250,252,.40); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+    /* Glassmorphism panels across the main workspace; keep the navigation solid for contrast. */
+    body > [data-schoolpay-shell="true"] main .bg-light-surface-container-lowest,
+    body > [data-schoolpay-shell="true"] main .bg-white,
+    body > [data-schoolpay-shell="true"] main .bg-light-surface-bright,
+    body > [data-schoolpay-shell="true"] main .bg-light-surface-container-low {
+      background:rgba(255,255,255,.48)!important;
+      border-color:rgba(255,255,255,.68)!important;
+      box-shadow:0 12px 32px rgba(31,55,90,.08),inset 0 1px 0 rgba(255,255,255,.5);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+    }
     body > [data-schoolpay-shell="true"] > div:last-child { background:rgba(248,250,252,.40)!important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
     body > [data-schoolpay-shell="true"] main { background:rgba(248,250,252,.38)!important; }
     button, [role="button"], a[class*="bg-"] { transition:transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease; }
@@ -46,6 +57,14 @@
     :focus-visible { outline:3px solid rgba(37,99,235,.45); outline-offset:2px; }
     .dark body { background-color:#080f1e!important; background-image:radial-gradient(circle at 15% 10%,rgba(37,99,235,.12),transparent 32%),radial-gradient(circle at 85% 80%,rgba(14,116,144,.10),transparent 34%)!important; color:#e5e7eb!important; }
     .dark body > [data-schoolpay-shell="true"] { background:rgba(15,23,42,.40)!important; border-color:rgba(148,163,184,.34)!important; box-shadow:0 24px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)!important; }
+    .dark body > [data-schoolpay-shell="true"] main .bg-light-surface-container-lowest,
+    .dark body > [data-schoolpay-shell="true"] main .bg-white,
+    .dark body > [data-schoolpay-shell="true"] main .bg-light-surface-bright,
+    .dark body > [data-schoolpay-shell="true"] main .bg-light-surface-container-low {
+      background:rgba(17,28,46,.52)!important;
+      border-color:rgba(148,163,184,.24)!important;
+      box-shadow:0 14px 36px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.04);
+    }
     .dark body > [data-schoolpay-shell="true"] > div:last-child,.dark body > [data-schoolpay-shell="true"] main { background:rgba(15,23,42,.38)!important; }
     .dark .bg-light-background { background-color:#0b1220!important; }
     .dark .bg-light-surface-container-lowest { background-color:#111c2e!important; }
