@@ -106,7 +106,7 @@ async function initClassDetails() {
     const addLink = $('main a[href*="add-student"]'); if (addLink) addLink.href = `../add-student/index.html?class_id=${encodeURIComponent(current.id)}`;
     const { data: students, error } = await db.from('students').select('id,full_name,guardian_phone,guardian_telegram').eq('class_id', current.id).eq('is_active', true).order('full_name');
     if (error) throw error;
-    const today = new Date(), billingDate = new Date(today.getFullYear(), today.getMonth() - (today.getDate() < 5 ? 1 : 0), 1).toISOString().slice(0,10);
+    const today = new Date(), periodStart = new Date(today.getFullYear(), today.getMonth() - (today.getDate() < 5 ? 1 : 0), 1), billingDate = periodStart.getFullYear()+'-'+String(periodStart.getMonth()+1).padStart(2,'0')+'-01';
     let period = await db.from('billing_periods').select('id,opens_on,closes_on').eq('period_month',billingDate).maybeSingle();
     if (period.error) throw period.error;
     if (!period.data) {
