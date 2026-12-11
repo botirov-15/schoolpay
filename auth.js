@@ -83,7 +83,7 @@ window.schoolpayAuthReady=(async()=>{
     document.documentElement.style.visibility = '';
     document.addEventListener('click', (event) => {
       const control = event.target.closest('a,button');
-      if (control && /sign\\s*out|logout/i.test(control.textContent || '')) {
+      if (control && /sign\s*out|logout/i.test(control.textContent || '')) {
         event.preventDefault();
         window.schoolpaySignOut();
       }
