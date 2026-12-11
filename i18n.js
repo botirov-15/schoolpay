@@ -1,0 +1,98 @@
+(() => {
+  'use strict';
+  const translations = {
+    'Admin Portal':'Administrator paneli','Dashboard':'Boshqaruv paneli','Classes':'Sinflar','Payments':'To‘lovlar','Debtors':'Qarzdorlar',
+    'Add New Student':'Yangi o‘quvchi qo‘shish','Pricing':'Narxlar','Settings':'Sozlamalar','Teachers':'O‘qituvchilar','History':'Tarix',
+    'Sign Out':'Chiqish','Main Navigation':'Asosiy menyu','SchoolPay':'SchoolPay','Administrator Preferences':'Administrator sozlamalari',
+    'Meal Pricing Management':'Ovqatlanish narxlarini boshqarish','Configure the monthly school meal fee and schedule future price changes without altering historical records.':'Maktab ovqatlanishining oylik narxini belgilang. Yangi narx oldingi hisob-kitoblarni o‘zgartirmaydi.',
+    'Active Monthly Meal Fee':'Amaldagi oylik to‘lov','Active':'Faol','Schedule New Meal Price':'Yangi narx belgilash',
+    'Changing the price will never modify or erase previous payment records.':'Narxni o‘zgartirish oldingi to‘lov yozuvlariga ta’sir qilmaydi.',
+    'New Monthly Fee (UZS)':'Yangi oylik narx (UZS)','Effective From Billing Period':'Qaysi hisob-kitob davridan boshlab',
+    'Update Meal Price':'Narxni yangilash','Price Change History':'Narxlar o‘zgarishi tarixi','Immutable audit trail of all meal fee adjustments':'Barcha narx o‘zgarishlari tarixi',
+    'Effective Date':'Amal qilish sanasi','Previous Price':'Oldingi narx','New Price':'Yangi narx','Updated By':'Kim o‘zgartirdi',
+    'Confirm Meal Price Change?':'Narx o‘zgarishini tasdiqlaysizmi?','Cancel':'Bekor qilish',
+    'Settings':'Sozlamalar','Manage administrator profile, language, appearance, notification sounds, and status indicator colors.':'Administrator profili, til, ko‘rinish, bildirishnomalar va holat ranglarini boshqaring.',
+    'Administrator Profile':'Administrator profili','Change Profile Photo':'Profil rasmini o‘zgartirish','First Name':'Ism','Last Name':'Familiya',
+    'Administrator Email':'Administrator email manzili','Language Settings':'Til sozlamalari',
+    'Switch the entire application between Uzbek Latin and Uzbek Cyrillic.':'Butun platforma tilini o‘zbek lotin yoki o‘zbek kirill tiliga almashtiring.',
+    'Uzbek Latin (UZ)':'O‘zbekcha (Lotin)','Appearance & Theme':'Ko‘rinish va mavzu','Choose light or dark workspace mode.':'Yorug‘ yoki qorong‘i ko‘rinishni tanlang.',
+    'Light Mode':'Yorug‘ rejim','Dark Mode':'Qorong‘i rejim','Notifications':'Bildirishnomalar',
+    'Enable notification sounds on payment':'To‘lovda ovozli bildirishnoma','Billing cycle reminder (5th of month)':'Hisob-kitob davri eslatmasi (oyning 5-kuni)',
+    'Payment Status Colors':'To‘lov holati ranglari','Green (Default)':'Yashil (standart)','Amber (Default)':'Sariq (standart)','Red (Default)':'Qizil (standart)',
+    'Save Settings':'Sozlamalarni saqlash','Class Selection':'Sinfni tanlash','Select class...':'Sinfni tanlang...',
+    'Student Full Name':'O‘quvchining to‘liq ismi','Parent / Guardian Full Name':'Ota-ona yoki vasiy F.I.Sh.','Parent Phone':'Ota-ona telefon raqami',
+    'Telegram Username':'Telegram foydalanuvchi nomi','Additional Notes (Optional)':'Qo‘shimcha izoh (ixtiyoriy)',
+    'Save Student':'O‘quvchini saqlash','Student Registration Form':'O‘quvchini ro‘yxatga olish',
+    'Register an individual student or bulk-import a class roster from an Excel spreadsheet.':'O‘quvchini alohida qo‘shing yoki Excel faylidan sinf ro‘yxatini import qiling.',
+    'Excel Student Import':'Excel orqali o‘quvchilarni import qilish','Upload':'Yuklash','Preview':'Ko‘rib chiqish',
+    'Import & Save 3 Students':'3 nafar o‘quvchini import qilish','Classes Management':'Sinflarni boshqarish',
+    'Select any class to inspect student rosters, homeroom teachers, and payment progress.':'O‘quvchilar ro‘yxati, sinf rahbari va to‘lov holatini ko‘rish uchun sinfni tanlang.',
+    'Open Class →':'Sinfni ochish →','Students':'O‘quvchilar','Paid':'To‘langan','Partial':'Qisman to‘langan','Unpaid':'To‘lanmagan',
+    'Dashboard Overview':'Boshqaruv paneli','School-wide meal fee collection, student payment statuses, and daily administrative activity.':'Maktab bo‘yicha ovqatlanish to‘lovlari, o‘quvchilar holati va kunlik boshqaruv faoliyati.',
+    'Record Payment':'To‘lov kiritish','Total Students':'Jami o‘quvchilar','Total Classes':'Jami sinflar','Total Teachers':'Jami o‘qituvchilar',
+    'Total Money Collected':'Jami yig‘ilgan mablag‘','Outstanding Debt':'Mavjud qarzdorlik','Fully Paid Students':'To‘liq to‘laganlar',
+    'Partially Paid Students':'Qisman to‘laganlar','Unpaid Students':'To‘lamaganlar','Financial Analytics':'Moliyaviy tahlil',
+    'Student Payment Overview':'O‘quvchilar to‘lovlari','Debtor Overview':'Qarzdorlar haqida','View All →':'Barchasini ko‘rish →',
+    'Recent Payments':'So‘nggi to‘lovlar','Latest recorded student meal transactions':'Oxirgi qayd etilgan o‘quvchi to‘lovlari',
+    'All Payments →':'Barcha to‘lovlar →','Recent Activity':'So‘nggi faoliyat','Full Audit Log →':'To‘liq harakatlar tarixi →',
+    'Payments Management':'To‘lovlarni boshqarish','Record full or partial meal payments and track real-time student balances.':'To‘liq yoki qisman to‘lovlarni kiriting va o‘quvchi balansini kuzating.',
+    'All':'Barchasi','All Classes':'Barcha sinflar','Student Name':'O‘quvchi ismi','Class':'Sinf',
+    'Monthly Fee':'Oylik narx','Amount Paid':'To‘langan summa','Remaining':'Qolgan summa','Status':'Holat','Last Payment':'Oxirgi to‘lov','Action':'Amal',
+    'Pay':'To‘lash','Confirm & Save':'Tasdiqlash va saqlash','Confirm Payment':'To‘lovni tasdiqlash',
+    'Amount Received (UZS)':'Qabul qilingan summa (UZS)','Current Monthly Fee':'Joriy oylik narx',
+    'Total Debtors Management':'Qarzdorlarni boshqarish','Track all students with current or carried-forward balances and contact parents directly.':'Joriy va oldingi davrlardan qolgan qarzdorliklarni kuzating.',
+    'Total Number of Debtors':'Jami qarzdorlar','Total Outstanding Debt':'Jami qarzdorlik','Highest Single Debt':'Eng katta qarz',
+    'Sort: Highest Debt':'Qarz miqdori bo‘yicha','Sort: Alphabetical':'Alifbo bo‘yicha','Student Full Name':'O‘quvchining F.I.Sh.',
+    'Parent / Guardian Phone':'Ota-ona yoki vasiy telefoni','Current Debt':'Joriy qarz','Prev. Debt':'Oldingi qarz','Total Debt':'Jami qarz',
+    'Financial History & Audit Log':'Moliyaviy tarix va harakatlar jurnali','Historical Payment Records':'Oldingi to‘lovlar',
+    'Administrative Audit Log':'Administrator harakatlari jurnali','Payment Date':'To‘lov sanasi','Billing Period':'Hisob-kitob davri',
+    'Payment History':'To‘lovlar tarixi','Complete chronological ledger with debt carry-forward traceability':'Qarzlar ko‘chirilishi bilan to‘liq xronologik yozuvlar',
+    'Teachers Directory':'O‘qituvchilar ro‘yxati','Manage teaching staff, subject assignments, and homeroom class responsibilities.':'O‘qituvchilar, fanlar va sinf rahbarliklarini boshqaring.',
+    'Add Teacher':'O‘qituvchi qo‘shish','Total Teachers':'Jami o‘qituvchilar','Class Assignments':'Sinf rahbarliklari',
+    'Every class has a homeroom teacher':'Har bir sinfning rahbari mavjud','Teacher Details':'O‘qituvchi ma’lumotlari',
+    'Full Name':'To‘liq ism','Phone Number':'Telefon raqami','Subject Taught':'O‘qitadigan fani','Assigned Class (Optional)':'Biriktirilgan sinf (ixtiyoriy)',
+    'None':'Yo‘q','Save Teacher':'O‘qituvchini saqlash','Edit':'Tahrirlash','Search':'Qidirish','Search...':'Qidirish...',
+    'Alphabetical (A–Z)':'Alifbo tartibida (A–Z)','Sort: Alphabetical (A–Z)':'Alifbo tartibida (A–Z)',
+    'PAID':'TO‘LANGAN','PARTIAL':'QISMAN','UNPAID':'TO‘LANMAGAN','Administrator Sign In':'Administrator kirishi',
+    'Authorized school administrator access only.':'Faqat ruxsat berilgan maktab administratorlari uchun.',
+    'Email or Username':'Email yoki foydalanuvchi nomi','Password':'Parol','Remember me':'Meni eslab qol',
+    'Forgot password?':'Parolni unutdingizmi?','Sign In to SchoolPay':'SchoolPay tizimiga kirish'
+  };
+  const toCyrillic = (s) => {
+    const pairs = [['o‘','ў'],['g‘','ғ'],['sh','ш'],['ch','ч'],['yo','ё'],['yu','ю'],['ya','я'],['ye','е'],['ng','нг']];
+    let value = s;
+    for (const [a,b] of pairs) value = value.replace(new RegExp(a,'gi'), m => m === m.toUpperCase() ? b.toUpperCase() : (m[0] === m[0].toUpperCase() ? b[0].toUpperCase()+b.slice(1) : b));
+    const map = {'a':'а','b':'б','d':'д','e':'е','f':'ф','g':'г','h':'ҳ','i':'и','j':'ж','k':'к','l':'л','m':'м','n':'н','o':'о','p':'п','q':'қ','r':'р','s':'с','t':'т','u':'у','v':'в','x':'х','y':'й','z':'з','A':'А','B':'Б','D':'Д','E':'Е','F':'Ф','G':'Г','H':'Ҳ','I':'И','J':'Ж','K':'К','L':'Л','M':'М','N':'Н','O':'О','P':'П','Q':'Қ','R':'Р','S':'С','T':'Т','U':'У','V':'В','X':'Х','Y':'Й','Z':'З'};
+    return [...value].map(ch => map[ch] || ch).join('');
+  };
+  const langKey = 'schoolpay:language';
+  const getLang = () => { try { return localStorage.getItem(langKey) || 'uz'; } catch { return 'uz'; } };
+  const translate = (lang) => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue.trim()) continue;
+      const key = node.nodeValue.trim();
+      const uz = translations[key];
+      if (!uz) continue;
+      const rendered = lang === 'cyrl' ? toCyrillic(uz) : uz;
+      node.nodeValue = node.nodeValue.replace(key, rendered);
+    }
+    document.querySelectorAll('input[placeholder],button[aria-label],input[aria-label],a[aria-label],title').forEach(el => {
+      const attr = el.tagName === 'TITLE' ? 'textContent' : (el.hasAttribute('placeholder') ? 'placeholder' : 'aria-label');
+      const value = attr === 'textContent' ? el.textContent.trim() : el.getAttribute(attr);
+      if (translations[value]) el[attr] = lang === 'cyrl' ? toCyrillic(translations[value]) : translations[value];
+    });
+    document.documentElement.lang = lang === 'cyrl' ? 'uz-Cyrl' : 'uz';
+    document.documentElement.dataset.schoolpayLanguage = lang;
+  };
+  const previous = window.setLang;
+  window.setLang = (lang) => {
+    const safeLang = lang === 'cyrl' ? 'cyrl' : 'uz';
+    try { localStorage.setItem(langKey, safeLang); } catch {}
+    if (typeof previous === 'function') previous(safeLang);
+    translate(safeLang);
+  };
+  document.addEventListener('DOMContentLoaded', () => translate(getLang()));
+  if (document.readyState !== 'loading') translate(getLang());
+})();
