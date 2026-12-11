@@ -71,23 +71,27 @@ window.schoolpaySignOut = async function () {
   window.location.replace(loginPath);
 };
 
-// Guard every application screen. Database access is additionally enforced by RLS.
-if (!isLoginPage) {
-  document.documentElement.style.visibility = 'hidden';
-  const { user } = await getAuthorizedUser();
-  if (!user) {
-    window.location.replace(loginPath);
-  } else {
+// Resolve authentication before page-specific modules query protected data.
+window.schoolpayAuthReady=(async()=>{
+  if (!isLoginPage) {
+    document.documentElement.style.visibility = 'hidden';
+    const { user } = await getAuthorizedUser();
+    if (!user) {
+      window.location.replace(loginPath);
+      return false;
+    }
     document.documentElement.style.visibility = '';
     document.addEventListener('click', (event) => {
       const control = event.target.closest('a,button');
-      if (control && /sign\s*out|logout/i.test(control.textContent || '')) {
+      if (control && /sign\\s*out|logout/i.test(control.textContent || '')) {
         event.preventDefault();
         window.schoolpaySignOut();
       }
     }, true);
+    return true;
   }
-} else {
   const { user } = await getAuthorizedUser();
   if (user) window.location.replace(dashboardPath);
-}
+  return !user;
+})();
+await window.schoolpayAuthReady;
