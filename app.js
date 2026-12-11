@@ -94,6 +94,63 @@
     .dark .text-success { color:#86efac!important; }
     .dark .text-warning { color:#fcd34d!important; }
     .dark .text-light-error { color:#fca5a5!important; }
+
+    /* Global theme tokens: pages without Tailwind dark: classes must still switch. */
+    html.dark { color-scheme:dark; }
+    html.dark body {
+      background-color:#080f1e!important;
+      background-image:radial-gradient(circle at 15% 10%,rgba(37,99,235,.12),transparent 32%),radial-gradient(circle at 85% 80%,rgba(14,116,144,.10),transparent 34%)!important;
+      color:#e5edf8!important;
+    }
+    .dark [class*="bg-light-background"] { background-color:#0b1220!important; }
+    .dark [class*="bg-light-surface-container-lowest"] { background-color:#111c2e!important; }
+    .dark [class*="bg-light-surface-container-low"] { background-color:#1b2940!important; }
+    .dark [class*="bg-light-surface-container-highest"],
+    .dark [class*="bg-light-surface-container-high"] { background-color:#334155!important; }
+    .dark [class*="bg-light-surface-container"] { background-color:#24334a!important; }
+    .dark [class*="bg-light-surface-bright"],
+    .dark [class*="bg-light-surface-variant"],
+    .dark [class*="bg-light-surface-dim"],
+    .dark [class~="bg-white"],
+    .dark [class~="bg-slate-50"],
+    .dark [class~="bg-gray-50"],
+    .dark [class~="bg-gray-100"] { background-color:#111c2e!important; }
+    .dark [class*="text-light-on-background"],
+    .dark [class*="text-light-on-surface"] { color:#e5edf8!important; }
+    .dark [class*="text-light-on-surface-variant"] { color:#a9b8cc!important; }
+    .dark [class*="text-light-primary"]:not([class*="container"]) { color:#9dbbff!important; }
+    .dark [class*="text-light-on-primary-container"],
+    .dark [class*="text-light-on-secondary-container"] { color:#fff!important; }
+    .dark [class*="border-light-outline"] { border-color:#40516b!important; }
+    .dark [class~="border-slate-100"],
+    .dark [class~="border-slate-200"],
+    .dark [class~="border-slate-300"],
+    .dark [class~="border-gray-100"],
+    .dark [class~="border-gray-200"] { border-color:#334155!important; }
+    .dark [class~="text-slate-900"],
+    .dark [class~="text-slate-800"],
+    .dark [class~="text-slate-700"],
+    .dark [class~="text-gray-900"],
+    .dark [class~="text-gray-800"],
+    .dark [class~="text-gray-700"] { color:#e5edf8!important; }
+    .dark [class~="text-slate-600"],
+    .dark [class~="text-slate-500"],
+    .dark [class~="text-gray-600"],
+    .dark [class~="text-gray-500"] { color:#a9b8cc!important; }
+    .dark input:not([type="checkbox"]):not([type="radio"]),
+    .dark select,
+    .dark textarea { background-color:#111c2e!important;color:#e5edf8!important;border-color:#40516b!important;color-scheme:dark; }
+    .dark input::placeholder,.dark textarea::placeholder { color:#8293aa!important; }
+    .dark table thead { background-color:#1b2940!important;color:#e5edf8!important; }
+    .dark table tbody tr { border-color:#334155!important; }
+    .dark table tbody tr:hover { background-color:rgba(51,65,85,.28)!important; }
+    .dark dialog,
+    .dark [role="dialog"] { background-color:#111c2e!important;color:#e5edf8!important;border-color:#40516b!important; }
+    .dark .bg-light-primary-container { background-color:#1d4ed8!important; }
+    .dark .bg-light-error-container { background-color:#7f1d1d!important; }
+    .dark .bg-light-secondary-container { background-color:#273858!important; }
+    .dark .bg-success-container { background-color:#14532d!important; }
+    .dark .bg-warning-container { background-color:#78350f!important; }
     @media (max-width: 767px) {
       body > [data-schoolpay-shell="true"] { margin:16px; min-height:calc(100vh - 32px); border-radius:16px; }
     }
@@ -114,6 +171,8 @@
   const themeButtons=$$('button[onclick*="classList.add"],button[onclick*="classList.remove"]');
   const applyTheme=(theme)=>{
     document.documentElement.classList.toggle('dark',theme==='dark');
+    document.documentElement.dataset.theme=theme;
+    document.documentElement.style.colorScheme=theme==='dark'?'dark':'light';
     storage.set('theme',theme);
     themeButtons.forEach(b=>{
       const selected=(theme==='dark'&&b.getAttribute('onclick')?.includes('classList.add'))||(theme==='light'&&b.getAttribute('onclick')?.includes('classList.remove'));
