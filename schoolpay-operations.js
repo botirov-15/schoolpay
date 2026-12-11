@@ -79,7 +79,7 @@ async function initPayments(){
  }catch(e){fail(e,tbody);}
 }
 async function initTeachers(){
- const grid=$('main section.grid.grid-cols-1.md\\:grid-cols-2'); if(!grid)return;
+ const grid=$('main > section.grid').at(-1); if(!grid)return;
  const modal=$('#teacher-modal'), controls=modal?$$('input,select',modal):[];
  const name=controls[0],phone=controls[1],subject=controls[2],classSelect=controls[3];
  const save=modal?$$('button',modal).find(b=>/Save Teacher/i.test(b.textContent)):null;
