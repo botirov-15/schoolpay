@@ -390,6 +390,27 @@ async function initStudentImport() {
   });
 }
 
+function ensureClassPaymentModal() {
+  let dialog = document.getElementById('sp-class-payment-modal');
+  if (dialog) return dialog;
+  dialog = document.createElement('dialog');
+  dialog.id = 'sp-class-payment-modal';
+  dialog.className = 'rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-6 max-w-md w-full backdrop:bg-black/50';
+  dialog.innerHTML = `<form id="sp-class-payment-form" class="flex flex-col gap-4">
+    <header class="flex items-start justify-between gap-3"><div><h2 class="text-xl font-semibold">To‘lov kiritish</h2><p id="sp-class-payment-student" class="text-sm text-light-on-surface-variant mt-1"></p></div><button type="button" id="sp-class-payment-close" class="rounded border px-3 py-2" aria-label="Yopish">✕</button></header>
+    <div class="rounded bg-light-surface-container-low p-3 text-sm"><div class="flex justify-between"><span>Oylik to‘lov:</span><b id="sp-class-payment-due"></b></div><div class="flex justify-between mt-1"><span>Oldin to‘langan:</span><b id="sp-class-payment-paid"></b></div><div class="flex justify-between mt-1"><span>Qolgan:</span><b id="sp-class-payment-remaining"></b></div></div>
+    <label class="flex flex-col gap-1 text-sm">To‘lov summasi (so‘m)<input id="sp-class-payment-amount" type="number" min="1" step="1" required class="rounded border p-3 text-base"></label>
+    <label class="flex flex-col gap-1 text-sm">To‘lov usuli<select id="sp-class-payment-method" class="rounded border p-3"><option value="cash">Naqd</option><option value="click">Click</option><option value="payme">Payme</option><option value="bank">Bank</option><option value="other">Boshqa</option></select></label>
+    <label class="flex flex-col gap-1 text-sm">Izoh (ixtiyoriy)<input id="sp-class-payment-note" maxlength="500" class="rounded border p-3"></label>
+    <footer class="flex justify-end gap-2"><button type="button" id="sp-class-payment-cancel" class="rounded border px-4 py-2 min-h-[44px]">Bekor qilish</button><button type="submit" class="rounded bg-blue-700 text-white px-4 py-2 min-h-[44px]">Saqlash</button></footer>
+  </form>`;
+  document.body.append(dialog);
+  const close = () => dialog.close();
+  dialog.querySelector('#sp-class-payment-close').addEventListener('click', close);
+  dialog.querySelector('#sp-class-payment-cancel').addEventListener('click', close);
+  return dialog;
+}
+
 async function initClassDetails() {
   if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
   ensureClassStyles();
@@ -444,9 +465,57 @@ async function initClassDetails() {
       const q=(search?.value||'').trim().toLocaleLowerCase('uz'),status=(selects[0]?.value||'').toLowerCase(),sort=selects[1]?.selectedIndex||0;
       let list=rows.filter(x=>(!q||[x.student.full_name,x.student.guardian_phone,x.student.guardian_telegram].join(' ').toLocaleLowerCase('uz').includes(q))&&(!status||status==='all'||(x.charge?.status||'unpaid')===status));
       list.sort(sort===1?(a,b)=>b.remaining-a.remaining:(a,b)=>a.student.full_name.localeCompare(b.student.full_name,'uz'));
-      tableBody.innerHTML=list.map(x=>`<tr><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container"><a href="../student-profile/index.html?id=${x.student.id}" class="hover:underline">${esc(x.student.full_name)}</a></td><td class="px-gutter-md py-3.5">${x.charge?(x.charge.status==='paid'?'To‘langan':x.charge.status==='partial'?'Qisman':'To‘lanmagan'):'Narx belgilanmagan'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.paid):'—'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.remaining):'—'}</td><td class="px-gutter-md py-3.5">${x.last?new Date(x.last).toLocaleDateString('uz-UZ'):'—'}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_telegram||'—')}</td></tr>`).join('')||'<tr><td colspan="7" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
+      tableBody.innerHTML=list.map(x=>`<tr><td class="px-gutter-md py-3.5 font-semibold text-light-primary-container"><a href="../student-profile/index.html?id=${x.student.id}" class="hover:underline">${esc(x.student.full_name)}</a></td><td class="px-gutter-md py-3.5">${x.charge?(x.charge.status==='paid'?'To‘lagan':x.charge.status==='partial'?'Chala':'To‘lamagan'):'Hisob ochilmagan'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.paid):'—'}</td><td class="px-gutter-md py-3.5 text-right">${x.charge?fmt(x.remaining):'—'}</td><td class="px-gutter-md py-3.5">${x.last?new Date(x.last).toLocaleDateString('uz-UZ'):'—'}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_phone)}</td><td class="px-gutter-md py-3.5">${esc(x.student.guardian_telegram||'—')}</td><td class="px-gutter-md py-3.5 text-right">${x.charge&&x.remaining>0?`<button type="button" data-class-pay="${esc(x.student.id)}" class="rounded bg-blue-700 px-3 py-2 text-white min-h-[40px]">To‘lov kiritish</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="p-6 text-center text-slate-500">Bu sinfda hali o‘quvchi yo‘q.</td></tr>';
     };
     search?.addEventListener('input',render);selects.forEach(s=>s.addEventListener('change',render));render();
+    if (!tableBody.dataset.paymentBound) {
+      tableBody.dataset.paymentBound = '1';
+      tableBody.addEventListener('click', event => {
+        const button = event.target.closest('[data-class-pay]');
+        if (!button) return;
+        const item = rows.find(x => x.student.id === button.dataset.classPay);
+        if (!item?.charge || !period || item.remaining <= 0) return;
+        const dialog = ensureClassPaymentModal();
+        const form = dialog.querySelector('#sp-class-payment-form');
+        const amount = dialog.querySelector('#sp-class-payment-amount');
+        dialog.querySelector('#sp-class-payment-student').textContent = item.student.full_name + ' · ' + current.name;
+        dialog.querySelector('#sp-class-payment-due').textContent = fmt(item.due);
+        dialog.querySelector('#sp-class-payment-paid').textContent = fmt(item.paid);
+        dialog.querySelector('#sp-class-payment-remaining').textContent = fmt(item.remaining);
+        amount.value = item.remaining;
+        amount.max = item.remaining;
+        dialog.showModal();
+        form.onsubmit = async e => {
+          e.preventDefault();
+          const value = Number(amount.value);
+          if (!Number.isFinite(value) || value <= 0 || value > item.remaining) {
+            toast('To‘lov summasi qolgan qarzdan oshmasligi kerak.', 'error');
+            return;
+          }
+          const submit = form.querySelector('button[type="submit"]');
+          submit.disabled = true;
+          submit.textContent = 'Saqlanmoqda…';
+          try {
+            const { error } = await db.rpc('record_payment', {
+              p_student_id: item.student.id,
+              p_billing_period_id: period.id,
+              p_amount: value,
+              p_method: dialog.querySelector('#sp-class-payment-method').value,
+              p_note: dialog.querySelector('#sp-class-payment-note').value.trim() || null
+            });
+            if (error) throw error;
+            dialog.close();
+            toast('To‘lov muvaffaqiyatli saqlandi.', 'success');
+            await initClassDetails();
+          } catch (error) {
+            toast('To‘lov saqlanmadi: ' + error.message, 'error');
+          } finally {
+            submit.disabled = false;
+            submit.textContent = 'Saqlash';
+          }
+        };
+      });
+    }
   } catch (error) { tableBody.innerHTML = `<tr><td colspan="7" class="p-6 text-red-600">Ma’lumot yuklanmadi: ${esc(error.message)}</td></tr>`; }
 }
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
