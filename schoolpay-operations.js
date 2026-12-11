@@ -228,10 +228,10 @@ async function initDashboard(){
     'student_id,billing_period_id,amount_due,amount_paid,period:billing_periods(period_month),student:students(full_name,is_active,class:classes(name))',
     q=>q.order('student_id',{ascending:true}).order('billing_period_id',{ascending:true}));
    const paymentsPromise=fetchAll('payments','amount,received_at',
-    q=>q.eq('status','posted').order('received_at',{ascending:true}));
+    q=>q.eq('status','posted').lte('received_at',new Date().toISOString()).order('received_at',{ascending:true}));
    const recentPromise=db.from('payments')
     .select('amount,received_at,student:students(full_name,class:classes(name))')
-    .eq('status','posted').order('received_at',{ascending:false}).limit(8);
+    .eq('status','posted').lte('received_at',new Date().toISOString()).order('received_at',{ascending:false}).limit(8);
    const auditPromise=db.from('audit_log')
     .select('id,action,entity_type,entity_id,details,created_at')
     .order('created_at',{ascending:false}).limit(6);
@@ -287,7 +287,7 @@ async function initDashboard(){
 
    if(recentResult.status==='fulfilled'&&!recentResult.value.error){
     const rows=recentResult.value.data||[];
-    if(paymentsBody)paymentsBody.innerHTML=rows.map(p=>'<tr><td class="px-4 py-3">'+esc(p.student?.full_name||'—')+'</td><td class="px-4 py-3">'+esc(p.student?.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(p.amount)+'</td><td class="px-4 py-3">'+dateText(p.received_at)+' '+new Date(p.received_at).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})+'</td><td class="px-4 py-3">Posted</td></tr>').join('')
+    if(paymentsBody)paymentsBody.innerHTML=rows.map(p=>'<tr><td class="px-4 py-3">'+esc(p.student?.full_name||'—')+'</td><td class="px-4 py-3">'+esc(p.student?.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(p.amount)+'</td><td class="px-4 py-3">'+formatDate(p.received_at)+' '+new Date(p.received_at).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'})+'</td><td class="px-4 py-3">Posted</td></tr>').join('')
      ||'<tr><td colspan="5" class="p-5 text-center">No payments recorded yet.</td></tr>';
    }else tableMessage(paymentsBody,'Recent payments could not be loaded.',5);
 
