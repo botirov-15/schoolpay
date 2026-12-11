@@ -79,7 +79,7 @@ async function initPayments(){
   (payments||[]).forEach(p=>{if(!last[p.student_id])last[p.student_id]=p;});
   rows=(charges||[]).filter(c=>c.student).map(c=>({...c,last_payment:last[c.student_id]}));
   if(fee)fee.textContent=price?money(price.amount):'Narx yo‘q';
-  const label=$('main > div span.font-label.text-label-md');
+  const label=$('#billing-period-label');
   if(label)label.textContent='Hisob-kitob davri: '+dateText(period.opens_on)+' – '+dateText(period.closes_on);
   const counts={all:rows.length,paid:rows.filter(x=>x.status==='paid').length,partial:rows.filter(x=>x.status==='partial').length,unpaid:rows.filter(x=>x.status==='unpaid').length};
   statusButtons.forEach((b,i)=>{const k=['all','paid','partial','unpaid'][i]||'all';b.dataset.spState=k;b.textContent=(k==='all'?'Barchasi':k==='paid'?'To‘langan':k==='partial'?'Qisman':'To‘lanmagan')+' ('+counts[k]+')';});
