@@ -2,9 +2,9 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const supabaseUrl = process.env.SUPABASE_URL || 'https://ijqjlcweqneqaifnicdz.supabase.co';
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_DMn_YbAonBAyhoA_vH9yXQ_mP9KGaqt';
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!publishableKey || !serviceKey) return res.status(503).json({ error: 'Administrator invite server sozlanmagan. Vercel Environment Variables ichida SUPABASE_PUBLISHABLE_KEY va SUPABASE_SERVICE_ROLE_KEY qo‘shilishi kerak.' });
+  if (!serviceKey) return res.status(503).json({ error: 'Administrator taklif funksiyasi hali serverda sozlanmagan. Vercel Environment Variables ichida faqat SUPABASE_SERVICE_ROLE_KEY maxfiy qiymatini qo‘shish kerak.' });
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return res.status(401).json({ error: 'Login sessiyasi topilmadi.' });
   const email = String(req.body?.email || '').trim().toLowerCase();
