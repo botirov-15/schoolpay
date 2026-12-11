@@ -218,8 +218,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="px-gutter-md lg:px-gutter-lg pt-gutter-md">
         <div class="bg-light-surface-bright/80 backdrop-blur-md border border-light-outline-variant/80 rounded-md px-gutter-md py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="flex flex-wrap items-center gap-gutter-lg">
-            <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span><span class="font-mono text-mono-md tabular-nums">08/12/2026</span></div>
-            <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span><span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span></div>
+            <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span><span id="live-date" class="font-mono text-mono-md tabular-nums">--/--/----</span></div>
+            <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span><span id="live-clock" class="font-mono text-mono-md tabular-nums">--:--:--</span></div>
           </div>
           <nav aria-label="Breadcrumb" class="font-label text-label-md text-light-on-surface-variant flex items-center gap-1.5">
             <a href="../classes/index.html" class="hover:text-light-primary-container">Classes</a>
@@ -257,7 +257,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="relative flex-1 min-w-[240px] max-w-md">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-            <input type="search" placeholder="Search student or parent phone..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
+            <input type="search" id="class-student-search" aria-label="O‘quvchi yoki ota-ona telefonini qidirish" placeholder="O‘quvchi yoki ota-ona telefonini qidiring..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
           </div>
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
