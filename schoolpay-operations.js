@@ -123,6 +123,45 @@ async function initDashboard(){
   const recent=$$('main tbody');if(recent[0]){const {data,error}=await db.from('payments').select('amount,received_at,student:students(full_name,class:classes(name))').eq('status','posted').order('received_at',{ascending:false}).limit(8);if(error)throw error;recent[0].innerHTML=(data||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)}</td><td class="px-4 py-3">${esc(p.student?.class?.name)}</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">Qayd etilgan</td></tr>`).join('')||'<tr><td colspan="5" class="p-5 text-center">Hozircha to‘lov yo‘q.</td></tr>';}
  }catch(e){console.error(e);notify('Dashboard ma’lumotlari yuklanmadi: '+e.message,'error');}
 }
+
+async function initDebtors(){
+ const tbody=$('main table tbody');if(!tbody)return;
+ const search=$('main input[type=search]'), selects=$('main select');
+ try{
+  await activeAdmin();
+  const {data,error}=await db.from('student_charges').select('student_id,amount_due,amount_paid,status,period:billing_periods(period_month),student:students(id,full_name,guardian_name,guardian_phone,guardian_telegram,class:classes(id,name))');
+  if(error)throw error;
+  const current=periodMonth();const grouped=new Map();
+  (data||[]).forEach(r=>{if(!r.student)return;const id=r.student_id;const x=grouped.get(id)||{student:r.student,current:0,previous:0};const bal=Math.max(0,Number(r.amount_due)-Number(r.amount_paid));if(r.period?.period_month===current)x.current+=bal;else x.previous+=bal;grouped.set(id,x);});
+  let rows=[...grouped.values()].filter(x=>x.current+x.previous>0);
+  const classes=[...new Map(rows.map(x=>[x.student.class?.id,x.student.class]).filter(x=>x[0])).values()];
+  if(selects[0])selects[0].innerHTML='<option value="">Barcha sinflar</option>'+classes.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  const stats=$('main > section.grid article');
+  const total=rows.reduce((n,x)=>n+x.current+x.previous,0);
+  if(stats[0]){const ps=stats[0].querySelectorAll('p');if(ps[1])ps[1].textContent=rows.length+' nafar';if(ps[2])ps[2].textContent=rows.filter(x=>x.current+x.previous>0).length+' qarzdor';}
+  if(stats[1]){const ps=stats[1].querySelectorAll('p');if(ps[1])ps[1].textContent=money(total);if(ps[2])ps[2].textContent='Joriy va oldingi davrlar jami';}
+  if(stats[2]){const ps=stats[2].querySelectorAll('p');if(ps[1])ps[1].textContent=money(Math.max(0,...rows.map(x=>x.current+x.previous)));if(ps[2])ps[2].textContent='Eng katta umumiy qarz';}
+  const render=()=>{let list=[...rows];const q=(search?.value||'').toLocaleLowerCase('uz'),cl=selects[0]?.value||'',sort=selects[1]?.selectedIndex||0;list=list.filter(x=>(!q||[x.student.full_name,x.student.guardian_name,x.student.guardian_phone].join(' ').toLocaleLowerCase('uz').includes(q))&&(!cl||x.student.class?.id===cl));list.sort(sort===1?(a,b)=>a.student.full_name.localeCompare(b.student.full_name,'uz'):(a,b)=>(b.current+b.previous)-(a.current+a.previous));tbody.innerHTML=list.map(x=>`<tr><td class="px-4 py-3">${esc(x.student.full_name)}</td><td class="px-4 py-3">${esc(x.student.class?.name||'—')}</td><td class="px-4 py-3">${esc(x.student.guardian_name)}</td><td class="px-4 py-3">${esc(x.student.guardian_phone)}</td><td class="px-4 py-3">${esc(x.student.guardian_telegram||'—')}</td><td class="px-4 py-3 text-right">${money(x.current)}</td><td class="px-4 py-3 text-right">${money(x.previous)}</td><td class="px-4 py-3 text-right font-semibold">${money(x.current+x.previous)}</td><td class="px-4 py-3">${x.current?'Joriy qarz':'Oldingi qarz'}</td></tr>`).join('')||'<tr><td colspan="9" class="p-6 text-center">Qarzdor o‘quvchilar yo‘q.</td></tr>';};
+  render();search?.addEventListener('input',render);selects.forEach(s=>s.addEventListener('change',render));
+ }catch(e){fail(e,tbody);}
+}
+async function initHistory(){
+ const bodies=$('main table tbody');if(bodies.length<2)return;
+ try{
+  await activeAdmin();
+  const [payments,audit]=await Promise.all([
+   db.from('payments').select('id,amount,method,status,received_at,reversal_reason,student:students(full_name,class:classes(name)),period:billing_periods(opens_on,closes_on,period_month)').order('received_at',{ascending:false}).limit(200),
+   db.from('audit_log').select('id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(200)
+  ]);
+  if(payments.error)throw payments.error;if(audit.error)throw audit.error;
+  bodies[0].innerHTML=(payments.data||[]).map(p=>`<tr><td class="px-4 py-3">${esc(p.student?.full_name)} (${esc(p.student?.class?.name||'—')})</td><td class="px-4 py-3">${new Date(p.received_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">${dateText(p.period?.opens_on)} – ${dateText(p.period?.closes_on)}</td><td class="px-4 py-3 text-right">—</td><td class="px-4 py-3 text-right">${money(p.amount)}</td><td class="px-4 py-3 text-right">—</td><td class="px-4 py-3">${p.status==='reversed'?'Bekor qilingan':'Qayd etilgan'}${p.reversal_reason?' · '+esc(p.reversal_reason):''}</td></tr>`).join('')||'<tr><td colspan="7" class="p-6 text-center">Hozircha to‘lovlar tarixi mavjud emas.</td></tr>';
+  bodies[1].innerHTML=(audit.data||[]).map(a=>`<tr><td class="px-4 py-3">${esc(a.action)}</td><td class="px-4 py-3">${esc(a.entity_type)} · ${esc(a.entity_id||'')}</td><td class="px-4 py-3">${new Date(a.created_at).toLocaleString('uz-UZ')}</td><td class="px-4 py-3">—</td><td class="px-4 py-3">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join('')||'<tr><td colspan="5" class="p-6 text-center">Audit yozuvlari hali mavjud emas.</td></tr>';
+  const current=await getPeriod();if(current){const {data,error}=await db.from('student_charges').select('amount_due,amount_paid,status').eq('billing_period_id',current.id);if(error)throw error;const list=data||[],expected=list.reduce((n,x)=>n+Number(x.amount_due),0),collected=list.reduce((n,x)=>n+Number(x.amount_paid),0),debt=expected-collected;const cards=$('main > section.grid article');const values=[money(expected),money(collected),money(debt)];cards.slice(0,3).forEach((card,i)=>{const p=card.querySelectorAll('p');if(p[1])p[1].textContent=values[i];if(p[2])p[2].textContent='Joriy hisob-kitob davri';});}
+ }catch(e){fail(e,bodies[0]);}
+}
+
 if(location.pathname.includes('/payments/')) initPayments();
+if(location.pathname.includes('/debtors/')) initDebtors();
+if(location.pathname.includes('/history/')) initHistory();
 if(location.pathname.includes('/teachers/')) initTeachers();
 if(location.pathname.includes('/dashboard/')) initDashboard();
