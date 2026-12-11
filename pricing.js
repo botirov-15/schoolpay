@@ -58,10 +58,12 @@ async function savePrice() {
     toast('Narx amal qiladigan sanani tanlang.', 'error'); return;
   }
   const now = new Date();
-  const earliest = new Date(now.getFullYear(), now.getMonth() + (now.getDate() >= 5 ? 1 : 0), 5);
+  const {data:existingPrices,error:existingPriceError}=await db.from('meal_prices').select('id').limit(1);
+  if(existingPriceError){toast(existingPriceError.message,'error');return;}
+  const earliest = new Date(now.getFullYear(), now.getMonth() + (existingPrices?.length && now.getDate() >= 5 ? 1 : 0), 5);
   const earliestText = earliest.getFullYear()+'-'+String(earliest.getMonth()+1).padStart(2,'0')+'-'+String(earliest.getDate()).padStart(2,'0');
   if (effective < earliestText) {
-    toast('Yangi narx joriy hisob-kitob davriga orqaga qarab qo‘llanmaydi. Eng erta sana: '+dateText(earliestText), 'error'); return;
+    toast('Narxni oldingi hisob-kitob davriga orqaga qarab o‘zgartirib bo‘lmaydi. Eng erta sana: '+dateText(earliestText), 'error'); return;
   }
   const day = Number(effective.slice(-2));
   if (day !== 5) {
@@ -81,7 +83,15 @@ async function savePrice() {
     $('#price-confirm-modal')?.close();
     $('#new-price-input').value = '';
     toast('Yangi narx Supabase bazasiga saqlandi. Eski davrlar o‘zgartirilmadi.', 'success');
-    await loadPrices();
+    const loaded = await loadPrices();
+    const dateInput=$('#price-effective-date');
+    if(dateInput){
+      const now=new Date(), start=new Date(now.getFullYear(),now.getMonth()+(loaded.rows.length&&now.getDate()>=5?1:0),5);
+      const min=start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-'+String(start.getDate()).padStart(2,'0');
+      dateInput.min=min;
+      if(!loaded.rows.length)dateInput.value=min;
+      else if(dateInput.value<min)dateInput.value=min;
+    }
   } catch (error) {
     toast('Narx saqlanmadi: ' + (error?.message || 'Noma’lum xatolik'), 'error');
   } finally {
