@@ -56,7 +56,21 @@
     'PAID':'TO‘LANGAN','PARTIAL':'QISMAN','UNPAID':'TO‘LANMAGAN','Administrator Sign In':'Administrator kirishi',
     'Authorized school administrator access only.':'Faqat ruxsat berilgan maktab administratorlari uchun.',
     'Email or Username':'Email yoki foydalanuvchi nomi','Password':'Parol','Remember me':'Meni eslab qol',
-    'Forgot password?':'Parolni unutdingizmi?','Sign In to SchoolPay':'SchoolPay tizimiga kirish'
+    'Forgot password?':'Parolni unutdingizmi?','Sign In to SchoolPay':'SchoolPay tizimiga kirish',
+    'Refresh':'Yangilash','Student':'O‘quvchi','Debt':'Qarz','In debt':'Qarzdor','Posted':'Qayd etilgan',
+    'Active students':'Faol o‘quvchilar','Active classes':'Faol sinflar','Active teachers':'Faol o‘qituvchilar',
+    'Outstanding balances across all periods':'Barcha davrlar bo‘yicha qarzdorlik','Fully paid this period':'Bu davrda to‘liq to‘laganlar',
+    'Partially paid this period':'Bu davrda qisman to‘laganlar','Unpaid this period':'Bu davrda to‘lamaganlar',
+    'No billing period is open for this month':'Bu oy uchun hisob-kitob davri ochilmagan','No billing period is open':'Hisob-kitob davri ochilmagan',
+    'Debt data could not be loaded':'Qarzdorlik ma’lumotlari yuklanmadi','Payment data could not be loaded':'To‘lov ma’lumotlari yuklanmadi',
+    'All posted payments':'Barcha qayd etilgan to‘lovlar','Payment totals could not be loaded':'To‘lovlar jami hisoblanmadi',
+    'No debtors found.':'Qarzdorlar topilmadi.','No payments recorded yet.':'Hozircha to‘lovlar yo‘q.',
+    'No recent administrative activity.':'Hozircha boshqaruv harakatlari yo‘q.',
+    'Activity history is temporarily unavailable.':'Faoliyat tarixi vaqtincha mavjud emas.',
+    'No posted payments available for the chart yet.':'Grafik uchun tasdiqlangan to‘lovlar hali mavjud emas.',
+    'Recent payments could not be loaded.':'So‘nggi to‘lovlarni yuklab bo‘lmadi.',
+    'Financial analytics are temporarily unavailable.':'Moliyaviy tahlil vaqtincha mavjud emas.',
+    'Dashboard data could not be loaded':'Boshqaruv paneli ma’lumotlari yuklanmadi'
   };
   const dynamicEnglish = {
     'To‘langan':'Paid','Qisman':'Partial','To‘lanmagan':'Unpaid','Barchasi':'All',
@@ -101,7 +115,7 @@
         node.nodeValue = original.replace(key, dynamicEnglish[key] || englishFromUzbek[key] || key);
         continue;
       }
-      const uz = translations[key];
+      const uz = translations[key] || (englishFromUzbek[key] ? key : null);
       if (!uz) continue;
       const rendered = lang === 'cyrl' ? toCyrillic(uz) : uz;
       node.nodeValue = original.replace(key, rendered);
