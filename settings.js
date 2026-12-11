@@ -1,12 +1,12 @@
 const db=window.schoolpaySupabase;
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
 (async()=>{
  try{
   const {data:{user},error}=await db.auth.getUser();if(error||!user)throw error||new Error('Sessiya topilmadi');
   const {data:admin}=await db.from('admin_users').select('display_name').eq('user_id',user.id).maybeSingle();
   const name=(admin?.display_name||'').trim().split(/\s+/);
-  const inputs=$$('input');
+  const inputs=all('input');
   const first=$('input[value="Abdurasul"]'),last=$('input[value="Botirov"]'),email=$('input[type="email"]');
   if(first){first.value=name[0]||'';first.readOnly=true;}
   if(last){last.value=name.slice(1).join(' ');last.readOnly=true;}
