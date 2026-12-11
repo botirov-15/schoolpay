@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const translations = {
-    'Admin Portal':'Administrator paneli',\n    'Sinf yoki sinf rahbarini qidiring...':'Search class or homeroom teacher...',
+    'Admin Portal':'Administrator paneli',
+    'Sinf yoki sinf rahbarini qidiring...':'Search class or homeroom teacher...',
     'Sinf yoki sinf rahbarini qidirish':'Search class or homeroom teacher',
     'Sinflar bazadan yuklanadi':'Classes are loaded from the database',
     'Sinflar yuklanmoqda…':'Loading classes…',
@@ -40,7 +41,7 @@
     'Qisman':'Partial',
     'To‘lanmagan':'Unpaid',
     'Qarz miqdori bo‘yicha':'By highest debt',
-    'Alifbo tartibida (A–Z)':'Alphabetical (A–Z)',,'Dashboard':'Boshqaruv paneli','Classes':'Sinflar','Payments':'To‘lovlar','Debtors':'Qarzdorlar',
+    'Alifbo tartibida (A–Z)':'Alphabetical (A–Z)','Dashboard':'Boshqaruv paneli','Classes':'Sinflar','Payments':'To‘lovlar','Debtors':'Qarzdorlar',
     'Add New Student':'Yangi o‘quvchi qo‘shish','Pricing':'Narxlar','Settings':'Sozlamalar','Teachers':'O‘qituvchilar','History':'Tarix',
     'Sign Out':'Chiqish','Main Navigation':'Asosiy menyu','SchoolPay':'SchoolPay','Administrator Preferences':'Administrator sozlamalari',
     'Meal Pricing Management':'Ovqatlanish narxlarini boshqarish','Configure the monthly school meal fee and schedule future price changes without altering historical records.':'Maktab ovqatlanishining oylik narxini belgilang. Yangi narx oldingi hisob-kitoblarni o‘zgartirmaydi.',
@@ -75,7 +76,7 @@
     'Recent Payments':'So‘nggi to‘lovlar','Latest recorded student meal transactions':'Oxirgi qayd etilgan o‘quvchi to‘lovlari',
     'All Payments →':'Barcha to‘lovlar →','Recent Activity':'So‘nggi faoliyat','Full Audit Log →':'To‘liq harakatlar tarixi →',
     'Payments Management':'To‘lovlarni boshqarish','Record full or partial meal payments and track real-time student balances.':'To‘liq yoki qisman to‘lovlarni kiriting va o‘quvchi balansini kuzating.',
-    'All':'Barchasi','All Classes':'Barcha sinflar','Student Name':'O‘quvchi ismi','Class':'Sinf',
+    'All':'Barchasi','All Classes':'Barcha sinflar','Search student name...':'O‘quvchi ismini qidiring...','Student Name':'O‘quvchi ismi','Class':'Sinf',
     'Monthly Fee':'Oylik narx','Amount Paid':'To‘langan summa','Remaining':'Qolgan summa','Status':'Holat','Last Payment':'Oxirgi to‘lov','Action':'Amal',
     'Pay':'To‘lash','Confirm & Save':'Tasdiqlash va saqlash','Confirm Payment':'To‘lovni tasdiqlash',
     'Amount Received (UZS)':'Qabul qilingan summa (UZS)','Current Monthly Fee':'Joriy oylik narx',
