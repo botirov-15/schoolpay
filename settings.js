@@ -19,10 +19,10 @@ const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
  if(reminder)reminder.checked=prefs.billingReminder!==false;
  if(buttonSound)buttonSound.checked=prefs.buttonSound!==false;
  if(backgroundMusic)backgroundMusic.checked=prefs.backgroundMusic===true;
- const theme=localStorage.getItem('schoolpay:theme')||'light';
- if(theme==='dark')document.documentElement.classList.add('dark');
+ const theme=(()=>{try{const raw=localStorage.getItem('schoolpay:theme');if(!raw)return 'light';try{return JSON.parse(raw)}catch{return raw}}catch{return 'light'}})();
+ window.schoolpayApplyTheme?.(theme);
  const themeButtons=all('main button[onclick*="classList.add"],main button[onclick*="classList.remove"]');
- themeButtons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.classList.contains('dark');localStorage.setItem('schoolpay:theme',dark?'dark':'light');}));
+ themeButtons.forEach(b=>b.addEventListener('click',()=>window.schoolpayApplyTheme?.(document.documentElement.classList.contains('dark')?'dark':'light')));
  backgroundMusic?.addEventListener('change',()=>window.schoolpayAudio?.setMusic(backgroundMusic.checked));
  $('#save-settings')?.addEventListener('click',()=>{
   const preferences={paymentSound:!!sound?.checked,billingReminder:!!reminder?.checked,buttonSound:!!buttonSound?.checked,backgroundMusic:!!backgroundMusic?.checked};
