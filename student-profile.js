@@ -7,6 +7,7 @@ const money=v=>new Intl.NumberFormat('uz-UZ').format(Number(v)||0)+' UZS';
 const dt=v=>v?new Date(v).toLocaleDateString('uz-UZ'):'—';
 const toast=(m,t='info')=>window.schoolpayToast?.(m,t)||alert(m);
 async function init(){
+ if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
  const id=new URLSearchParams(location.search).get('id');
  const main=$('main');if(!main)return;
  const body=$('main table tbody');
