@@ -322,12 +322,12 @@ async function initDashboard(){
    if(lastUpdated)lastUpdated.textContent=localize('Yangilandi ','Updated ')+now.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   }catch(e){
    console.error('Dashboard load failed:',e);
-   if(periodLabel)periodLabel.textContent='Dashboard data could not be loaded';
-   [0,1,2,3,4,5,6,7].forEach(i=>setCard(i,'—',localize('Ma’lumot yuklanmadi','Data unavailable')));
-   tableMessage(debtorBody,localize('Qarzdorlik ma’lumotlarini yuklab bo‘lmadi.','Could not load debtor data.'),4);
-   tableMessage(paymentsBody,localize('To‘lovlar ma’lumotlarini yuklab bo‘lmadi.','Could not load payment data.'),5);
-   if(activityFeed)activityFeed.textContent=localize('Faoliyat tarixi vaqtincha mavjud emas.','Activity history is temporarily unavailable.');
-   if(chart)chart.textContent=localize('Moliyaviy tahlil vaqtincha mavjud emas.','Financial analytics are temporarily unavailable.');
+   if(periodLabel)periodLabel.textContent='Boshqaruv paneli ma’lumotlarini yuklab bo‘lmadi';
+   [0,1,2,3,4,5,6,7].forEach(i=>setCard(i,'—','Ma’lumot yuklanmadi'));
+   tableMessage(debtorBody,'Qarzdorlik ma’lumotlarini yuklab bo‘lmadi.',4);
+   tableMessage(paymentsBody,'To‘lovlar ma’lumotlarini yuklab bo‘lmadi.',5);
+   if(activityFeed)activityFeed.textContent='Faoliyat tarixi vaqtincha mavjud emas.';
+   if(chart)chart.textContent='Moliyaviy tahlil vaqtincha mavjud emas.';
    if(debtorBadge)debtorBadge.textContent='—';
    notify('Dashboard ma’lumotlarini yuklashda xatolik: '+(e.message||'Unknown error'),'error');
   }finally{
