@@ -352,6 +352,8 @@ async function initDebtors(){
  const classSelect=selects[0],sortSelect=selects[1];
  const stats=$$('main > section.grid article');
  const summary=$('#debtors-summary');
+ const refreshButton=$('#debtors-refresh');
+ const exportButton=$('#debtors-export');
  const current=periodMonth();
  const currentOpenDate=current.slice(0,8)+'05';
  const formatDate=value=>value?new Date(String(value).slice(0,10)+'T00:00:00').toLocaleDateString('uz-UZ'):'—';
@@ -361,15 +363,30 @@ async function initDebtors(){
   if(ps[1])ps[1].textContent=value;
   if(caption&&ps[2])ps[2].textContent=caption;
  };
+ const setBusy=busy=>{
+  if(refreshButton){refreshButton.disabled=busy;refreshButton.textContent=busy?'Yuklanmoqda…':'Yangilash';}
+  if(exportButton)exportButton.disabled=busy;
+ };
+ setBusy(true);
  try{
   await activeAdmin();
-  const [chargeResult,classResult,periodResult,priceResult]=await Promise.all([
-   db.from('student_charges').select('student_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,billing_period_id,period:billing_periods(period_month),student:students(id,full_name,is_active,guardian_name,guardian_phone,guardian_telegram,class:classes(id,name))'),
-   db.from('classes').select('id,name').eq('is_active',true).order('name'),
+  const pageSize=500;
+  const allCharges=[];
+  for(let offset=0;;offset+=pageSize){
+   const result=await db.from('student_charges')
+    .select('id,student_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,billing_period_id,period:billing_periods(period_month),student:students(id,full_name,is_active,guardian_name,guardian_phone,guardian_telegram,class:classes(id,name))')
+    .order('id',{ascending:true})
+    .range(offset,offset+pageSize-1);
+   if(result.error)throw result.error;
+   const batch=result.data||[];
+   allCharges.push(...batch);
+   if(batch.length<pageSize)break;
+  }
+  const [classResult,periodResult,priceResult]=await Promise.all([
+   db.from('classes').select('id,name').order('name'),
    db.from('billing_periods').select('id,period_month,opens_on,closes_on').eq('period_month',current).maybeSingle(),
    db.from('meal_prices').select('amount,effective_from').order('effective_from',{ascending:false})
   ]);
-  if(chargeResult.error)throw chargeResult.error;
   if(classResult.error)throw classResult.error;
   if(periodResult.error)throw periodResult.error;
   if(priceResult.error)throw priceResult.error;
@@ -378,16 +395,24 @@ async function initDebtors(){
   const currentPrice=prices.find(p=>String(p.effective_from)<=currentOpenDate)||null;
   const nextPrice=prices.filter(p=>String(p.effective_from)>currentOpenDate).sort((a,b)=>String(a.effective_from).localeCompare(String(b.effective_from)))[0]||null;
   const grouped=new Map();
-  (chargeResult.data||[]).forEach(charge=>{
+  allCharges.forEach(charge=>{
    const student=charge.student;
    const periodMonthValue=String(charge.period?.period_month||'').slice(0,10);
-   if(!student||student.is_active===false||!periodMonthValue||periodMonthValue>current)return;
-   const id=student.id;
-   const item=grouped.get(id)||{student,current:0,previous:0};
-   const due=Math.max(0,Number(charge.amount_due||0)),paid=Math.max(0,Number(charge.amount_paid||0)),carry=Math.max(0,Number(charge.carry_forward_in||0)),carriedOut=Math.max(0,Number(charge.carried_forward_out||0));
-   if(periodMonthValue===current){item.previous+=Math.max(0,carry-paid);item.current+=Math.max(0,due-carry-Math.max(0,paid-carry));}
-   else item.previous+=Math.max(0,due-paid-carriedOut);
-   grouped.set(id,item);
+   if(!student||!periodMonthValue||periodMonthValue>current)return;
+   const item=grouped.get(student.id)||{student,current:0,previous:0};
+   const due=Math.max(0,Number(charge.amount_due||0));
+   const paid=Math.max(0,Number(charge.amount_paid||0));
+   const carry=Math.max(0,Number(charge.carry_forward_in||0));
+   const carriedOut=Math.max(0,Number(charge.carried_forward_out||0));
+   if(periodMonthValue===current){
+    const paidToPrevious=Math.min(carry,paid);
+    const paidToCurrent=Math.max(0,paid-carry);
+    item.previous+=Math.max(0,carry-paidToPrevious);
+    item.current+=Math.max(0,(due-carry)-paidToCurrent);
+   }else{
+    item.previous+=Math.max(0,due-paid-carriedOut);
+   }
+   grouped.set(student.id,item);
   });
 
   const rows=[...grouped.values()]
@@ -402,14 +427,9 @@ async function initDebtors(){
 
   const totalDebt=rows.reduce((sum,item)=>sum+item.total,0);
   const largestDebt=rows.reduce((max,item)=>Math.max(max,item.total),0);
-  setStat(stats[0],String(rows.length),'Qarzdor o‘quvchilar');
+  setStat(stats[0],String(rows.length),'Barcha faol va arxivlangan o‘quvchilar');
   setStat(stats[1],money(totalDebt),'Joriy va oldingi davrlar jami');
   setStat(stats[2],money(largestDebt),'Bitta o‘quvchidagi eng katta qarz');
-
-  if(summary){
-   summary.textContent=rows.length+' nafar qarzdor · '+money(totalDebt)+' jami qarz';
-   summary.title='Hisob-kitob davri: '+current;
-  }
 
   const noticeId='debtors-period-notice';
   let notice=$('#'+noticeId);
@@ -435,24 +455,25 @@ async function initDebtors(){
    }
   }
 
+  let visibleRows=rows.slice();
   const render=()=>{
    const query=(search?.value||'').trim().toLocaleLowerCase('uz');
    const classId=classSelect?.value||'';
    const sort=sortSelect?.selectedIndex||0;
-   const list=rows.filter(item=>{
+   visibleRows=rows.filter(item=>{
     const student=item.student;
     const searchable=[student.full_name,student.guardian_name,student.guardian_phone,student.guardian_telegram,student.class?.name].join(' ').toLocaleLowerCase('uz');
     return (!query||searchable.includes(query))&&(!classId||student.class?.id===classId);
    });
-   list.sort(sort===1
+   visibleRows.sort(sort===1
     ?(a,b)=>a.student.full_name.localeCompare(b.student.full_name,'uz')
     :(a,b)=>b.total-a.total||a.student.full_name.localeCompare(b.student.full_name,'uz'));
-   tbody.innerHTML=list.map(item=>{
+   tbody.innerHTML=visibleRows.map(item=>{
     const student=item.student;
     const phone=String(student.guardian_phone||'').trim();
     const telegram=String(student.guardian_telegram||'').trim();
     const telegramUrl=/^https?:\/\//i.test(telegram)?telegram:/^@?[A-Za-z0-9_]{5,32}$/.test(telegram)?'https://t.me/'+telegram.replace(/^@/,''):'';
-    const status=item.current>0&&item.previous>0?'Joriy + oldingi qarz':item.current>0?'Joriy qarz':'Oldingi qarz';
+    const status=student.is_active===false?'Faol emas · qarzdor':item.current>0&&item.previous>0?'Joriy + oldingi qarz':item.current>0?'Joriy qarz':'Oldingi qarz';
     return '<tr>'+
      '<td class="px-4 py-3"><a class="text-blue-700 hover:underline" href="../student-profile/index.html?id='+encodeURIComponent(student.id)+'">'+esc(student.full_name)+'</a></td>'+
      '<td class="px-4 py-3">'+esc(student.class?.name||'—')+'</td>'+
@@ -465,17 +486,45 @@ async function initDebtors(){
      '<td class="px-4 py-3">'+status+'</td>'+
     '</tr>';
    }).join('')||'<tr><td colspan="9" class="p-6 text-center">'+(rows.length?'Qidiruv yoki sinf filtri bo‘yicha qarzdor topilmadi.':'Hozircha hisoblangan qarzdorlik mavjud emas.')+'</td></tr>';
+   if(summary){
+    const filteredDebt=visibleRows.reduce((sum,item)=>sum+item.total,0);
+    summary.textContent=visibleRows.length+' / '+rows.length+' nafar qarzdor · '+money(filteredDebt);
+    summary.title='Hisob-kitob davri: '+current;
+   }
   };
+  const csvSafe=value=>{
+   const text=String(value??'');
+   const protectedText=/^[=+\-@\t\r]/.test(text)?"'"+text:text;
+   return '"'+protectedText.replace(/"/g,'""')+'"';
+  };
+  if(exportButton)exportButton.onclick=()=>{
+   if(!visibleRows.length){window.schoolpayToast?.('Eksport qilish uchun qarzdorlar topilmadi.','error');return;}
+   const header=['O‘quvchi','Sinf','Ota-ona','Telefon','Telegram','Joriy qarz','Oldingi qarz','Jami qarz','Holat'];
+   const lines=[header,...visibleRows.map(item=>{
+    const st=item.student;
+    return [st.full_name,st.class?.name,st.guardian_name,st.guardian_phone,st.guardian_telegram,item.current,item.previous,item.total,st.is_active===false?'Faol emas · qarzdor':item.current&&item.previous?'Joriy + oldingi qarz':item.current?'Joriy qarz':'Oldingi qarz'];
+   })].map(row=>row.map(csvSafe).join(',')).join('\r\n');
+   const blob=new Blob(['\uFEFF',lines],{type:'text/csv;charset=utf-8;'});
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement('a');
+   link.href=url;
+   link.download='schoolpay-qarzdorlar-'+new Date().toISOString().slice(0,10)+'.csv';
+   document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  if(refreshButton)refreshButton.onclick=()=>initDebtors();
+  if(search)search.oninput=render;
+  if(classSelect)classSelect.onchange=render;
+  if(sortSelect)sortSelect.onchange=render;
   render();
-  search?.addEventListener('input',render);
-  classSelect?.addEventListener('change',render);
-  sortSelect?.addEventListener('change',render);
+  setBusy(false);
  }catch(error){
   console.error('Debtors page failed:',error);
   if(summary)summary.textContent='Qarzdorlar ma’lumotini yuklab bo‘lmadi';
   tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center text-red-600">Qarzdorlar yuklanmadi: '+esc(error.message||'Noma’lum xatolik')+'</td></tr>';
   const notice=$('#debtors-period-notice');
   if(notice){notice.className='rounded-md border border-red-300 bg-red-50 text-red-800 px-4 py-3 text-sm';notice.textContent='Ma’lumotlar bazasidan xatolik: '+(error.message||'Noma’lum xatolik');}
+  setBusy(false);
  }
 }
 async function initHistory(){
