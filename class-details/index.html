@@ -257,7 +257,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="relative flex-1 min-w-[240px] max-w-md">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-            <input type="search" id="class-student-search" aria-label="O‘quvchi yoki ota-ona telefonini qidirish" placeholder="O‘quvchi yoki ota-ona telefonini qidiring..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
+            <input type="search" id="class-student-search" aria-label="O‘quvchi yoki ota-ona telefonini qidirish" placeholder="O‘quvchi, ota-ona ismi yoki telefonini qidiring..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
           </div>
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <select id="class-status-filter" aria-label="To‘lov holati" class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
@@ -265,6 +265,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <option value="paid">To‘langan</option>
               <option value="partial">Qisman</option>
               <option value="unpaid">To‘lanmagan</option>
+              <option value="carried">Ko‘chirilgan</option>
             </select>
             <select id="class-sort-filter" aria-label="Saralash" class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
               <option value="alphabetical">Alifbo tartibida (A–Z)</option>
