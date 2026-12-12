@@ -73,12 +73,26 @@ async function initPayments(){
   period=periods.find(x=>x.id===id)||null;rows=[];last={};
   tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center">To‘lovlar yuklanmoqda…</td></tr>';
   if(!period){if(fee)fee.textContent='Narx belgilanmagan';tbody.innerHTML='<tr><td colspan="9" class="p-6 text-center">Hisob-kitob davri mavjud emas. Avval Narxlar bo‘limida narx kiriting.</td></tr>';return;}
-  const [{data:charges,error},{data:price,error:priceError},{data:payments,error:paymentError}]=await Promise.all([
-   db.from('student_charges').select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,status,student:students(id,full_name,guardian_name,guardian_phone,class_id,class:classes(name))').eq('billing_period_id',period.id).order('created_at',{ascending:false}),
+  const fetchAllRows=async(table,columns,configure)=>{
+   const pageSize=500,all=[];
+   for(let offset=0;;offset+=pageSize){
+    let query=db.from(table).select(columns);
+    query=configure(query).range(offset,offset+pageSize-1);
+    const {data,error}=await query;
+    if(error)throw error;
+    const batch=data||[];all.push(...batch);
+    if(batch.length<pageSize)break;
+   }
+   return all;
+  };
+  const [charges,priceResult,payments]=await Promise.all([
+   fetchAllRows('student_charges','id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,status,student:students(id,full_name,guardian_name,guardian_phone,class_id,class:classes(name))',
+    q=>q.eq('billing_period_id',period.id).order('created_at',{ascending:false}).order('id',{ascending:false})),
    db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle(),
-   db.from('payments').select('id,student_id,amount,method,received_at').eq('billing_period_id',period.id).eq('status','posted').order('received_at',{ascending:false}).order('id',{ascending:false})
+   fetchAllRows('payments','id,student_id,amount,method,received_at',
+    q=>q.eq('billing_period_id',period.id).eq('status','posted').order('received_at',{ascending:false}).order('id',{ascending:false}))
   ]);
-  if(error)throw error;if(priceError)throw priceError;if(paymentError)throw paymentError;
+  if(priceResult.error)throw priceResult.error;
   if(requestVersion!==periodLoadVersion)return;
   (payments||[]).forEach(p=>{if(!last[p.student_id])last[p.student_id]=p;});
   rows=(charges||[]).filter(c=>c.student).map(c=>({...c,last_payment:last[c.student_id]}));
