@@ -31,6 +31,8 @@
     'Bu sinfda faol o‘quvchilar bor. Avval ularni boshqa sinfga o‘tkazing.':'This class still has active students. Move them to another class first.',
     'Bu sinfni arxivlashni xohlaysizmi? Sinf o‘chmaydi, faolsizlantiriladi.':'Archive this class? It will be deactivated, not deleted.',
     'Qidiruv bo‘yicha sinf topilmadi.':'No classes match your search.',
+    'Qidiruv yoki filtr bo‘yicha o‘quvchi topilmadi.':'No students match the search or filter.',
+    'Bu sinfda faol o‘quvchi yo‘q.':'No active students in this class.',
     'Faol sinflar topilmadi.':'No active classes found.',
     'Birinchi sinfni yaratish':'Create the first class',
     'Sinf yoki sinf rahbarini qidirish':'Search class or homeroom teacher',
