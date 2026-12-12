@@ -488,7 +488,11 @@ async function initDebtors(){
    }).join('')||'<tr><td colspan="9" class="p-6 text-center">'+(rows.length?'Qidiruv yoki sinf filtri bo‘yicha qarzdor topilmadi.':'Hozircha hisoblangan qarzdorlik mavjud emas.')+'</td></tr>';
    if(summary){
     const filteredDebt=visibleRows.reduce((sum,item)=>sum+item.total,0);
-    summary.textContent=visibleRows.length+' / '+rows.length+' nafar qarzdor · '+money(filteredDebt);
+    const lang=document.documentElement.dataset.schoolpayLanguage||'uz';
+    const summaryText=lang==='en'
+     ?visibleRows.length+' / '+rows.length+' debtors · '+money(filteredDebt)
+     :visibleRows.length+' / '+rows.length+' nafar qarzdor · '+money(filteredDebt);
+    summary.textContent=lang==='cyrl'?(window.schoolpayToCyrillic?.(summaryText)||summaryText):summaryText;
     summary.title='Hisob-kitob davri: '+current;
    }
   };
@@ -499,10 +503,14 @@ async function initDebtors(){
   };
   if(exportButton)exportButton.onclick=()=>{
    if(!visibleRows.length){window.schoolpayToast?.('Eksport qilish uchun qarzdorlar topilmadi.','error');return;}
-   const header=['O‘quvchi','Sinf','Ota-ona','Telefon','Telegram','Joriy qarz','Oldingi qarz','Jami qarz','Holat'];
+   const lang=document.documentElement.dataset.schoolpayLanguage||'uz';
+   const header=lang==='en'
+    ?['Student','Class','Parent / Guardian','Phone','Telegram','Current debt','Previous debt','Total debt','Status']
+    :['O‘quvchi','Sinf','Ota-ona','Telefon','Telegram','Joriy qarz','Oldingi qarz','Jami qarz','Holat'];
    const lines=[header,...visibleRows.map(item=>{
     const st=item.student;
-    return [st.full_name,st.class?.name,st.guardian_name,st.guardian_phone,st.guardian_telegram,item.current,item.previous,item.total,st.is_active===false?'Faol emas · qarzdor':item.current&&item.previous?'Joriy + oldingi qarz':item.current?'Joriy qarz':'Oldingi qarz'];
+    const status=st.is_active===false?'Faol emas · qarzdor':item.current&&item.previous?'Joriy + oldingi qarz':item.current?'Joriy qarz':'Oldingi qarz';
+    return [st.full_name,st.class?.name,st.guardian_name,st.guardian_phone,st.guardian_telegram,item.current,item.previous,item.total,lang==='en'?({'Faol emas · qarzdor':'Inactive debtor','Joriy + oldingi qarz':'Current + previous debt','Joriy qarz':'Current debt','Oldingi qarz':'Previous debt'}[status]||status):lang==='cyrl'?(window.schoolpayToCyrillic?.(status)||status):status];
    })].map(row=>row.map(csvSafe).join(',')).join('\r\n');
    const blob=new Blob(['\uFEFF',lines],{type:'text/csv;charset=utf-8;'});
    const url=URL.createObjectURL(blob);
