@@ -34,7 +34,7 @@
     'Faol sinflar topilmadi.':'No active classes found.',
     'Birinchi sinfni yaratish':'Create the first class',
     'Sinf yoki sinf rahbarini qidirish':'Search class or homeroom teacher',
-    'O‘quvchi yoki ota-ona telefonini qidiring...':'Search student or parent phone...',
+    'O‘quvchi, ota-ona ismi yoki telefonini qidiring...':'Search student, parent name, or phone...',
     'O‘quvchi yoki ota-ona telefonini qidirish':'Search student or parent phone',
     'Barcha holatlar':'All statuses',
     'To‘langan':'Paid',
@@ -126,6 +126,7 @@
   };
   const dynamicEnglish = {
     'O‘quvchi ismini qidiring...':'Search student name...',
+    'O‘quvchi, ota-ona ismi yoki telefonini qidiring...':'Search student, parent name, or phone...',
     'Ko‘chirilgan':'Carried forward',
     'Keyingi oyga ko‘chirilgan':'Carried forward',
     'Qarz qoldig‘i:':'Outstanding balance:',
