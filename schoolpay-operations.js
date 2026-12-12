@@ -96,7 +96,7 @@ async function initPayments(){
   if(requestVersion!==periodLoadVersion)return;
   (payments||[]).forEach(p=>{if(!last[p.student_id])last[p.student_id]=p;});
   rows=(charges||[]).filter(c=>c.student).map(c=>({...c,last_payment:last[c.student_id]}));
-  if(fee)fee.textContent=price?money(price.amount):'Narx yo‘q';
+  if(fee)fee.textContent=priceResult.data?money(priceResult.data.amount):'Narx yo‘q';
   const label=$('#billing-period-label');
   if(label)label.textContent='Hisob-kitob davri: '+dateText(period.opens_on)+' – '+dateText(period.closes_on);
   const counts={all:rows.length,paid:rows.filter(x=>x.status==='paid').length,partial:rows.filter(x=>x.status==='partial').length,unpaid:rows.filter(x=>x.status==='unpaid').length,carried:rows.filter(x=>x.status==='carried').length};
