@@ -219,64 +219,125 @@ async function initClassList() {
   }
 }
 
+const normalizeStudentName = value => String(value ?? '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('uz');
+const normalizeUzPhone = value => {
+  let digits = String(value ?? '').replace(/\\D/g, '');
+  if (digits.startsWith('998')) digits = digits.slice(3);
+  else if (digits.startsWith('0')) digits = digits.slice(1);
+  return /^9\\d{8}$/.test(digits) ? '+998' + digits : null;
+};
+
 async function initStudentForm() {
-  if(window.schoolpayAuthReady)await window.schoolpayAuthReady;
-  const form = $('form');
-  if (!form || !$('#save-success')) return;
+  if (window.schoolpayAuthReady) await window.schoolpayAuthReady;
+  const form = $('#student-registration-form');
+  const successBox = $('#save-success');
+  if (!form || !successBox) return;
   const inputs = $$('input,select,textarea', form);
   const [nameInput, classSelect, guardianInput, phoneInput, telegramInput, notesInput] = inputs;
-  if (!classSelect) return;
+  if (!nameInput || !classSelect || !guardianInput || !phoneInput) return;
+
   classSelect.innerHTML = '<option value="">Sinflar yuklanmoqda...</option>';
+  let classesLoaded = false;
   try {
     const classes = await loadClasses();
-    classSelect.innerHTML = '<option value="">Sinfni tanlang...</option>' + classes.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    classSelect.innerHTML = '<option value="">Sinfni tanlang...</option>' +
+      classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
     const wanted = new URLSearchParams(location.search).get('class_id');
-    if (wanted && classes.some(c=>c.id===wanted)) classSelect.value = wanted;
+    if (wanted && classes.some(c => c.id === wanted)) classSelect.value = wanted;
+    classesLoaded = true;
   } catch (error) {
     classSelect.innerHTML = '<option value="">Sinflarni yuklab bo‘lmadi</option>';
     toast('Sinflarni yuklab bo‘lmadi: ' + error.message, 'error');
   }
+
   const wantedClass = new URLSearchParams(location.search).get('class_id');
-  form.onsubmit = async event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!nameInput.value.trim() || !classSelect.value || !guardianInput.value.trim() || !phoneInput.value.trim()) {
+    if (!classesLoaded || !classSelect.value) {
+      toast('Avval faol sinfni tanlang.', 'error'); return;
+    }
+    const fullName = nameInput.value.trim().replace(/\\s+/g, ' ');
+    const guardianName = guardianInput.value.trim().replace(/\\s+/g, ' ');
+    const normalizedPhone = normalizeUzPhone(phoneInput.value);
+    if (!fullName || !guardianName || !phoneInput.value.trim()) {
       toast('Majburiy maydonlarni to‘ldiring.', 'error'); return;
     }
+    if (!normalizedPhone) {
+      toast('Telefon raqamini +998 90 123 45 67 formatida kiriting.', 'error');
+      phoneInput.focus(); return;
+    }
+
     const submit = $('button[type="submit"]', form);
     if (submit) { submit.disabled = true; submit.textContent = 'Saqlanmoqda...'; }
-    const { data: createdStudent, error } = await db.from('students').insert({
-      full_name: nameInput.value.trim(), class_id: classSelect.value,
-      guardian_name: guardianInput.value.trim(), guardian_phone: phoneInput.value.trim(),
-      guardian_telegram: telegramInput?.value.trim() || null, notes: notesInput?.value.trim() || null
-    }).select('id').single();
-    if (submit) { submit.disabled = false; submit.textContent = 'Save Student'; }
-    if (error) { toast('O‘quvchi saqlanmadi: ' + error.message, 'error'); return; }
-    let chargeWarning = '';
+    successBox.classList.add('hidden');
     try {
-      const now = new Date(), start = new Date(now.getFullYear(), now.getMonth() - (now.getDate() < 5 ? 1 : 0), 1);
-      const month = start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-01';
-      const {data: period, error: periodError} = await db.from('billing_periods').select('id,opens_on').eq('period_month',month).maybeSingle();
-      if (periodError) throw periodError;
-      if (period) {
-        const {data: price, error: priceError} = await db.from('meal_prices').select('amount').lte('effective_from',period.opens_on).order('effective_from',{ascending:false}).limit(1).maybeSingle();
-        if (priceError) throw priceError;
-        if (price) {
-          const {error: chargeError} = await db.from('student_charges').insert({student_id:createdStudent.id,billing_period_id:period.id,amount_due:price.amount,amount_paid:0});
-          if (chargeError) throw chargeError;
-        }
-      } else {
-        const {error: openError} = await db.rpc('open_monthly_billing_period',{p_period_month:month});
-        if (openError && !/No meal price/i.test(openError.message)) throw openError;
+      const existing = await fetchAllRows('students', 'id,full_name,class_id',
+        query => query.eq('class_id', classSelect.value).order('id', { ascending: true }));
+      const duplicate = existing.some(student =>
+        normalizeStudentName(student.full_name) === normalizeStudentName(fullName));
+      if (duplicate) {
+        toast('Bu o‘quvchi tanlangan sinfda avvaldan mavjud.', 'warning');
+        return;
       }
-    } catch (chargeError) { console.error(chargeError); chargeWarning = ' Lekin joriy davr qarzi avtomatik yaratilmagan: '+chargeError.message; }
-    const box = $('#save-success'); box.classList.remove('hidden');
-    const successText = box.querySelectorAll('span')[1]; if (successText) successText.textContent = 'O‘quvchi Supabase bazasiga muvaffaqiyatli saqlandi.';
-    form.reset();
-    if (wantedClass && classSelect.querySelector(`option[value="${CSS.escape(wantedClass)}"]`)) classSelect.value = wantedClass;
-    toast('O‘quvchi bazaga qo‘shildi.' + chargeWarning, chargeWarning ? 'warning' : 'success');
-  };
-}
 
+      const { data: createdStudent, error } = await db.from('students').insert({
+        full_name: fullName, class_id: classSelect.value,
+        guardian_name: guardianName, guardian_phone: normalizedPhone,
+        guardian_telegram: telegramInput?.value.trim() || null,
+        notes: notesInput?.value.trim() || null
+      }).select('id').single();
+      if (error) throw error;
+
+      let chargeWarning = '';
+      try {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth() - (now.getDate() < 5 ? 1 : 0), 1);
+        const month = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') + '-01';
+        const { data: period, error: periodError } = await db.from('billing_periods')
+          .select('id,opens_on').eq('period_month', month).maybeSingle();
+        if (periodError) throw periodError;
+        if (period) {
+          const { data: price, error: priceError } = await db.from('meal_prices')
+            .select('amount').lte('effective_from', period.opens_on)
+            .order('effective_from', { ascending: false }).limit(1).maybeSingle();
+          if (priceError) throw priceError;
+          if (!price) {
+            chargeWarning = ' To‘lov narxi belgilanmagani uchun qarzdorlik yaratilmagan.';
+          } else {
+            const { error: chargeError } = await db.from('student_charges').insert({
+              student_id: createdStudent.id, billing_period_id: period.id,
+              amount_due: price.amount, amount_paid: 0
+            });
+            if (chargeError) throw chargeError;
+          }
+        } else {
+          const { error: openError } = await db.rpc('open_monthly_billing_period', { p_period_month: month });
+          if (openError) {
+            if (/No meal price/i.test(openError.message)) {
+              chargeWarning = ' To‘lov narxi belgilanmagani uchun qarzdorlik yaratilmagan.';
+            } else throw openError;
+          }
+        }
+      } catch (chargeError) {
+        console.error('Student saved but charge creation failed:', chargeError);
+        chargeWarning = ' O‘quvchi saqlandi, ammo qarzdorlik avtomatik yaratilmagan: ' + chargeError.message;
+      }
+
+      successBox.classList.remove('hidden');
+      const successText = successBox.querySelectorAll('span')[1];
+      if (successText) successText.textContent = 'O‘quvchi Supabase bazasiga muvaffaqiyatli saqlandi.' +
+        (chargeWarning ? ' To‘lov summasi yoki hisob-kitob davrini tekshiring.' : '');
+      form.reset();
+      if (wantedClass && classSelect.querySelector(`option[value="${CSS.escape(wantedClass)}"]`)) classSelect.value = wantedClass;
+      toast('O‘quvchi bazaga qo‘shildi.' + chargeWarning, chargeWarning ? 'warning' : 'success');
+    } catch (error) {
+      console.error('Student registration failed:', error);
+      toast('O‘quvchi saqlanmadi: ' + (error.message || 'Noma’lum xatolik'), 'error');
+    } finally {
+      if (submit) { submit.disabled = false; submit.textContent = 'Save Student'; }
+    }
+  });
+}
 
 async function initStudentImport() {
   if (window.schoolpayAuthReady) await window.schoolpayAuthReady;
@@ -305,9 +366,8 @@ async function initStudentImport() {
       if (!raw.length) throw new Error('Faylda ma’lumot qatorlari topilmadi.');
       const classes = await loadClasses();
       const classMap = new Map(classes.map(x => [norm(x.name), x.id]));
-      const { data: existing, error } = await db.from('students').select('full_name,class_id');
-      if (error) throw error;
-      const known = new Set((existing || []).map(x => norm(x.full_name) + '|' + x.class_id));
+      const existing = await fetchAllRows('students', 'full_name,class_id', query => query.order('id', { ascending: true }));
+      const known = new Set(existing.map(x => norm(x.full_name) + '|' + x.class_id));
       const seen = new Set();
       const checked = raw.map((row, index) => {
         const className = field(row, ['class','classname','sinf','sinf nomi']);
@@ -323,6 +383,7 @@ async function initStudentImport() {
         else if (!fullName) issue = 'O‘quvchi ismi kiritilmagan';
         else if (!guardianName) issue = 'Ota-ona ismi kiritilmagan';
         else if (!phone) issue = 'Telefon raqami kiritilmagan';
+        else if (!normalizeUzPhone(phone)) issue = 'Telefon raqami noto‘g‘ri';
         else if (known.has(key) || seen.has(key)) issue = 'Takroriy o‘quvchi';
         if (!issue) seen.add(key);
         return { rowNumber: index + 2, className, fullName, guardianName, phone, telegram, notes, classId, issue };
@@ -346,7 +407,7 @@ async function initStudentImport() {
     try {
       const payload = validRows.map(x => ({
         full_name: x.fullName, class_id: x.classId, guardian_name: x.guardianName,
-        guardian_phone: x.phone, guardian_telegram: x.telegram || null, notes: x.notes || null
+        guardian_phone: normalizeUzPhone(x.phone), guardian_telegram: x.telegram || null, notes: x.notes || null
       }));
       const { data: inserted, error } = await db.from('students').insert(payload).select('id');
       if (error) throw error;
