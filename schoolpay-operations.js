@@ -208,6 +208,9 @@ async function initDashboard(){
   loadInProgress=true;
   if(refreshButton){refreshButton.disabled=true;refreshButton.setAttribute('aria-busy','true');refreshButton.classList.add('opacity-60');}
   const now=new Date();
+  const language=document.documentElement.dataset.schoolpayLanguage||'uz';
+  const locale=language==='en'?'en-US':language==='cyrl'?'uz-Cyrl-UZ':'uz-UZ';
+  const localize=(uz,en)=>language==='en'?en:language==='cyrl'?(window.schoolpayToCyrillic?.(uz)||uz):uz;
   try{
    await activeAdmin();
    const month=periodMonth(now);
@@ -222,9 +225,6 @@ async function initDashboard(){
    if(classesResult.error)throw classesResult.error;
    if(teachersResult.error)throw teachersResult.error;
    const period=periodResult.data;
-   const language=document.documentElement.dataset.schoolpayLanguage||'uz';
-   const locale=language==='en'?'en-US':language==='cyrl'?'uz-Cyrl-UZ':'uz-UZ';
-   const localize=(uz,en)=>language==='en'?en:language==='cyrl'?(window.schoolpayToCyrillic?.(uz)||uz):uz;
    const formatDate=value=>value?new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(value))?value+'T00:00:00':value).toLocaleDateString(locale):'—';
    setCard(0,studentsResult.count||0,localize('Faol o‘quvchilar','Active students'));
    setCard(1,classesResult.count||0,localize('Faol sinflar','Active classes'));
@@ -279,7 +279,7 @@ async function initDashboard(){
      setCard(7,'—',localize('Hisob-kitob davri ochilmagan','No billing period is open'));
     }
     if(debtorBadge)debtorBadge.textContent=String(debtors.length);
-    if(debtorBody)debtorBody.innerHTML=debtors.slice(0,6).map(x=>'<tr><td class="px-4 py-3">'+esc(x.student.full_name)+'</td><td class="px-4 py-3">'+esc(x.student.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(x.balance)+'</td><td class="px-4 py-3">'+esc(localize('Qarzdor','In debt'))+'</td></tr>').join('')
+    if(debtorBody)debtorBody.innerHTML=debtors.slice(0,6).map(x=>'<tr><td class="px-4 py-3">'+esc(x.student.full_name)+'</td><td class="px-4 py-3">'+esc(x.student.class?.name||'—')+'</td><td class="px-4 py-3 text-right">'+money(x.balance)+'</td><td class="px-4 py-3">'+esc(x.student.is_active===false?localize('Faol emas · qarzdor','Inactive debtor'):localize('Qarzdor','In debt'))+'</td></tr>').join('')
      ||'<tr><td colspan="4" class="p-5 text-center">'+esc(localize('Qarzdorlar topilmadi.','No debtors found.'))+'</td></tr>';
    }else{
     setCard(4,'—',localize('Qarzdorlik ma’lumotlari yuklanmadi','Debt data could not be loaded'));
