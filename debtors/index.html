@@ -212,7 +212,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span><span class="font-mono text-mono-md tabular-nums">08/12/2026</span></div>
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span><span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span></div>
           </div>
-          <span id="debtors-summary" class="font-label text-label-md text-light-error tabular-nums">Qarzdorlar bazadan hisoblanmoqda…</span>
+          <span id="debtors-summary" class="font-label text-label-md text-light-error tabular-nums" aria-live="polite">Qarzdorlar bazadan hisoblanmoqda…</span>
         </div>
       </div>
 
@@ -245,7 +245,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="relative flex-1 min-w-[240px] max-w-md">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-            <input type="search" placeholder="Search debtor, parent, or phone..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md">
+            <input type="search" placeholder="Qarzdor, ota-ona yoki telefonni qidiring..." aria-label="Qarzdor, ota-ona yoki telefonni qidiring..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md">
           </div>
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md">
@@ -255,6 +255,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <option>Sort: Alphabetical</option>
             </select>
           </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-gutter-sm">
+          <button type="button" id="debtors-refresh" class="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined" aria-hidden="true">refresh</span><span>Yangilash</span>
+          </button>
+          <button type="button" id="debtors-export" class="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-light-primary-container px-4 py-2 font-label text-label-md text-light-on-primary-container hover:opacity-90">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span><span>CSV yuklab olish</span>
+          </button>
         </div>
 
         <!-- Debtors Table -->
