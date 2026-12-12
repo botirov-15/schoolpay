@@ -219,7 +219,7 @@ async function initClassList() {
   }
 }
 
-const normalizeStudentName = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase('uz').replace(/[’‘`´']/g, '').replace(/[^\\p{L}\\p{N}]/gu, '');
+const normalizeStudentName = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase('uz').replace(/[’‘`´']/g, '').replace(/[^\p{L}\p{N}]/gu, '');
 const normalizeUzPhone = value => {
   let digits = String(value ?? '').replace(/\\D/g, '');
   if (digits.startsWith('998')) digits = digits.slice(3);
