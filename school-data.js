@@ -349,7 +349,8 @@ async function initStudentImport() {
   let validRows = [];
   const norm = value => normalizeStudentName(value);
   const field = (row, aliases) => {
-    const key = Object.keys(row).find(k => aliases.includes(norm(k)));
+    const normalizedAliases = aliases.map(norm);
+    const key = Object.keys(row).find(k => normalizedAliases.includes(norm(k)));
     return key ? String(row[key] ?? '').trim() : '';
   };
   fileInput.addEventListener('change', async () => {
