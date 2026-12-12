@@ -363,6 +363,7 @@ async function initDebtors(){
   if(ps[1])ps[1].textContent=value;
   if(caption&&ps[2])ps[2].textContent=caption;
  };
+ if(refreshButton)refreshButton.onclick=()=>initDebtors();
  const setBusy=busy=>{
   if(refreshButton){refreshButton.disabled=busy;refreshButton.textContent=busy?'Yuklanmoqda…':'Yangilash';}
   if(exportButton)exportButton.disabled=busy;
@@ -520,7 +521,6 @@ async function initDebtors(){
    document.body.append(link);link.click();link.remove();
    setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  if(refreshButton)refreshButton.onclick=()=>initDebtors();
   if(search)search.oninput=render;
   if(classSelect)classSelect.onchange=render;
   if(sortSelect)sortSelect.onchange=render;
