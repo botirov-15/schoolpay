@@ -28,3 +28,21 @@ Treat this build as a UI preview only. Do not use it to record real school payme
 - [YELLOW] Migration has not been run against a real Supabase project; no project credentials are available in this workspace.
 - [YELLOW] Existing HTML pages are not yet connected to Supabase Auth, tables, or RPCs.
 - [YELLOW] No end-to-end browser or backup-restore test has been run.
+
+## 2026-12-12: Current verification status
+
+The sections above include historical findings from the initial UI-preview stage. They are not a statement of the current branch's full status.
+
+- [GREEN] Supabase Auth integration and active-administrator allowlist checks are present in the current branch.
+- [GREEN] The current branch connects the payment, debtor, pricing, student-profile, and history screens to Supabase data and RPCs.
+- [GREEN] Database audit confirmed RLS policies scoped to authenticated administrators; payment RPCs are not executable by anon.
+- [GREEN] Current database has one active administrator, two active classes, and two active students.
+- [GREEN] Added security response headers in `vercel.json`; latest branch preview deployment reached READY.
+- [GREEN] Fixed student-profile payment selection so fully transferred old balances are not offered for duplicate payment; payment-history balances now account for transferred amounts.
+- [YELLOW] Real payment flow cannot yet be end-to-end tested: no meal price, billing periods, student charges, or payment records currently exist in the database.
+- [YELLOW] Supabase Leaked Password Protection remains disabled; enable it in Authentication → Settings → Security and Protection.
+- [YELLOW] Chrome Safe Browsing warning is unresolved until the exact URL shown in the browser is identified and checked.
+- [YELLOW] Preview headers, responsive layouts, dark mode, and all browser workflows still require hands-on browser verification.
+- [YELLOW] Production branch and production deployment have not been changed by this verification pass.
+
+Do not record real payments until the meal price is configured and the payment, reversal, carry-forward, and audit workflows have been tested with approved test data.
