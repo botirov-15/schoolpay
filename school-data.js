@@ -219,7 +219,7 @@ async function initClassList() {
   }
 }
 
-const normalizeStudentName = value => String(value ?? '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('uz');
+const normalizeStudentName = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase('uz').replace(/[’‘`´']/g, '').replace(/[^\\p{L}\\p{N}]/gu, '');
 const normalizeUzPhone = value => {
   let digits = String(value ?? '').replace(/\\D/g, '');
   if (digits.startsWith('998')) digits = digits.slice(3);
@@ -347,7 +347,7 @@ async function initStudentImport() {
   const importButton = $('#student-import-submit');
   if (!fileInput || !preview || !status || !importButton) return;
   let validRows = [];
-  const norm = value => String(value ?? '').trim().toLocaleLowerCase('uz').replace(/[^a-z0-9а-яёўғқҳ]/gi, '');
+  const norm = value => normalizeStudentName(value);
   const field = (row, aliases) => {
     const key = Object.keys(row).find(k => aliases.includes(norm(k)));
     return key ? String(row[key] ?? '').trim() : '';
@@ -367,17 +367,17 @@ async function initStudentImport() {
       const classes = await loadClasses();
       const classMap = new Map(classes.map(x => [norm(x.name), x.id]));
       const existing = await fetchAllRows('students', 'full_name,class_id', query => query.order('id', { ascending: true }));
-      const known = new Set(existing.map(x => norm(x.full_name) + '|' + x.class_id));
+      const known = new Set(existing.map(x => normalizeStudentName(x.full_name) + '|' + x.class_id));
       const seen = new Set();
       const checked = raw.map((row, index) => {
-        const className = field(row, ['class','classname','sinf','sinf nomi']);
-        const fullName = field(row, ['fullname','studentname','name','oquvchifish','fio']);
-        const guardianName = field(row, ['parentname','guardianname','parentguardianname','otaonafish','vasiyfish']);
-        const phone = field(row, ['parentphone','guardianphone','phone','telefon','telefonraqam']);
-        const telegram = field(row, ['telegram','telegramusername','telegramuser']);
-        const notes = field(row, ['notes','note','izoh']);
+        const className = field(row, ['class','classname','sinf','sinf nomi','класс','синф','синф номи']);
+        const fullName = field(row, ['fullname','studentname','name','oquvchifish','fio','ўқувчифиш','фамилияисмишариф','тўлиқисм']);
+        const guardianName = field(row, ['parentname','guardianname','parentguardianname','otaonafish','vasiyfish','отаонафиш','васийфиш']);
+        const phone = field(row, ['parentphone','guardianphone','phone','telefon','telefonraqam','отаонателефони','телефонрақам']);
+        const telegram = field(row, ['telegram','telegramusername','telegramuser','телеграм']);
+        const notes = field(row, ['notes','note','izoh','изоҳ']);
         const classId = classMap.get(norm(className));
-        const key = norm(fullName) + '|' + classId;
+        const key = normalizeStudentName(fullName) + '|' + classId;
         let issue = '';
         if (!className || !classId) issue = 'Sinf topilmadi';
         else if (!fullName) issue = 'O‘quvchi ismi kiritilmagan';
