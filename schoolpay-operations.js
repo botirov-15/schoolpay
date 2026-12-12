@@ -507,7 +507,7 @@ async function initDebtors(){
    const lang=document.documentElement.dataset.schoolpayLanguage||'uz';
    const header=lang==='en'
     ?['Student','Class','Parent / Guardian','Phone','Telegram','Current debt','Previous debt','Total debt','Status']
-    :['O‘quvchi','Sinf','Ota-ona','Telefon','Telegram','Joriy qarz','Oldingi qarz','Jami qarz','Holat'];
+    :['O‘quvchi','Sinf','Ota-ona','Telefon','Telegram','Joriy qarz','Oldingi qarz','Jami qarz','Holat'].map(label=>lang==='cyrl'?(window.schoolpayToCyrillic?.(label)||label):label);
    const lines=[header,...visibleRows.map(item=>{
     const st=item.student;
     const status=st.is_active===false?'Faol emas · qarzdor':item.current&&item.previous?'Joriy + oldingi qarz':item.current?'Joriy qarz':'Oldingi qarz';
