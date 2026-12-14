@@ -299,195 +299,160 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
   <script>
-    function toggleSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('mobile-backdrop').classList.toggle('hidden');
-    }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-    }
-    function updateSchoolPayClock() {
-      const now = new Date();
-      const date = document.getElementById('live-date');
-      const clock = document.getElementById('live-clock');
-      if (date) date.textContent = new Intl.DateTimeFormat('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(now);
-      if (clock) clock.textContent = new Intl.DateTimeFormat('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
-    }
-    updateSchoolPayClock();
-    setInterval(updateSchoolPayClock, 1000);
-  </script>
 
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../assets/schoolpay.js"></script><script>
 (async function () {
   const access = await SchoolPay.requireAdmin();
   if (!access) return;
   const sb = access.client;
-  const grid = document.getElementById('classes-grid');
-  const modal = document.getElementById('class-modal');
-  const form = document.getElementById('class-form');
-  const saveButton = document.getElementById('save-class');
-  const errorBox = document.getElementById('class-form-error');
-  let allClasses = [];
-  let allTeachers = [];
-  let studentCounts = {};
+  const $ = id => document.getElementById(id);
+  const grid = $('classes-grid'), modal = $('class-modal'), form = $('class-form');
+  const saveButton = $('save-class'), errorBox = $('class-form-error');
+  let allClasses = [], allTeachers = [], studentCounts = {}, archivedStudentCounts = {};
 
-  const teacherOptions = (selectedId = '') => {
+  const cleanName = value => String(value || '').normalize('NFC').trim().replace(/\s+/g, ' ').toUpperCase();
+  const normalized = value => cleanName(value).toLocaleLowerCase('uz');
+  const teacherOptions = (selectedId = '', classId = '') => {
+    const assigned = new Set(allClasses.filter(c => c.is_active && c.id !== classId && c.homeroom_teacher_id).map(c => c.homeroom_teacher_id));
     const options = ['<option value="">Sinf rahbari belgilanmagan</option>'];
-    allTeachers.forEach(teacher => {
-      const inactive = teacher.is_active !== true;
-      options.push('<option value="' + SchoolPay.escape(teacher.id) + '"' +
-        (teacher.id === selectedId ? ' selected' : '') + '>' +
-        SchoolPay.escape(teacher.full_name) + (inactive ? ' (faol emas)' : '') + '</option>');
-    });
+    allTeachers.filter(t => (t.is_active && (!assigned.has(t.id) || t.id === selectedId)) || t.id === selectedId)
+      .forEach(t => options.push('<option value="' + SchoolPay.escape(t.id) + '"' +
+        (t.id === selectedId ? ' selected' : '') + '>' + SchoolPay.escape(t.full_name) +
+        (t.is_active ? '' : ' (faol emas)') + '</option>'));
     return options.join('');
   };
-
+  function showError(message) { errorBox.textContent = message; errorBox.classList.remove('hidden'); }
   function openModal(item = null) {
     form.reset();
-    document.getElementById('class-id').value = item?.id || '';
-    document.getElementById('class-modal-title').textContent = item ? 'Sinfni tahrirlash' : 'Yangi sinf qo‘shish';
-    document.getElementById('class-name').value = item?.name || '';
-    document.getElementById('class-grade').value = item?.grade || '';
-    document.getElementById('class-teacher').innerHTML = teacherOptions(item?.homeroom_teacher_id || '');
-    errorBox.textContent = '';
-    errorBox.classList.add('hidden');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    document.getElementById('class-name').focus();
+    $('class-id').value = item?.id || '';
+    $('class-modal-title').textContent = item ? 'Sinfni tahrirlash' : 'Yangi sinf qo‘shish';
+    $('class-name').value = item?.name || '';
+    $('class-grade').value = item?.grade ?? '';
+    $('class-teacher').innerHTML = teacherOptions(item?.homeroom_teacher_id || '', item?.id || '');
+    errorBox.textContent = ''; errorBox.classList.add('hidden');
+    modal.classList.remove('hidden'); modal.classList.add('flex'); $('class-name').focus();
   }
-
   function closeModal() {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    form.reset();
-    saveButton.disabled = false;
-    saveButton.textContent = 'Saqlash';
+    if (saveButton.disabled) return;
+    modal.classList.add('hidden'); modal.classList.remove('flex'); form.reset();
   }
-
-  document.getElementById('add-class-btn').addEventListener('click', () => openModal());
-  ['close-class-modal', 'cancel-class'].forEach(id =>
-    document.getElementById(id).addEventListener('click', closeModal));
+  $('add-class-btn').addEventListener('click', () => openModal());
+  ['close-class-modal', 'cancel-class'].forEach(id => $(id).addEventListener('click', closeModal));
   modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
 
-  async function load() {
-    grid.innerHTML = '<div class="col-span-full p-8 text-center text-slate-500">Sinflar yuklanmoqda...</div>';
-    const [classesResult, teachersResult, studentsResult] = await Promise.all([
-      sb.from('classes').select('id,name,grade,homeroom_teacher_id').eq('is_active', true).order('grade').order('name'),
-      sb.from('teachers').select('id,full_name,is_active').order('full_name'),
-      sb.from('students').select('id,class_id').eq('is_active', true)
-    ]);
-    if (classesResult.error || teachersResult.error || studentsResult.error) {
-      grid.innerHTML = '<div class="col-span-full rounded-lg bg-red-50 p-5 text-red-700">Ma’lumotlarni yuklab bo‘lmadi. Internet yoki administrator ruxsatini tekshirib, sahifani yangilang.</div>';
-      return;
-    }
-    allClasses = classesResult.data || [];
-    allTeachers = teachersResult.data || [];
-    studentCounts = {};
-    (studentsResult.data || []).forEach(student => {
-      studentCounts[student.class_id] = (studentCounts[student.class_id] || 0) + 1;
-    });
-    const teacherMap = Object.fromEntries(allTeachers.map(t => [t.id, t.full_name]));
-    const summary = allClasses.length + ' ta sinf · ' + (studentsResult.data || []).length + ' nafar o‘quvchi';
-    document.getElementById('classes-summary').textContent = summary;
-    document.getElementById('classes-top-summary').textContent = summary;
-    document.getElementById('class-teacher').innerHTML = teacherOptions();
-    render(teacherMap);
-  }
-
-  function render(teacherMap = {}) {
-    const term = document.getElementById('class-search').value.trim().toLocaleLowerCase('uz');
-    const filtered = allClasses.filter(item =>
-      (item.name + ' ' + (teacherMap[item.homeroom_teacher_id] || '')).toLocaleLowerCase('uz').includes(term));
+  function render() {
+    const term = $('class-search').value.trim().toLocaleLowerCase('uz');
+    const filtered = allClasses.filter(item => (item.name + ' ' + (allTeachers.find(t => t.id === item.homeroom_teacher_id)?.full_name || '')).toLocaleLowerCase('uz').includes(term));
+    filtered.sort((a,b) => Number(b.is_active) - Number(a.is_active) || (a.grade || 99) - (b.grade || 99) || a.name.localeCompare(b.name, 'uz'));
     if (!filtered.length) {
       grid.innerHTML = '<div class="col-span-full rounded-xl border border-dashed p-10 text-center text-slate-500">' +
-        (allClasses.length ? 'Qidiruv bo‘yicha sinf topilmadi.' : 'Hozircha faol sinf yo‘q. “Sinf qo‘shish” orqali yangi sinf yarating.') +
-        '</div>';
+        (allClasses.length ? 'Qidiruv bo‘yicha sinf topilmadi.' : 'Hozircha sinf mavjud emas.') + '</div>';
       return;
     }
-    grid.innerHTML = filtered.map(item =>
-      '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">' +
-      '<div class="flex items-start justify-between gap-2"><div><h2 class="text-xl font-bold text-slate-900">' +
-      SchoolPay.escape(item.name) + '</h2><p class="mt-1 text-sm text-slate-500">' +
-      SchoolPay.escape(teacherMap[item.homeroom_teacher_id] || 'Sinf rahbari biriktirilmagan') +
-      '</p></div><span class="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">' +
-      (studentCounts[item.id] || 0) + ' nafar</span></div><div class="mt-5 flex flex-wrap gap-2">' +
-      '<a class="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white" href="../class_details_7_a/code.html?id=' +
-      encodeURIComponent(item.id) + '">Sinfni ochish</a><button data-edit="' + SchoolPay.escape(item.id) +
-      '" class="rounded-lg border px-3 py-2 text-sm">Tahrirlash</button><button data-archive="' +
-      SchoolPay.escape(item.id) + '" class="rounded-lg border border-amber-200 px-3 py-2 text-sm text-amber-800">Arxivlash</button></div></article>'
-    ).join('');
+    grid.innerHTML = filtered.map(item => {
+      const teacher = allTeachers.find(t => t.id === item.homeroom_teacher_id);
+      const active = item.is_active === true;
+      const activeCount = studentCounts[item.id] || 0, archivedCount = archivedStudentCounts[item.id] || 0;
+      return '<article class="rounded-xl border ' + (active ? 'border-slate-200' : 'border-amber-200 bg-amber-50/40') + ' bg-white p-5 shadow-sm">' +
+        '<div class="flex items-start justify-between gap-2"><div><h2 class="text-xl font-bold text-slate-900">' + SchoolPay.escape(item.name) + '</h2>' +
+        '<p class="mt-1 text-sm text-slate-500">' + SchoolPay.escape(teacher?.full_name || 'Sinf rahbari biriktirilmagan') + '</p></div>' +
+        '<span class="rounded-full px-3 py-1 text-xs font-semibold ' + (active ? 'bg-green-50 text-green-700' : 'bg-amber-100 text-amber-800') + '">' + (active ? 'Faol' : 'Arxivlangan') + '</span></div>' +
+        '<div class="mt-3 text-sm text-slate-600">' + activeCount + ' nafar faol o‘quvchi' + (archivedCount ? ' · ' + archivedCount + ' nafar arxivlangan' : '') + '</div>' +
+        '<div class="mt-5 flex flex-wrap gap-2"><a class="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white" href="../class_details_7_a/code.html?id=' + encodeURIComponent(item.id) + '">Sinfni ochish</a>' +
+        '<button data-edit="' + SchoolPay.escape(item.id) + '" class="rounded-lg border px-3 py-2 text-sm">Tahrirlash</button>' +
+        (active ? '<button data-archive="' + SchoolPay.escape(item.id) + '" class="rounded-lg border border-amber-200 px-3 py-2 text-sm text-amber-800">Arxivlash</button>' :
+        '<button data-restore="' + SchoolPay.escape(item.id) + '" class="rounded-lg border border-green-200 px-3 py-2 text-sm text-green-800">Faollashtirish</button>') +
+        '</div></article>';
+    }).join('');
   }
-
-  document.getElementById('class-search').addEventListener('input', () => {
-    render(Object.fromEntries(allTeachers.map(t => [t.id, t.full_name])));
-  });
-
+  async function load() {
+    grid.innerHTML = '<div class="col-span-full p-8 text-center text-slate-500">Sinflar yuklanmoqda...</div>';
+    try {
+      const results = await Promise.all([
+        sb.from('classes').select('id,name,grade,homeroom_teacher_id,is_active').order('grade').order('name'),
+        sb.from('teachers').select('id,full_name,is_active').order('full_name'),
+        sb.from('students').select('id,class_id,is_active')
+      ]);
+      const failed = results.find(r => r.error);
+      if (failed) throw failed.error;
+      allClasses = results[0].data || []; allTeachers = results[1].data || [];
+      studentCounts = {}; archivedStudentCounts = {};
+      (results[2].data || []).forEach(s => {
+        const target = s.is_active ? studentCounts : archivedStudentCounts;
+        target[s.class_id] = (target[s.class_id] || 0) + 1;
+      });
+      const activeClasses = allClasses.filter(c => c.is_active).length;
+      const activeStudents = (results[2].data || []).filter(s => s.is_active).length;
+      const summary = activeClasses + ' ta faol sinf · ' + activeStudents + ' nafar faol o‘quvchi · ' + (allClasses.length - activeClasses) + ' ta arxiv';
+      $('classes-summary').textContent = summary; $('classes-top-summary').textContent = summary;
+      $('class-teacher').innerHTML = teacherOptions();
+      render();
+    } catch (error) {
+      console.error('Classes load error:', error);
+      grid.innerHTML = '<div class="col-span-full rounded-lg bg-red-50 p-5 text-red-700">Sinflar ma’lumotlarini yuklab bo‘lmadi. ' + SchoolPay.escape(error.message || '') + ' Sahifani yangilang.</div>';
+      $('classes-summary').textContent = 'Ma’lumotlarni yuklashda xatolik'; $('classes-top-summary').textContent = 'Yuklash xatosi';
+    }
+  }
+  $('class-search').addEventListener('input', render);
   grid.addEventListener('click', async event => {
-    const editButton = event.target.closest('[data-edit]');
-    if (editButton) {
-      openModal(allClasses.find(item => item.id === editButton.dataset.edit));
-      return;
+    const edit = event.target.closest('[data-edit]');
+    if (edit) { openModal(allClasses.find(c => c.id === edit.dataset.edit)); return; }
+    const archive = event.target.closest('[data-archive]');
+    const restore = event.target.closest('[data-restore]');
+    const target = archive || restore;
+    if (!target) return;
+    const item = allClasses.find(c => c.id === target.dataset.archive || c.id === target.dataset.restore);
+    if (!item) return;
+    const activate = !!restore;
+    const question = activate
+      ? item.name + ' sinfini qayta faollashtirasizmi?'
+      : item.name + ' sinfini arxivlaysizmi? O‘quvchilar, to‘lovlar va tarixiy ma’lumotlar o‘chirilmaydi.';
+    if (!confirm(question)) return;
+    target.disabled = true;
+    try {
+      const result = await sb.from('classes').update({ is_active: activate, updated_at: new Date().toISOString() }).eq('id', item.id);
+      if (result.error) throw result.error;
+      await load();
+    } catch (error) {
+      alert((activate ? 'Sinfni faollashtirib bo‘lmadi: ' : 'Sinfni arxivlab bo‘lmadi: ') + (error.message || 'Noma’lum xatolik'));
+      target.disabled = false;
     }
-    const archiveButton = event.target.closest('[data-archive]');
-    if (!archiveButton) return;
-    const item = allClasses.find(row => row.id === archiveButton.dataset.archive);
-    if (!item || !confirm(item.name + ' sinfini arxivlamoqchimisiz? Sinf o‘chirilmaydi, tarixiy ma’lumotlar saqlanadi.')) return;
-    const { count, error } = await sb.from('students').select('id', { count: 'exact', head: true })
-      .eq('class_id', item.id);
-    if (error) { alert('O‘quvchilar sonini tekshirib bo‘lmadi.'); return; }
-    if (count > 0) {
-      alert('Bu sinfda ' + count + ' nafar (faol yoki nofaol) o‘quvchi yozuvi bor. Avval ularni boshqa sinfga o‘tkazing. Sinf arxivlanmadi.');
-      return;
-    }
-    const result = await sb.from('classes').update({ is_active: false, updated_at: new Date().toISOString() }).eq('id', item.id);
-    if (result.error) { alert('Sinfni arxivlab bo‘lmadi: ' + result.error.message); return; }
-    await load();
   });
-
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (saveButton.disabled) return;
-    const id = document.getElementById('class-id').value;
-    const name = document.getElementById('class-name').value.trim().replace(/\\s+/g, ' ');
-    const grade = Number(document.getElementById('class-grade').value);
-    const teacher = document.getElementById('class-teacher').value || null;
-    const gradeFromName = name.match(/^(\\d{1,2})\\s*[-–]/);
-    if (!name || !Number.isInteger(grade) || grade < 1 || grade > 11) {
-      errorBox.textContent = 'Sinf nomi va 1 dan 11 gacha bo‘lgan sinf raqamini to‘g‘ri kiriting.';
-      errorBox.classList.remove('hidden');
-      return;
+    const id = $('class-id').value;
+    const name = cleanName($('class-name').value);
+    const grade = Number($('class-grade').value);
+    const teacher = $('class-teacher').value || null;
+    const match = name.match(/^(1[01]|[1-9])\s*[-–]\s*([A-ZА-ЯЁ]{1,3})$/u);
+    if (!match || !Number.isInteger(grade) || grade < 1 || grade > 11) {
+      showError('Sinf nomini masalan 7-A shaklida kiriting va 1–11 oralig‘idagi sinf darajasini tanlang.'); return;
     }
-    if (gradeFromName && Number(gradeFromName[1]) !== grade) {
-      errorBox.textContent = 'Sinf nomidagi raqam tanlangan sinf darajasiga mos bo‘lishi kerak (masalan, 7-A va 7).';
-      errorBox.classList.remove('hidden');
-      return;
+    if (Number(match[1]) !== grade) { showError('Sinf nomidagi raqam tanlangan sinf darajasiga mos bo‘lishi kerak.'); return; }
+    if (allClasses.some(c => c.id !== id && normalized(c.name) === normalized(name))) {
+      showError('Bu nomdagi sinf faol yoki arxivlangan holatda allaqachon mavjud.'); return;
     }
-    const payload = { name, grade, homeroom_teacher_id: teacher, updated_at: new Date().toISOString() };
-    saveButton.disabled = true;
-    saveButton.textContent = 'Saqlanmoqda...';
-    errorBox.classList.add('hidden');
+    if (teacher && allClasses.some(c => c.is_active && c.id !== id && c.homeroom_teacher_id === teacher)) {
+      showError('Tanlangan sinf rahbari boshqa faol sinfga biriktirilgan.'); return;
+    }
+    saveButton.disabled = true; saveButton.textContent = 'Saqlanmoqda...'; errorBox.classList.add('hidden');
     try {
+      const payload = { name, grade, homeroom_teacher_id: teacher, updated_at: new Date().toISOString() };
       const result = id
-        ? await sb.from('classes').update(payload).eq('id', id)
-        : await sb.from('classes').insert(payload);
+        ? await sb.from('classes').update(payload).eq('id', id).select('id').single()
+        : await sb.from('classes').insert(payload).select('id').single();
       if (result.error) throw result.error;
-      closeModal();
+      modal.classList.add('hidden'); modal.classList.remove('flex'); form.reset();
       await load();
     } catch (error) {
-      errorBox.textContent = error.code === '23505'
-        ? 'Bu sinf nomi yoki sinf rahbari boshqa sinfda ishlatilmoqda.'
-        : 'Sinfni saqlab bo‘lmadi: ' + (error.message || 'Noma’lum xatolik');
-      errorBox.classList.remove('hidden');
-      saveButton.disabled = false;
-      saveButton.textContent = 'Saqlash';
+      console.error('Class save error:', error);
+      showError(error.code === '23505' ? 'Bu sinf nomi yoki sinf rahbari allaqachon boshqa sinfga biriktirilgan.' : 'Sinfni saqlab bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'));
+    } finally {
+      saveButton.disabled = false; saveButton.textContent = 'Saqlash';
     }
   });
-
   await load();
-})();</script></body></html>
+})();
+
+</script></body></html>
