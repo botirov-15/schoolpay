@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="uz"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SchoolPay — Add New Student</title>
+  <title>SchoolPay — Yangi o‘quvchi qo‘shish</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -169,24 +169,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center justify-between px-2 py-1">
           <a href="../dashboard_overview/code.html" class="flex items-center gap-3">
             <div class="w-9 h-9 rounded bg-sidebar-active flex items-center justify-center shadow-sm"><svg class="w-5 h-5 text-on-sidebar-active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
-            <div><span class="font-headline text-headline-sm text-on-sidebar block leading-none">SchoolPay</span><span class="font-label text-label-sm text-sidebar-muted">Admin Portal</span></div>
+            <div><span class="font-headline text-headline-sm text-on-sidebar block leading-none">SchoolPay</span><span class="font-label text-label-sm text-sidebar-muted">Administrator paneli</span></div>
           </a>
           <button type="button" class="lg:hidden p-1.5 rounded text-sidebar-muted hover:text-on-sidebar" onclick="toggleSidebar()" aria-label="Close navigation"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         </div>
         <nav aria-label="Main Navigation" class="flex flex-col gap-1">
-          <a href="../dashboard_overview/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
-          <a href="../classes_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>Classes</span></a>
-          <a href="../payments_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>Payments</span></a>
-          <a href="../debtors_management/code.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>Debtors</span></span><span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span></a>
-          <a href="../add_new_student_import/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span><span>Add New Student</span></a>
-          <a href="../meal_pricing/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span><span>Pricing</span></a>
-          <a href="../settings/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>Settings</span></a>
-          <a href="../teachers_directory/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span>Teachers</span></a>
+          <a href="../dashboard_overview/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Bosh sahifa</span></a>
+          <a href="../classes_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>Sinflar</span></a>
+          <a href="../payments_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>To‘lovlar</span></a>
+          <a href="../debtors_management/code.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>Qarzdorlar</span></span><span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span></a>
+          <a href="../add_new_student_import/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span><span>Yangi o‘quvchi qo‘shish</span></a>
+          <a href="../meal_pricing/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span><span>Narxlar</span></a>
+          <a href="../settings/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>Sozlamalar</span></a>
+          <a href="../teachers_directory/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span>O‘qituvchilar</span></a>
         </nav>
       </div>
       <div class="pt-gutter-md border-t border-sidebar-hover flex flex-col gap-gutter-sm">
-        <a href="../history_audit_log/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>History</span></a>
-        <a href="../administrator_login/code.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span></a>
+        <a href="../history_audit_log/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>Tarix</span></a>
+        <a href="../administrator_login/code.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Chiqish</span></a>
       </div>
     </aside>
 
@@ -211,33 +211,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span><span class="font-mono text-mono-md tabular-nums">08/12/2026</span></div>
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span><span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span></div>
           </div>
-          <span class="font-label text-label-md text-light-on-surface-variant">Default Monthly Status: UNPAID</span>
+          <span class="font-label text-label-md text-light-on-surface-variant">Default Monthly Holat: UNTO‘LANGAN</span>
         </div>
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
         <div>
-          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Add New Student</h1>
-          <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Register an individual student or bulk-import a class roster from an Excel spreadsheet.</p>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Yangi o‘quvchi qo‘shish</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Bitta o‘quvchini ro‘yxatdan o‘tkazing yoki Excel fayli orqali butun sinf ro‘yxatini yuklang.</p>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg">
-          <!-- Single Student Registration Form (6 cols) -->
+          <!-- Single O‘quvchini ro‘yxatdan o‘tkazish (6 cols) -->
           <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <h2 class="font-headline text-headline-sm text-light-on-surface">Student Registration Form</h2>
+            <h2 class="font-headline text-headline-sm text-light-on-surface">O‘quvchini ro‘yxatdan o‘tkazish</h2>
             <div id="save-success" class="hidden p-3 rounded bg-success-container text-on-success-container font-label text-label-md flex items-center gap-2">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
-              <span>Student saved successfully with initial UNPAID obligation.</span>
+              <span>O‘quvchi muvaffaqiyatli saqlandi. Dastlabki to‘lov holati: to‘lanmagan.</span>
             </div>
             <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); document.getElementById(&#39;save-success&#39;).classList.remove(&#39;hidden&#39;);">
               <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Student Full Name <span class="text-light-error">*</span></span>
+                <span class="font-label text-label-md text-light-on-surface">O‘quvchining to‘liq ismi <span class="text-light-error">*</span></span>
                 <input type="text" required placeholder="e.g. Kamola Nazarova" class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
               </label>
               <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Class Selection <span class="text-light-error">*</span></span>
+                <span class="font-label text-label-md text-light-on-surface">Sinfni tanlash <span class="text-light-error">*</span></span>
                 <select required class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
-                  <option value>Select class...</option>
+                  <option value>Sinfni tanlang...</option>
                   <option>1-A</option>
                   <option>1-B</option>
                   <option>2-A</option>
@@ -247,26 +247,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </select>
               </label>
               <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Parent / Guardian Full Name <span class="text-light-error">*</span></span>
+                <span class="font-label text-label-md text-light-on-surface">Ota-ona yoki vasiy F.I.Sh. <span class="text-light-error">*</span></span>
                 <input type="text" required placeholder="e.g. Dilshod Nazarov" class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
               </label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <label class="flex flex-col gap-1.5">
-                  <span class="font-label text-label-md text-light-on-surface">Parent Phone <span class="text-light-error">*</span></span>
+                  <span class="font-label text-label-md text-light-on-surface">Ota-ona telefon raqami <span class="text-light-error">*</span></span>
                   <input type="tel" required placeholder="+998 90 123 45 67" class="px-3.5 py-2.5 rounded border border-light-outline-variant font-mono text-mono-md">
                 </label>
                 <label class="flex flex-col gap-1.5">
-                  <span class="font-label text-label-md text-light-on-surface">Telegram Username</span>
+                  <span class="font-label text-label-md text-light-on-surface">Telegram foydalanuvchi nomi</span>
                   <input type="text" placeholder="@username or t.me/..." class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
                 </label>
               </div>
               <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Additional Notes (Optional)</span>
+                <span class="font-label text-label-md text-light-on-surface">Qo‘shimcha izoh (ixtiyoriy)</span>
                 <textarea rows="2" placeholder="Dietary notes or special billing remarks..." class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md"></textarea>
               </label>
               <div class="flex items-center justify-end gap-gutter-sm pt-2">
-                <button type="reset" class="px-gutter-md py-2.5 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Cancel</button>
-                <button type="submit" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Save Student</button>
+                <button type="reset" class="px-gutter-md py-2.5 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Bekor qilish</button>
+                <button type="submit" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">O‘quvchini saqlash</button>
               </div>
             </form>
           </section>
@@ -275,8 +275,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="font-headline text-headline-sm text-light-on-surface">Excel Student Import</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant">Upload `.xlsx` or `.csv` and preview rows before saving</p>
+                <h2 class="font-headline text-headline-sm text-light-on-surface">Excel orqali o‘quvchilarni yuklash</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">`.xlsx` yoki `.csv` faylini yuklang va saqlashdan oldin ma’lumotlarni ko‘rib chiqing</p>
               </div>
               <span class="px-2.5 py-1 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Fayl tanlanmagan</span>
             </div>
@@ -291,10 +291,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <table class="w-full text-left border-collapse">
                 <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
                   <tr>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Full Name</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Class</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Parent Phone</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Status</th>
+                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">To‘liq ism</th>
+                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Sinf</th>
+                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Ota-ona telefon raqami</th>
+                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Holat</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="4" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
@@ -302,7 +302,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div class="flex justify-end">
-              <button type="button" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Import &amp; Save</button>
+              <button type="button" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Yuklash va saqlash</button>
             </div>
           </section>
         </div>
@@ -320,7 +320,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
     }
     setInterval(() => {
-      const n = new Date(), p = x => String(x).padStart(2, '0');
+      const n = new Sana(), p = x => String(x).padStart(2, '0');
       const el = document.getElementById('live-clock');
       if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
     }, 1000);
