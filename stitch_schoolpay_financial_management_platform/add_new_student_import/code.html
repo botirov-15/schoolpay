@@ -244,6 +244,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
   <script>
+function toggleSidebar() {
+  document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+  document.getElementById('mobile-backdrop').classList.toggle('hidden');
+}
+function setLang(lang) {
+  const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
+  if (!uz || !cyrl) return;
+  uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+  cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+}
+</script>
+<script>
 
 (async function () {
   const access = await SchoolPay.requireAdmin();
