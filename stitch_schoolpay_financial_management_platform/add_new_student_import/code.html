@@ -301,6 +301,19 @@ function setLang(lang) {
     const found = Object.keys(row).find(key => keys.includes(normalizeHeader(key)));
     return found ? String(row[found] ?? '').trim() : '';
   }
+  let existingStudentsCache = null;
+  async function getExistingStudents() {
+    if (existingStudentsCache) return existingStudentsCache;
+    const rows = [];
+    for (let offset = 0; ; offset += 1000) {
+      const result = await sb.from('students').select('full_name,class_id').range(offset, offset + 999);
+      if (result.error) throw result.error;
+      rows.push(...(result.data || []));
+      if (!result.data || result.data.length < 1000) break;
+    }
+    existingStudentsCache = rows;
+    return rows;
+  }
   function clock() {
     const now = new Date(), options = { timeZone:'Asia/Tashkent', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false };
     const el = $('live-clock');
@@ -340,6 +353,14 @@ function setLang(lang) {
     if (guardian.length < 3) { showMessage(feedback, 'Ota-ona yoki vasiy ismini to‘g‘ri kiriting.', false); return; }
     if (!phoneIsValid(phone)) { showMessage(feedback, 'Telefon raqamini +998 bilan boshlanadigan 9 ta raqam qilib kiriting.', false); return; }
     if (!select.value || !classes.some(c => c.id === select.value)) { showMessage(feedback, 'Faol sinfni tanlang.', false); return; }
+    try {
+      const existing = await getExistingStudents();
+      if (existing.some(item => item.class_id === select.value && normalizeHeader(item.full_name) === normalizeHeader(name))) {
+        showMessage(feedback, 'Bu o‘quvchi tanlangan sinfda allaqachon mavjud. Takroran qo‘shilmadi.', false); return;
+      }
+    } catch (error) {
+      showMessage(feedback, 'Takroriy o‘quvchini tekshirib bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'), false); return;
+    }
     const payload = {
       full_name:name, class_id:select.value, guardian_name:guardian, guardian_phone:phone,
       guardian_telegram:$('guardian-telegram').value.trim() || null,
@@ -356,6 +377,7 @@ function setLang(lang) {
           ? 'O‘quvchi muvaffaqiyatli qo‘shildi va hisob yozuvi yaratildi.'
           : 'O‘quvchi qo‘shildi. Hozircha faol hisob davri yoki narx mavjud emas, shu sababli avtomatik hisob yozuvi yaratilmagan.';
       showMessage(feedback, text, true);
+      existingStudentsCache = null;
       form.reset();
       const preset = new URLSearchParams(location.search).get('class_id');
       if (preset && classes.some(c => c.id === preset)) select.value = preset;
@@ -388,6 +410,8 @@ function setLang(lang) {
       if (!firstSheet) throw new Error('Excel faylida varaq topilmadi.');
       const raw = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval:'' });
       const lookup = classMap();
+      const existingStudents = await getExistingStudents();
+      const seenInFile = new Set();
       importRows = raw.map((row, index) => {
         const fullName = pick(row, ['oquvchi fish','oquvchi ismi','fio','full name','student name']);
         const className = pick(row, ['sinf','class','class name']);
@@ -401,7 +425,11 @@ function setLang(lang) {
         if (!classId) issues.push('Sinf topilmadi');
         if (guardianName.length < 3) issues.push('Ota-ona F.I.Sh. noto‘g‘ri');
         if (!phoneIsValid(phone)) issues.push('Telefon noto‘g‘ri');
-        return { row:index+2, full_name:fullName, class_id:classId, guardian_name:guardianName, guardian_phone:phone,
+        const duplicateKey = classId + '|' + normalizeHeader(fullName);
+        if (classId && existingStudents.some(item => item.class_id === classId && normalizeHeader(item.full_name) === normalizeHeader(fullName))) issues.push('Bu o‘quvchi bazada mavjud');
+        if (seenInFile.has(duplicateKey)) issues.push('Excel faylida takroriy o‘quvchi');
+        if (classId) seenInFile.add(duplicateKey);
+        return { row:index+2, full_name:fullName, class_id:classId, guardian_name:guardianName, guardian_phone:formatUzPhone(phone),
           guardian_telegram:telegram || null, notes:notes || null, className, valid:issues.length===0, issues };
       });
       preview.innerHTML = importRows.length ? importRows.map(item =>
@@ -439,6 +467,7 @@ function setLang(lang) {
         importFeedback.textContent = result.data.length + ' nafar o‘quvchi qo‘shildi. ' +
           (missing ? missing + ' nafar uchun hisob yozuvi yaratilmagan — faol hisob davri va narxni tekshiring.' : 'Barcha o‘quvchilar uchun hisob yozuvi mavjud.');
       }
+      existingStudentsCache = null;
       importRows = []; preview.innerHTML = '<tr><td colspan="4" class="p-5 text-center text-green-700">Ma’lumotlar saqlandi.</td></tr>';
       fileInput.value = '';
     } catch (error) {
