@@ -360,4 +360,9 @@ window.setLang=lang=>{const uz=$('lang-uz'),cy=$('lang-uz-cyrl');if(uz&&cy){uz.c
 </script>
 
 
-</body></html>
+<script>
+(()=>{const tick=()=>{const now=new Date(),opts={timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit',second:'2-digit'};const clock=document.getElementById('live-clock');if(clock)clock.textContent=new Intl.DateTimeFormat('uz-UZ',opts).format(now);const date=document.getElementById('live-date');if(date)date.textContent=new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);};tick();setInterval(tick,1000);})();
+</script>
+<script>
+window.setLang=lang=>{const dict={uz:{nav_dashboard:'Bosh sahifa',nav_classes:'Sinflar',nav_payments:'To‘lovlar',nav_debtors:'Qarzdorlar',nav_add_student:'O‘quvchi qo‘shish',nav_pricing:'Narxlar',nav_settings:'Sozlamalar',nav_teachers:'O‘qituvchilar',nav_history:'Tarix'},cyrl:{nav_dashboard:'Бош саҳифа',nav_classes:'Синфлар',nav_payments:'Тўловлар',nav_debtors:'Қарздорлар',nav_add_student:'Ўқувчи қўшиш',nav_pricing:'Нархлар',nav_settings:'Созламалар',nav_teachers:'Ўқитувчилар',nav_history:'Тарих'}};const d=dict[lang]||dict.uz;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.getAttribute('data-i18n');if(d[key])el.textContent=d[key];});const uz=document.getElementById('lang-uz'),cy=document.getElementById('lang-uz-cyrl');if(uz&&cy){uz.classList.toggle('bg-light-primary-container',lang==='uz');cy.classList.toggle('bg-light-primary-container',lang==='cyrl');}};
+</script></body></html>
