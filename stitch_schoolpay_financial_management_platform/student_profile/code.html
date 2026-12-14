@@ -363,7 +363,8 @@ function setLang(lang) {
       $('student-debt').textContent = 'Yuklanmadi'; $('student-current-due').textContent = 'Yuklanmadi';
       $('student-current-paid').textContent = 'Yuklanmadi'; $('student-payment-status').textContent = 'Xatolik';
     } else {
-      const totalOutstanding = charges.reduce((sum, charge) => sum + balance(charge), 0);
+      const latestTransferredDebt = latest ? Number(latest.carried_forward_out || 0) : 0;
+      const totalOutstanding = charges.reduce((sum, charge) => sum + balance(charge), 0) + latestTransferredDebt;
       $('student-debt').textContent = money(totalOutstanding);
       $('student-current-due').textContent = latest ? money(latest.amount_due) : 'Hisob yo‘q';
       $('student-current-paid').textContent = latest ? money(latest.amount_paid) : 'Hisob yo‘q';
