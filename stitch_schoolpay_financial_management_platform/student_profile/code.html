@@ -396,10 +396,10 @@ function setLang(lang) {
       const [chargeRows, paymentRows] = await Promise.all([
         fetchPaged(() => sb.from('student_charges')
           .select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,credit_forward_in,credit_forward_out,status,billing_periods(period_month)')
-          .eq('student_id', studentId)),
+          .eq('student_id', studentId).order('id')), 
         fetchPaged(() => sb.from('payments')
           .select('id,amount,method,note,payer_name,status,received_at,billing_periods(period_month)')
-          .eq('student_id', studentId).order('received_at', { ascending:false }))
+          .eq('student_id', studentId).order('received_at', { ascending:false }).order('id', { ascending:false }))
       ]);
       charges = chargeRows.sort((a,b) => (b.billing_periods?.period_month || '').localeCompare(a.billing_periods?.period_month || ''));
       payments = paymentRows;
