@@ -167,27 +167,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-[272px] shrink-0 bg-sidebar text-on-sidebar min-h-[1024px] flex flex-col justify-between p-gutter-md transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col gap-gutter-lg">
         <div class="flex items-center justify-between px-2 py-1">
-          <a href="../dashboard/DashboardOverview.html" class="flex items-center gap-3">
+          <a href="../dashboard_overview/code.html" class="flex items-center gap-3">
             <div class="w-9 h-9 rounded bg-sidebar-active flex items-center justify-center shadow-sm"><svg class="w-5 h-5 text-on-sidebar-active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
             <div><span class="font-headline text-headline-sm text-on-sidebar block leading-none">SchoolPay</span><span class="font-label text-label-sm text-sidebar-muted">Admin Portal</span></div>
           </a>
           <button type="button" class="lg:hidden p-1.5 rounded text-sidebar-muted hover:text-on-sidebar" onclick="toggleSidebar()" aria-label="Close navigation"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         </div>
         <nav aria-label="Main Navigation" class="flex flex-col gap-1">
-          <a href="../dashboard/DashboardOverview.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
-          <a href="../classes/ClassesManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>Classes</span></a>
-          <a href="../payments/PaymentsManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>Payments</span></a>
-          <a href="../debtors/DebtorsManagement.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>Debtors</span></span><span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span></a>
-          <a href="../add-student/AddNewStudent.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span><span>Add New Student</span></a>
-          <a href="../pricing/MealPricing.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span><span>Pricing</span></a>
-          <a href="../settings/AdminSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>Settings</span></a>
-          <a href="../teachers/TeachersDirectory.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span>Teachers</span></a>
+          <a href="../dashboard_overview/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
+          <a href="../classes_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>Classes</span></a>
+          <a href="../payments_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>Payments</span></a>
+          <a href="../debtors_management/code.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>Debtors</span></span><span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span></a>
+          <a href="../add_new_student_import/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span><span>Add New Student</span></a>
+          <a href="../meal_pricing/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span><span>Pricing</span></a>
+          <a href="../settings/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>Settings</span></a>
+          <a href="../teachers_directory/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span>Teachers</span></a>
         </nav>
       </div>
       <!-- History Active at Very Bottom -->
       <div class="pt-gutter-md border-t border-sidebar-hover flex flex-col gap-gutter-sm">
-        <a href="../history/FinancialHistory.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>History</span></a>
-        <a href="../login/AdminLogin.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span></a>
+        <a href="../history_audit_log/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>History</span></a>
+        <a href="../administrator_login/code.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span></a>
       </div>
     </aside>
 
@@ -234,18 +234,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-sm text-light-on-surface-variant">Total Expected</p>
-            <p class="font-headline text-headline-sm text-light-on-surface tabular-nums mt-1">72 300 000 UZS</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">482 students × 150 000</p>
+            <p class="font-headline text-headline-sm text-light-on-surface tabular-nums mt-1">0 UZS</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">0 o‘quvchi</p>
           </article>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-sm text-light-on-surface-variant">Total Collected</p>
-            <p class="font-headline text-headline-sm text-success tabular-nums mt-1">61 450 000 UZS</p>
-            <p class="font-label text-label-sm text-success mt-0.5">402 Paid · 32 Partial</p>
+            <p class="font-headline text-headline-sm text-success tabular-nums mt-1">0 UZS</p>
+            <p class="font-label text-label-sm text-success mt-0.5">0 To‘langan · 0 Qisman</p>
           </article>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-sm text-light-on-surface-variant">Carried-Forward Debt</p>
-            <p class="font-headline text-headline-sm text-light-error tabular-nums mt-1">10 850 000 UZS</p>
-            <p class="font-label text-label-sm text-light-error mt-0.5">48 Unpaid · 32 Partial</p>
+            <p class="font-headline text-headline-sm text-light-error tabular-nums mt-1">0 UZS</p>
+            <p class="font-label text-label-sm text-light-error mt-0.5">0 To‘lanmagan · 0 Qisman</p>
           </article>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-sm text-light-on-surface-variant">Debt Carry-Forward Rule</p>
@@ -274,26 +274,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Record State</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-light-outline-variant/50">
-              <tr>
-                <td class="px-4 py-3.5 font-body text-body-md font-medium">Behruzbek Ismoilov (7-A)</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">06/12/2026 11:20</td>
-                <td class="px-4 py-3.5 font-body text-body-md">05/12/2026 – 04/01/2027</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">50 000 UZS</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-success">100 000 UZS</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-warning">100 000 UZS</td>
-                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">PARTIAL</span></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3.5 font-body text-body-md font-medium">Sevara Karimova (4-B)</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">07/12/2026 16:30</td>
-                <td class="px-4 py-3.5 font-body text-body-md">05/12/2026 – 04/01/2027</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums">0 UZS</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-success">100 000 UZS</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-right tabular-nums text-warning">50 000 UZS</td>
-                <td class="px-4 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">CORRECTED</span></td>
-              </tr>
-            </tbody>
+            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="7" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
           </table>
         </section>
 
@@ -309,22 +290,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">New Value</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-light-outline-variant/50">
-              <tr>
-                <td class="px-4 py-3.5 font-label text-label-md text-warning">Payment Correction</td>
-                <td class="px-4 py-3.5 font-body text-body-md">Sevara Karimova (4-B)</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">07/12/2026 16:30</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface-variant">50 000 UZS</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md font-semibold">100 000 UZS</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3.5 font-label text-label-md text-light-primary-container">Price Change</td>
-                <td class="px-4 py-3.5 font-body text-body-md">Monthly Meal Fee</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">05/09/2026 08:00</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface-variant">130 000 UZS</td>
-                <td class="px-4 py-3.5 font-mono text-mono-md font-semibold">150 000 UZS</td>
-              </tr>
-            </tbody>
+            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="5" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
           </table>
         </section>
       </main>
