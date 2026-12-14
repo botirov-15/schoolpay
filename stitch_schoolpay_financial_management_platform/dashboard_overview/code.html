@@ -305,375 +305,59 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Main Workspace -->
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-        <!-- Page Title & Quick Amal -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-          <div>
-            <h1 class="font-headline text-headline-lg text-light-on-surface" data-i18n="page_title" data-design-text-token="headline-lg">Boshqaruv paneli</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5" data-design-text-token="body-md">Maktab bo‘yicha ovqatlanish to‘lovlari, o‘quvchilar to‘lov holati va kundalik boshqaruv faoliyati.</p>
-          </div>
-          <div class="flex items-center gap-gutter-sm">
-            <a href="../payments_management/code.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change shadow-sm">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_card</span>
-              <span class="font-label text-label-lg" data-design-text-token="label-lg">To‘lovni qayd etish</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- 8 KPI Statistic Cards -->
-        <section aria-label="Key Statistics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
-          <!-- 1. Jami o‘quvchilar -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Jami o‘quvchilar</p>
-                <h2 class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1" data-design-text-token="headline-lg">0</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">groups</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-success" data-design-text-token="label-sm">Hozircha o‘quvchilar yo‘q</p>
-          </article>
-
-          <!-- 2. Jami sinflar -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Jami sinflar</p>
-                <h2 class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1" data-design-text-token="headline-lg">0</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">school</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Grades 1-A through 11-B</p>
-          </article>
-
-          <!-- 3. Jami o‘qituvchilar -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Jami o‘qituvchilar</p>
-                <h2 class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1" data-design-text-token="headline-lg">0</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">badge</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">18 nafar sinf rahbari · 16 nafar fan o‘qituvchisi</p>
-          </article>
-
-          <!-- 4. Jami yig‘ilgan mablag‘ -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Jami yig‘ilgan mablag‘</p>
-                <h2 class="font-headline text-headline-md text-light-on-surface tabular-nums mt-1" data-design-text-token="headline-md">0 UZS</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">payments</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">85.0% of expected</p>
-          </article>
-
-          <!-- 5. Qarzdorlik -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Qarzdorlik</p>
-                <h2 class="font-headline text-headline-md text-light-error tabular-nums mt-1" data-design-text-token="headline-md">0 UZS</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-light-error-container text-light-on-error-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">warning</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-light-error tabular-nums" data-design-text-token="label-sm">Across 0 qarzdor o‘quvchi</p>
-          </article>
-
-          <!-- 6. To‘liq to‘lagan o‘quvchilar -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-gradient-to-br from-emerald-50/90 via-white/80 to-emerald-100/70 backdrop-blur-xl border border-emerald-200/80 ring-1 ring-white/70 rounded-md p-gutter-md shadow-[0_8px_24px_rgba(16,185,129,0.10)] flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">To‘liq to‘lagan o‘quvchilar</p>
-                <h2 class="font-headline text-headline-lg text-success tabular-nums mt-1" data-design-text-token="headline-lg">402</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-emerald-100/80 text-emerald-700 ring-1 ring-emerald-200/70 backdrop-blur-md flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">check_circle</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">0% o‘quvchi</p>
-          </article>
-
-          <!-- 7. Qisman to‘lagan o‘quvchilar -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-gradient-to-br from-amber-50/90 via-white/80 to-amber-100/70 backdrop-blur-xl border border-amber-200/80 ring-1 ring-white/70 rounded-md p-gutter-md shadow-[0_8px_24px_rgba(245,158,11,0.10)] flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Qisman to‘lagan o‘quvchilar</p>
-                <h2 class="font-headline text-headline-lg text-warning tabular-nums mt-1" data-design-text-token="headline-lg">32</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-amber-100/80 text-amber-700 ring-1 ring-amber-200/70 backdrop-blur-md flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">pending</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-warning tabular-nums" data-design-text-token="label-sm">6,6% · qisman to‘langan</p>
-          </article>
-
-          <!-- 8. To‘lamagan o‘quvchilar -->
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-gradient-to-br from-rose-50/90 via-white/80 to-rose-100/70 backdrop-blur-xl border border-rose-200/80 ring-1 ring-white/70 rounded-md p-gutter-md shadow-[0_8px_24px_rgba(244,63,94,0.10)] flex flex-col gap-gutter-sm">
-            <header class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">To‘lamagan o‘quvchilar</p>
-                <h2 class="font-headline text-headline-lg text-light-error tabular-nums mt-1" data-design-text-token="headline-lg">48</h2>
-              </div>
-              <div class="w-10 h-10 rounded bg-rose-100/80 text-rose-700 ring-1 ring-rose-200/70 backdrop-blur-md flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">cancel</span>
-              </div>
-            </header>
-            <p class="font-label text-label-sm text-light-error tabular-nums" data-design-text-token="label-sm">10.0% · awaiting payment</p>
-          </article>
-        </section>
-
-        <!-- Moliyaviy tahlil + O‘quvchilar to‘lovlari holati -->
-        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-md">
-          <!-- Moliyaviy tahlil (8 cols) -->
-          <article class="xl:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div>
-                <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Moliyaviy tahlil</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Oylik tushum va qarzdorlik dinamikasi (iyul – dekabr 2026)</p>
-              </div>
-              <div class="flex items-center gap-gutter-md">
-                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface">
-                  <span class="w-2.5 h-2.5 rounded-sm bg-light-primary-container"></span> Yig‘ilgan
-                </span>
-                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface">
-                  <span class="w-2.5 h-2.5 rounded-sm bg-light-error"></span> Qarzdorlik
-                </span>
-              </div>
-            </div>
-
-            <!-- Clean Monthly Bar Chart -->
-            <div class="grid grid-cols-6 gap-gutter-sm items-end h-52 pt-gutter-md border-b border-light-outline-variant/60 pb-2">
-              <div class="flex flex-col items-center gap-2 h-full justify-end">
-                <div class="w-full max-w-[44px] flex items-end gap-1 h-40">
-                  <div class="flex-1 bg-light-primary-container rounded-t-sm h-0" title="0 UZS"></div>
-                  <div class="w-3 bg-light-error/80 rounded-t-sm h-[18%]" title="12.4M Qarzdorlik"></div>
-                </div>
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Jul</span>
-              </div>
-              <div class="flex flex-col items-center gap-2 h-full justify-end">
-                <div class="w-full max-w-[44px] flex items-end gap-1 h-40">
-                  <div class="flex-1 bg-light-primary-container rounded-t-sm h-0" title="0 UZS"></div>
-                  <div class="w-3 bg-light-error/80 rounded-t-sm h-[15%]" title="10.9M Qarzdorlik"></div>
-                </div>
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Aug</span>
-              </div>
-              <div class="flex flex-col items-center gap-2 h-full justify-end">
-                <div class="w-full max-w-[44px] flex items-end gap-1 h-40">
-                  <div class="flex-1 bg-light-primary-container rounded-t-sm h-0" title="0 UZS"></div>
-                  <div class="w-3 bg-light-error/80 rounded-t-sm h-[14%]" title="9.8M Qarzdorlik"></div>
-                </div>
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sep</span>
-              </div>
-              <div class="flex flex-col items-center gap-2 h-full justify-end">
-                <div class="w-full max-w-[44px] flex items-end gap-1 h-40">
-                  <div class="flex-1 bg-light-primary-container rounded-t-sm h-0" title="0 UZS"></div>
-                  <div class="w-3 bg-light-error/80 rounded-t-sm h-[12%]" title="8.7M Qarzdorlik"></div>
-                </div>
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Oct</span>
-              </div>
-              <div class="flex flex-col items-center gap-2 h-full justify-end">
-                <div class="w-full max-w-[44px] flex items-end gap-1 h-40">
-                  <div class="flex-1 bg-light-primary-container rounded-t-sm h-0" title="0 UZS"></div>
-                  <div class="w-3 bg-light-error/80 rounded-t-sm h-[10%]" title="6.9M Qarzdorlik"></div>
-                </div>
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Nov</span>
-              </div>
-              <div class="flex flex-col items-center gap-2 h-full justify-end">
-                <div class="w-full max-w-[44px] flex items-end gap-1 h-40">
-                  <div class="flex-1 bg-light-primary rounded-t-sm h-0" title="0 UZS"></div>
-                  <div class="w-3 bg-light-error rounded-t-sm h-[15%]" title="10.85M Qarzdorlik"></div>
-                </div>
-                <span class="font-label text-label-sm text-light-on-surface font-semibold" data-design-text-token="label-sm">Dec</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-1">
-              <div class="p-3 rounded bg-light-surface-container-low">
-                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">To‘lov holatlari nisbati</p>
-                <p class="font-headline text-title-md text-light-on-surface tabular-nums mt-0.5" data-design-text-token="title-md">85.0% / 15.0%</p>
-              </div>
-              <div class="p-3 rounded bg-light-surface-container-low">
-                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">6 oylik jami tushum</p>
-                <p class="font-headline text-title-md text-light-on-surface tabular-nums mt-0.5" data-design-text-token="title-md">358 050 000 UZS</p>
-              </div>
-              <div class="p-3 rounded bg-light-surface-container-low">
-                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Carry-Forward Qarzdorlik</p>
-                <p class="font-headline text-title-md text-light-error tabular-nums mt-0.5" data-design-text-token="title-md">3 250 000 UZS</p>
-              </div>
-            </div>
-          </article>
-
-          <!-- O‘quvchilar to‘lovlari holati (4 cols) -->
-          <article class="xl:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-            <div>
-              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">O‘quvchilar to‘lovlari holati</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">482 nafar o‘quvchi bo‘yicha taqsimot</p>
-            </div>
-
-            <!-- Donut Chart Visual -->
-            <div class="flex items-center justify-center py-2">
-              <div class="relative w-40 h-40">
-                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
-                  <circle cx="18" cy="18" r="15.915" fill="none" class="stroke-light-error-container" stroke-width="3.8"></circle>
-                  <circle cx="18" cy="18" r="15.915" fill="none" class="stroke-success" stroke-width="3.8" stroke-dasharray="83.4 16.6" stroke-dashoffset="0"></circle>
-                  <circle cx="18" cy="18" r="15.915" fill="none" class="stroke-warning" stroke-width="3.8" stroke-dasharray="6.6 93.4" stroke-dashoffset="-83.4"></circle>
-                  <circle cx="18" cy="18" r="15.915" fill="none" class="stroke-light-error" stroke-width="3.8" stroke-dasharray="10.0 90.0" stroke-dashoffset="-90.0"></circle>
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">83.4%</span>
-                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">To‘liq to‘langan</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-2.5">
-              <div class="flex items-center justify-between p-2.5 rounded bg-light-surface-container-low">
-                <span class="flex items-center gap-2 font-label text-label-md text-light-on-surface">
-                  <span class="w-2.5 h-2.5 rounded-full bg-success"></span> To‘liq to‘langan
-                </span>
-                <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">402 (83.4%)</span>
-              </div>
-              <div class="flex items-center justify-between p-2.5 rounded bg-light-surface-container-low">
-                <span class="flex items-center gap-2 font-label text-label-md text-light-on-surface">
-                  <span class="w-2.5 h-2.5 rounded-full bg-warning"></span> Qisman to‘langan
-                </span>
-                <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">32 (6.6%)</span>
-              </div>
-              <div class="flex items-center justify-between p-2.5 rounded bg-light-surface-container-low">
-                <span class="flex items-center gap-2 font-label text-label-md text-light-on-surface">
-                  <span class="w-2.5 h-2.5 rounded-full bg-light-error"></span> To‘lanmagan
-                </span>
-                <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">48 (10.0%)</span>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        <!-- Qarzdorlar haqida qisqacha & So‘nggi to‘lovlar -->
-        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-md">
-          <!-- Qarzdorlar haqida qisqacha (5 cols) -->
-          <article class="xl:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-hidden flex flex-col">
-            <div class="p-gutter-md border-b border-light-outline-variant/60 flex items-center justify-between gap-2">
-              <div>
-                <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Qarzdorlar haqida qisqacha</h2>
-                <p class="font-label text-label-sm text-light-error tabular-nums mt-0.5" data-design-text-token="label-sm">48 nafar qarzdor · jami 0 so‘m</p>
-              </div>
-              <a href="../debtors_management/code.html" class="font-label text-label-md text-light-primary-container hover:underline" data-design-text-token="label-md">Barchasini ko‘rish →</a>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-                  <tr>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase">O‘quvchi</th>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase">Sinf</th>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Qarzdorlik</th>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase">Holat</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="4" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-              </table>
-            </div>
-          </article>
-
-          <!-- So‘nggi to‘lovlar (7 cols) -->
-          <article class="xl:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-hidden flex flex-col">
-            <div class="p-gutter-md border-b border-light-outline-variant/60 flex items-center justify-between gap-2">
-              <div>
-                <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">So‘nggi to‘lovlar</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">O‘quvchilarning oxirgi qayd etilgan ovqatlanish to‘lovlari</p>
-              </div>
-              <a href="../payments_management/code.html" class="shrink-0 font-label text-label-md text-light-primary-container hover:underline" data-design-text-token="label-md">All To‘lovlar →</a>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-                  <tr>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase">O‘quvchi ismi</th>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase">Sinf</th>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase text-right">To‘langan summa</th>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase">Sana</th>
-                    <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant uppercase">Holat</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="5" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-              </table>
-            </div>
-          </article>
-        </section>
-
-        <!-- Recent Activity Feed -->
-        <section class="rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-lowest p-8 text-center"><h2 class="font-headline text-headline-sm text-light-on-surface">Hozircha yangi faoliyat yo‘q</h2><p class="mt-1 text-body-md text-light-on-surface-variant">To‘lovlar va amallar qayd etilgach, ular shu yerda ko‘rinadi.</p></section>
-      </main>
+ <div class="flex flex-wrap items-end justify-between gap-3"><div><h1 class="text-2xl font-bold text-slate-900">Boshqaruv paneli</h1><p class="mt-1 text-sm text-slate-500">Maktab ovqatlanish to‘lovlari va qarzdorlik holati.</p><p id="dashboard-period" class="mt-1 text-xs text-slate-500">Hisob davri yuklanmoqda...</p></div><a href="../payments_management/code.html" class="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">+ To‘lovni qayd etish</a></div>
+ <div id="dashboard-alert" role="status" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+ <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">Faol o‘quvchilar</p><p id="kpi-students" class="mt-1 text-2xl font-bold">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">Faol sinflar</p><p id="kpi-classes" class="mt-1 text-2xl font-bold">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">Faol o‘qituvchilar</p><p id="kpi-teachers" class="mt-1 text-2xl font-bold">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">Hisoblangan jami</p><p id="kpi-due" class="mt-1 text-xl font-bold">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">Qabul qilingan to‘lovlar</p><p id="kpi-paid" class="mt-1 text-xl font-bold text-green-700">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">Qolgan qarzdorlik</p><p id="kpi-balance" class="mt-1 text-xl font-bold text-red-700">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">To‘liq to‘laganlar</p><p id="kpi-paid-count" class="mt-1 text-2xl font-bold text-green-700">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">Qisman / to‘lamagan</p><p id="kpi-pending-count" class="mt-1 text-2xl font-bold text-amber-700">—</p></article>
+ </section>
+ <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+ <article class="rounded-xl border bg-white p-4"><div class="flex justify-between items-center"><h2 class="font-semibold">To‘lov holatlari</h2><a href="../payments_management/code.html" class="text-sm text-blue-700">Batafsil</a></div><div class="mt-4 flex flex-wrap gap-3 text-sm"><span id="status-paid" class="rounded-full bg-green-100 px-3 py-1 text-green-800">To‘langan: —</span><span id="status-partial" class="rounded-full bg-amber-100 px-3 py-1 text-amber-800">Qisman: —</span><span id="status-unpaid" class="rounded-full bg-red-100 px-3 py-1 text-red-800">To‘lanmagan: —</span><span id="status-missing" class="rounded-full bg-slate-100 px-3 py-1 text-slate-700">Hisob yo‘q: —</span></div><div id="status-bar" class="mt-4 flex h-3 overflow-hidden rounded-full bg-slate-100"><div id="bar-paid" class="bg-green-500"></div><div id="bar-partial" class="bg-amber-400"></div><div id="bar-unpaid" class="bg-red-500"></div><div id="bar-missing" class="bg-slate-400"></div></div><p id="status-percent" class="mt-2 text-xs text-slate-500">—</p></article>
+ <article class="rounded-xl border bg-white p-4"><h2 class="font-semibold">So‘nggi 6 hisob davri</h2><div id="trend-chart" class="mt-4 grid grid-cols-6 gap-2 items-end min-h-36"><p class="col-span-6 text-sm text-slate-500">Ma’lumot yuklanmoqda...</p></div><div class="mt-2 flex gap-4 text-xs text-slate-500"><span>● To‘langan</span><span>● Qarz qoldig‘i</span></div></article>
+ </section>
+ <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+ <article class="rounded-xl border bg-white overflow-hidden"><div class="p-4 border-b flex justify-between"><h2 class="font-semibold">Eng katta qarzdorlar</h2><a href="../debtors_management/code.html" class="text-sm text-blue-700">Barchasi</a></div><div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="p-3">O‘quvchi</th><th class="p-3">Sinf</th><th class="p-3 text-right">Qarz</th></tr></thead><tbody id="dashboard-debtors"><tr><td colspan="3" class="p-6 text-center">Yuklanmoqda...</td></tr></tbody></table></div></article>
+ <article class="rounded-xl border bg-white overflow-hidden"><div class="p-4 border-b flex justify-between"><h2 class="font-semibold">So‘nggi to‘lovlar</h2><a href="../payments_management/code.html" class="text-sm text-blue-700">Barchasi</a></div><div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="p-3">O‘quvchi</th><th class="p-3">Sana</th><th class="p-3 text-right">Summa</th></tr></thead><tbody id="dashboard-payments"><tr><td colspan="3" class="p-6 text-center">Yuklanmoqda...</td></tr></tbody></table></div></article>
+ </section>
+ <section class="rounded-xl border bg-white overflow-hidden"><div class="p-4 border-b flex justify-between"><h2 class="font-semibold">Oxirgi administrator amallari</h2><a href="../history_audit_log/code.html" class="text-sm text-blue-700">Audit jurnali</a></div><div id="dashboard-activity" class="divide-y"><p class="p-5 text-sm text-slate-500">Yuklanmoqda...</p></div></section>
+ </main>
     </div>
   </div>
 
-  <script>
-    function toggleSidebar() {
-      const sb = document.getElementById('app-sidebar');
-      const bd = document.getElementById('mobile-backdrop');
-      sb.classList.toggle('-translate-x-full');
-      bd.classList.toggle('hidden');
-    }
-    const i18n = {
-      uz: {
-        nav_dashboard: 'Bosh sahifa',
-        nav_classes: 'Sinflar',
-        nav_payments: "To'lovlar",
-        nav_debtors: 'Qarzdorlar',
-        nav_add_student: "O'quvchi qo'shish",
-        nav_pricing: 'Narxlar',
-        nav_settings: 'Sozlamalar',
-        nav_teachers: "O'qituvchilar",
-        nav_history: 'Tarix',
-        page_title: 'Boshqaruv paneli'
-      },
-      cyrl: {
-        nav_dashboard: 'Дашборд',
-        nav_classes: 'Синфлар',
-        nav_payments: 'Тўловлар',
-        nav_debtors: 'Қарздорлар',
-        nav_add_student: 'Ўқувчи қўшиш',
-        nav_pricing: 'Нархлар',
-        nav_settings: 'Созламалар',
-        nav_teachers: 'Ўқитувчилар',
-        nav_history: 'Тарих',
-        page_title: 'Бошқарув панели'
-      }
-    };
-    function setLang(lang) {
-      const uzBtn = document.getElementById('lang-uz');
-      const cyrlBtn = document.getElementById('lang-uz-cyrl');
-      if (lang === 'uz') {
-        uzBtn.className = 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container transition-colors duration-state-change';
-        cyrlBtn.className = 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
-      } else {
-        cyrlBtn.className = 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container transition-colors duration-state-change';
-        uzBtn.className = 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
-      }
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key]) el.textContent = i18n[lang][key];
-      });
-    }
-    setInterval(() => {
-      const now = new Sana();
-      const pad = n => String(n).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    }, 1000);
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../assets/schoolpay.js"></script>
+<script>
+(()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape,money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m';let client;
+async function all(table,cols,config){let out=[];for(let n=0;;n+=1000){let q=client.from(table).select(cols);if(config)q=config(q);const {data,error}=await q.range(n,n+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;}return out;}
+function alertMsg(t){const e=$('dashboard-alert');e.textContent=t;e.className='rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800';e.classList.remove('hidden');}
+function balance(c){return Math.max(0,Number(c.amount_due||0)-Number(c.amount_paid||0)-Number(c.carried_forward_out||0)-Number(c.credit_forward_in||0));}
+function status(c){if(!c)return'missing';const b=balance(c);if(b<=0)return'paid';return Number(c.amount_paid||0)>0?'partial':'unpaid';}
+function date(v){return v?new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',dateStyle:'short'}).format(new Date(v)):'—';}
+async function load(){try{const [periods,students,classes,teachers,audit]=await Promise.all([all('billing_periods','id,period_month,opens_on,closes_on',q=>q.order('opens_on',{ascending:false})),all('students','id,full_name,class_id,is_active',q=>q.eq('is_active',true).order('full_name')),all('classes','id,name,is_active',q=>q.eq('is_active',true).order('name')),all('teachers','id,full_name,is_active',q=>q.eq('is_active',true).order('full_name')),all('audit_log','id,action,entity_type,entity_id,details,created_at',q=>q.order('created_at',{ascending:false}).limit(8))]);if(!periods.length)throw Error('Hisob davri yaratilmagan. Avval hisob davrini oching.');const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date()),period=periods.find(p=>p.opens_on<=today&&p.closes_on>=today)||periods[0];$('dashboard-period').textContent='Hisob davri: '+period.period_month+' ('+period.opens_on+' — '+period.closes_on+')';
+const [charges,payments]=await Promise.all([all('student_charges','id,student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,credit_forward_in',q=>q.eq('billing_period_id',period.id)),all('payments','id,student_id,billing_period_id,amount,method,status,received_at',q=>q.eq('billing_period_id',period.id).eq('status','posted').order('received_at',{ascending:false}).limit(10))]);
+const cm=new Map(classes.map(c=>[c.id,c.name])),sm=new Map(students.map(s=>[s.id,s])),chargeMap=new Map(charges.map(c=>[c.student_id,c]));
+const rows=students.map(s=>({student:s,charge:chargeMap.get(s.id)||null,balance:chargeMap.has(s.id)?balance(chargeMap.get(s.id)):0,state:status(chargeMap.get(s.id)||null)}));
+const paid=rows.filter(r=>r.state==='paid').length,partial=rows.filter(r=>r.state==='partial').length,unpaid=rows.filter(r=>r.state==='unpaid').length,missing=rows.filter(r=>r.state==='missing').length;
+const due=charges.reduce((n,c)=>n+Math.max(0,Number(c.amount_due||0)-Number(c.carried_forward_out||0)-Number(c.credit_forward_in||0)),0),paidAmount=charges.reduce((n,c)=>n+Number(c.amount_paid||0),0),debt=rows.reduce((n,r)=>n+r.balance,0);
+$('kpi-students').textContent=students.length;$('kpi-classes').textContent=classes.length;$('kpi-teachers').textContent=teachers.length;$('kpi-due').textContent=money(due);$('kpi-paid').textContent=money(paidAmount);$('kpi-balance').textContent=money(debt);$('kpi-paid-count').textContent=paid;$('kpi-pending-count').textContent=partial+unpaid;
+$('status-paid').textContent='To‘langan: '+paid;$('status-partial').textContent='Qisman: '+partial;$('status-unpaid').textContent='To‘lanmagan: '+unpaid;$('status-missing').textContent='Hisob yo‘q: '+missing;
+const total=Math.max(1,rows.length);[['paid',paid],['partial',partial],['unpaid',unpaid],['missing',missing]].forEach(([k,n])=>$('bar-'+k).style.width=(n/total*100)+'%');$('status-percent').textContent='Faol o‘quvchilar: '+students.length+' · To‘lovlar qamrovi: '+(students.length?Math.round((students.length-missing)/students.length*100):0)+'%';
+const top=[...rows].filter(r=>r.balance>0).sort((a,b)=>b.balance-a.balance).slice(0,5);$('dashboard-debtors').innerHTML=top.length?top.map(r=>'<tr class="border-t"><td class="p-3 font-medium">'+esc(r.student.full_name)+'</td><td class="p-3">'+esc(cm.get(r.student.class_id)||'—')+'</td><td class="p-3 text-right font-semibold text-red-700">'+money(r.balance)+'</td></tr>').join(''):'<tr><td colspan="3" class="p-6 text-center text-slate-500">Qarzdor yo‘q.</td></tr>';
+$('dashboard-payments').innerHTML=payments.length?payments.map(p=>'<tr class="border-t"><td class="p-3 font-medium">'+esc(sm.get(p.student_id)?.full_name||'Topilmadi')+'</td><td class="p-3 text-sm">'+date(p.received_at)+'</td><td class="p-3 text-right">'+money(p.amount)+'</td></tr>').join(''):'<tr><td colspan="3" class="p-6 text-center text-slate-500">Hozircha to‘lov yo‘q.</td></tr>';
+const trend=periods.slice(0,6).reverse();const trendData=await Promise.all(trend.map(async p=>{const cs=await all('student_charges','amount_due,amount_paid,carried_forward_out,credit_forward_in',q=>q.eq('billing_period_id',p.id));return {label:new Intl.DateTimeFormat('uz-UZ',{month:'short',timeZone:'Asia/Tashkent'}).format(new Date(p.period_month+'T12:00:00')),paid:cs.reduce((n,c)=>n+Number(c.amount_paid||0),0),debt:cs.reduce((n,c)=>n+Math.max(0,Number(c.amount_due||0)-Number(c.amount_paid||0)-Number(c.carried_forward_out||0)-Number(c.credit_forward_in||0)),0)};}));const max=Math.max(1,...trendData.flatMap(x=>[x.paid,x.debt]));$('trend-chart').innerHTML=trendData.map(x=>'<div class="flex h-full min-w-0 flex-col justify-end items-center gap-1"><div class="flex h-28 w-full max-w-12 items-end gap-1"><div title="To‘langan '+money(x.paid)+'" class="flex-1 rounded-t bg-blue-600" style="height:'+Math.max(2,x.paid/max*100)+'%"></div><div title="Qarz '+money(x.debt)+'" class="flex-1 rounded-t bg-red-400" style="height:'+Math.max(2,x.debt/max*100)+'%"></div></div><span class="text-[10px] text-slate-500">'+esc(x.label)+'</span></div>').join('')||'<p class="col-span-6 text-sm text-slate-500">Tarixiy ma’lumot yo‘q.</p>';
+$('dashboard-activity').innerHTML=audit.length?audit.map(x=>'<div class="flex flex-wrap justify-between gap-2 p-3 text-sm"><span><strong>'+esc(x.action)+'</strong> · '+esc(x.entity_type)+' '+esc(x.entity_id||'')+'</span><span class="text-xs text-slate-500">'+date(x.created_at)+'</span></div>').join(''):'<p class="p-5 text-sm text-slate-500">Yangi faoliyat yo‘q.</p>';
+}catch(e){alertMsg('Bosh panel ma’lumotlarini yuklab bo‘lmadi: '+(e.message||'Noma’lum xatolik'));}}
+window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};
+window.setLang=lang=>{const uz=$('lang-uz'),cy=$('lang-uz-cyrl');if(uz&&cy){uz.classList.toggle('bg-light-primary-container',lang==='uz');cy.classList.toggle('bg-light-primary-container',lang==='cyrl');}};
+(async()=>{const auth=await SchoolPay.requireAdmin();if(!auth)return;client=auth.client;await load();})();
+})();
+</script>
 
 
 </body></html>
