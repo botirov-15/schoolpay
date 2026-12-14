@@ -271,24 +271,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-          <div>
-            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Sinflarni boshqarish</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5" data-design-text-token="body-md">O‘quvchilar ro‘yxati, sinf rahbari va to‘lovlar holatini ko‘rish uchun sinfni tanlang.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-gutter-sm">
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-              <input type="search" placeholder="Search class or teacher..." class="pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md focus:border-light-primary-container focus:ring-2 focus:ring-light-primary-container/20 focus:outline-none">
-            </div>
-          </div>
-        </div>
-
-        <!-- Sinflar Grid -->
-        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md">
-          <div class="col-span-full rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-lowest p-10 text-center"><span class="material-symbols-outlined text-4xl text-light-on-surface-variant">school</span><h2 class="mt-3 font-headline text-headline-sm text-light-on-surface">Hozircha sinflar mavjud emas</h2><p class="mt-1 text-body-md text-light-on-surface-variant">Sinflar bazaga ulangach, shu yerda ko‘rinadi.</p></div>
-        </section>
-      </main>
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+    <div><h1 class="font-headline text-headline-lg text-light-on-surface">Sinflarni boshqarish</h1><p class="font-body text-body-md text-light-on-surface-variant mt-1">Sinflarni qo‘shing, tahrirlang va o‘quvchilar ro‘yxatini boshqaring.</p></div>
+    <div class="flex flex-wrap gap-2">
+      <input id="class-search" type="search" placeholder="Sinf yoki sinf rahbarini qidirish..." class="px-3 py-2 rounded border border-light-outline-variant text-body-md">
+      <button id="add-class-btn" class="px-4 py-2 rounded bg-light-primary-container text-white font-semibold">+ Sinf qo‘shish</button>
+    </div>
+  </div>
+  <div id="classes-summary" class="text-sm text-light-on-surface-variant">Sinflar yuklanmoqda...</div>
+  <section id="classes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div class="col-span-full p-10 text-center text-light-on-surface-variant">Ma’lumotlar yuklanmoqda...</div>
+  </section>
+  <div id="class-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 p-4">
+    <section class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-5"><h2 id="class-modal-title" class="text-xl font-bold text-slate-900">Yangi sinf qo‘shish</h2><button id="close-class-modal" type="button" class="text-2xl text-slate-500" aria-label="Yopish">×</button></div>
+      <form id="class-form" class="space-y-4">
+        <input id="class-id" type="hidden">
+        <label class="block"><span class="block mb-1 text-sm font-semibold text-slate-700">Sinf nomi *</span><input id="class-name" required maxlength="30" placeholder="Masalan: 7-A" class="w-full rounded-lg border border-slate-300 px-3 py-2.5"></label>
+        <label class="block"><span class="block mb-1 text-sm font-semibold text-slate-700">Nechanchi sinf? *</span><input id="class-grade" required type="number" min="1" max="11" placeholder="7" class="w-full rounded-lg border border-slate-300 px-3 py-2.5"></label>
+        <label class="block"><span class="block mb-1 text-sm font-semibold text-slate-700">Sinf rahbari</span><select id="class-teacher" class="w-full rounded-lg border border-slate-300 px-3 py-2.5"><option value="">Sinf rahbarini tanlang</option></select></label>
+        <p id="class-form-error" class="hidden text-sm text-red-600" role="alert"></p>
+        <div class="flex justify-end gap-2 pt-2"><button id="cancel-class" type="button" class="rounded-lg border px-4 py-2.5 text-slate-700">Bekor qilish</button><button id="save-class" type="submit" class="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white">Saqlash</button></div>
+      </form>
+    </section>
+  </div>
+</main>
     </div>
   </div>
   <script>
@@ -309,4 +316,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../assets/schoolpay.js"></script><script>
+(async function(){
+ const access=await SchoolPay.requireAdmin(); if(!access)return;
+ const sb=access.client, grid=document.getElementById('classes-grid'), modal=document.getElementById('class-modal'), form=document.getElementById('class-form');
+ let allClasses=[], allTeachers=[];
+ const openModal=(item=null)=>{form.reset();document.getElementById('class-id').value=item?.id||'';document.getElementById('class-modal-title').textContent=item?'Sinfni tahrirlash':'Yangi sinf qo‘shish';document.getElementById('class-name').value=item?.name||'';document.getElementById('class-grade').value=item?.grade||'';document.getElementById('class-teacher').value=item?.homeroom_teacher_id||'';document.getElementById('class-form-error').classList.add('hidden');modal.classList.remove('hidden');modal.classList.add('flex');};
+ const closeModal=()=>{modal.classList.add('hidden');modal.classList.remove('flex');};
+ document.getElementById('add-class-btn').addEventListener('click',()=>openModal());
+ ['close-class-modal','cancel-class'].forEach(id=>document.getElementById(id).addEventListener('click',closeModal));
+ async function load(){
+  grid.innerHTML='<div class="col-span-full p-8 text-center text-slate-500">Sinflar yuklanmoqda...</div>';
+  const [c,t,s]=await Promise.all([sb.from('classes').select('id,name,grade,homeroom_teacher_id').eq('is_active',true).order('grade').order('name'),sb.from('teachers').select('id,full_name').eq('is_active',true).order('full_name'),sb.from('students').select('id,class_id').eq('is_active',true)]);
+  if(c.error||t.error||s.error){grid.innerHTML='<div class="col-span-full rounded-lg bg-red-50 p-5 text-red-700">Ma’lumotlarni yuklab bo‘lmadi. Sahifani yangilang.</div>';return;}
+  allClasses=c.data||[];allTeachers=t.data||[];
+  const counts={};(s.data||[]).forEach(x=>counts[x.class_id]=(counts[x.class_id]||0)+1);
+  const teacherMap=Object.fromEntries(allTeachers.map(x=>[x.id,x.full_name]));
+  document.getElementById('classes-summary').textContent=allClasses.length+' ta sinf · '+(s.data||[]).length+' nafar o‘quvchi';
+  document.getElementById('class-teacher').innerHTML='<option value="">Sinf rahbari belgilanmagan</option>'+allTeachers.map(x=>'<option value="'+SchoolPay.escape(x.id)+'">'+SchoolPay.escape(x.full_name)+'</option>').join('');
+  render(counts,teacherMap);
+ }
+ function render(counts={},teacherMap={}){
+  const term=document.getElementById('class-search').value.trim().toLocaleLowerCase('uz');
+  const filtered=allClasses.filter(x=>(x.name+' '+(teacherMap[x.homeroom_teacher_id]||'')).toLocaleLowerCase('uz').includes(term));
+  if(!filtered.length){grid.innerHTML='<div class="col-span-full rounded-xl border border-dashed p-10 text-center text-slate-500">Hozircha sinf topilmadi. “Sinf qo‘shish” tugmasi orqali yangi sinf yarating.</div>';return;}
+  grid.innerHTML=filtered.map(x=>'<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-start justify-between gap-2"><div><h2 class="text-xl font-bold text-slate-900">'+SchoolPay.escape(x.name)+'</h2><p class="mt-1 text-sm text-slate-500">'+SchoolPay.escape(teacherMap[x.homeroom_teacher_id]||'Sinf rahbari biriktirilmagan')+'</p></div><span class="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">'+(counts[x.id]||0)+' nafar</span></div><div class="mt-5 flex flex-wrap gap-2"><a class="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white" href="../class_details_7_a/code.html?id='+encodeURIComponent(x.id)+'">Sinfni ochish</a><button data-edit="'+SchoolPay.escape(x.id)+'" class="rounded-lg border px-3 py-2 text-sm">Tahrirlash</button><button data-delete="'+SchoolPay.escape(x.id)+'" class="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700">O‘chirish</button></div></article>').join('');
+ }
+ document.getElementById('class-search').addEventListener('input',()=>{const teacherMap=Object.fromEntries(allTeachers.map(x=>[x.id,x.full_name]));render({},teacherMap);});
+ grid.addEventListener('click',async e=>{
+  const edit=e.target.closest('[data-edit]');if(edit){openModal(allClasses.find(x=>x.id===edit.dataset.edit));return;}
+  const del=e.target.closest('[data-delete]');if(del){const item=allClasses.find(x=>x.id===del.dataset.delete);if(!item)return;
+   if(!confirm(item.name+' sinfini o‘chirmoqchimisiz?'))return;
+   const {count,error:countError}=await sb.from('students').select('id',{count:'exact',head:true}).eq('class_id',item.id).eq('is_active',true);
+   if(countError){alert('O‘quvchilar sonini tekshirib bo‘lmadi.');return;}
+   if(count>0){alert('Bu sinfda '+count+' nafar o‘quvchi bor. Avval o‘quvchilarni boshqa sinfga o‘tkazing.');return;}
+   const {error}=await sb.from('classes').delete().eq('id',item.id);if(error){alert('Sinfni o‘chirib bo‘lmadi: '+error.message);return;}await load();
+  }
+ });
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const id=document.getElementById('class-id').value,name=document.getElementById('class-name').value.trim(),grade=Number(document.getElementById('class-grade').value),teacher=document.getElementById('class-teacher').value||null,err=document.getElementById('class-form-error');
+  if(!name||!Number.isInteger(grade)||grade<1||grade>11){err.textContent='Sinf nomi va 1 dan 11 gacha bo‘lgan sinf raqamini kiriting.';err.classList.remove('hidden');return;}
+  const payload={name,grade,homeroom_teacher_id:teacher,updated_at:new Date().toISOString()};
+  const result=id?await sb.from('classes').update(payload).eq('id',id):await sb.from('classes').insert(payload);
+  if(result.error){err.textContent=result.error.code==='23505'?'Bunday nomdagi sinf allaqachon mavjud.':result.error.message;err.classList.remove('hidden');return;}
+  closeModal();await load();
+ });
+ await load();
+})();
+</script></body></html>

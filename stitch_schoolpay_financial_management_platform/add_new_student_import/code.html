@@ -216,97 +216,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-        <div>
-          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Yangi o‘quvchi qo‘shish</h1>
-          <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Bitta o‘quvchini ro‘yxatdan o‘tkazing yoki Excel fayli orqali butun sinf ro‘yxatini yuklang.</p>
-        </div>
-
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg">
-          <!-- Single O‘quvchini ro‘yxatdan o‘tkazish (6 cols) -->
-          <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <h2 class="font-headline text-headline-sm text-light-on-surface">O‘quvchini ro‘yxatdan o‘tkazish</h2>
-            <div id="save-success" class="hidden p-3 rounded bg-success-container text-on-success-container font-label text-label-md flex items-center gap-2">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
-              <span>O‘quvchi muvaffaqiyatli saqlandi. Dastlabki to‘lov holati: to‘lanmagan.</span>
-            </div>
-            <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); document.getElementById(&#39;save-success&#39;).classList.remove(&#39;hidden&#39;);">
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">O‘quvchining to‘liq ismi <span class="text-light-error">*</span></span>
-                <input type="text" required placeholder="e.g. Kamola Nazarova" class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Sinfni tanlash <span class="text-light-error">*</span></span>
-                <select required class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
-                  <option value>Sinfni tanlang...</option>
-                  <option>1-A</option>
-                  <option>1-B</option>
-                  <option>2-A</option>
-                  <option>5-B</option>
-                  <option value="" selected>Sinfni tanlang</option>
-                  <option>9-A</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Ota-ona yoki vasiy F.I.Sh. <span class="text-light-error">*</span></span>
-                <input type="text" required placeholder="e.g. Dilshod Nazarov" class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
-              </label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-                <label class="flex flex-col gap-1.5">
-                  <span class="font-label text-label-md text-light-on-surface">Ota-ona telefon raqami <span class="text-light-error">*</span></span>
-                  <input type="tel" required placeholder="+998 90 123 45 67" class="px-3.5 py-2.5 rounded border border-light-outline-variant font-mono text-mono-md">
-                </label>
-                <label class="flex flex-col gap-1.5">
-                  <span class="font-label text-label-md text-light-on-surface">Telegram foydalanuvchi nomi</span>
-                  <input type="text" placeholder="@username or t.me/..." class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
-                </label>
-              </div>
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Qo‘shimcha izoh (ixtiyoriy)</span>
-                <textarea rows="2" placeholder="Dietary notes or special billing remarks..." class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md"></textarea>
-              </label>
-              <div class="flex items-center justify-end gap-gutter-sm pt-2">
-                <button type="reset" class="px-gutter-md py-2.5 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Bekor qilish</button>
-                <button type="submit" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">O‘quvchini saqlash</button>
-              </div>
-            </form>
-          </section>
-
-          <!-- Excel Import Interface (6 cols) -->
-          <section class="xl:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="font-headline text-headline-sm text-light-on-surface">Excel orqali o‘quvchilarni yuklash</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant">`.xlsx` yoki `.csv` faylini yuklang va saqlashdan oldin ma’lumotlarni ko‘rib chiqing</p>
-              </div>
-              <span class="px-2.5 py-1 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Fayl tanlanmagan</span>
-            </div>
-
-            <div class="border-2 border-dashed border-light-outline-variant rounded-md p-gutter-lg text-center bg-light-surface-container-low/50 flex flex-col items-center gap-2">
-              <span class="material-symbols-outlined text-headline-lg text-light-primary-container" aria-hidden="true">upload_file</span>
-              <p class="font-label text-label-lg text-light-on-surface">Fayl tanlanmagan</p>
-              <p class="font-body text-body-md text-light-on-surface-variant">Import fayli tanlanmagan</p>
-            </div>
-
-            <div class="border border-light-outline-variant/60 rounded-md overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-                  <tr>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">To‘liq ism</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Sinf</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Ota-ona telefon raqami</th>
-                    <th scope="col" class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant uppercase">Holat</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="4" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-              </table>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="button" class="px-gutter-lg py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Yuklash va saqlash</button>
-            </div>
-          </section>
-        </div>
-      </main>
+  <div><h1 class="font-headline text-headline-lg text-light-on-surface">Yangi o‘quvchi qo‘shish</h1><p class="mt-1 text-body-md text-light-on-surface-variant">O‘quvchi ma’lumotlarini kiriting. Saqlangandan so‘ng joriy oy uchun to‘lov majburiyati avtomatik yaratiladi.</p></div>
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <section class="rounded-xl border border-light-outline-variant/70 bg-white p-6 shadow-sm">
+      <h2 class="mb-5 text-lg font-bold text-slate-900">O‘quvchini ro‘yxatdan o‘tkazish</h2>
+      <div id="student-feedback" class="hidden mb-4 rounded-lg p-3 text-sm" role="status"></div>
+      <form id="student-form" class="space-y-4">
+        <label class="block"><span class="mb-1 block text-sm font-semibold text-slate-700">O‘quvchining F.I.Sh. *</span><input id="student-name" name="full_name" required maxlength="160" autocomplete="name" placeholder="Masalan: Ali Valiyev" class="w-full rounded-lg border border-slate-300 px-3 py-2.5"></label>
+        <label class="block"><span class="mb-1 block text-sm font-semibold text-slate-700">Sinf *</span><select id="student-class" name="class_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2.5"><option value="">Sinflar yuklanmoqda...</option></select></label>
+        <label class="block"><span class="mb-1 block text-sm font-semibold text-slate-700">Ota-ona yoki vasiy F.I.Sh. *</span><input id="guardian-name" name="guardian_name" required maxlength="160" placeholder="Ota-onaning to‘liq ismi" class="w-full rounded-lg border border-slate-300 px-3 py-2.5"></label>
+        <label class="block"><span class="mb-1 block text-sm font-semibold text-slate-700">Ota-ona telefon raqami *</span><input id="guardian-phone" name="guardian_phone" type="tel" required maxlength="30" placeholder="+998 90 123 45 67" class="w-full rounded-lg border border-slate-300 px-3 py-2.5"></label>
+        <label class="block"><span class="mb-1 block text-sm font-semibold text-slate-700">Telegram (ixtiyoriy)</span><input id="guardian-telegram" name="guardian_telegram" maxlength="100" placeholder="@foydalanuvchi" class="w-full rounded-lg border border-slate-300 px-3 py-2.5"></label>
+        <label class="block"><span class="mb-1 block text-sm font-semibold text-slate-700">Qo‘shimcha izoh</span><textarea id="student-notes" name="notes" rows="3" maxlength="1000" placeholder="Ixtiyoriy izoh..." class="w-full rounded-lg border border-slate-300 px-3 py-2.5"></textarea></label>
+        <div class="flex justify-end gap-2"><button type="reset" class="rounded-lg border border-slate-300 px-4 py-2.5">Tozalash</button><button id="save-student" type="submit" class="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white">O‘quvchini saqlash</button></div>
+      </form>
+    </section>
+    <section class="rounded-xl border border-light-outline-variant/70 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-bold text-slate-900">Excel orqali bir nechta o‘quvchi qo‘shish</h2>
+      <p class="mt-1 text-sm text-slate-600">Excel faylida quyidagi ustunlar bo‘lishi kerak: O‘quvchi F.I.Sh., Sinf, Ota-ona F.I.Sh., Telefon, Telegram, Izoh.</p>
+      <label class="mt-5 block"><span class="mb-2 block text-sm font-semibold text-slate-700">Excel yoki CSV faylini tanlang</span><input id="student-file" type="file" accept=".xlsx,.xls,.csv" class="w-full rounded-lg border border-slate-300 p-2"></label>
+      <div id="import-feedback" class="mt-3 text-sm text-slate-600">Fayl tanlanmagan.</div>
+      <div class="mt-4 max-h-72 overflow-auto rounded-lg border border-slate-200"><table class="w-full text-left text-sm"><thead class="sticky top-0 bg-slate-100"><tr><th class="p-2">O‘quvchi</th><th class="p-2">Sinf</th><th class="p-2">Telefon</th><th class="p-2">Holat</th></tr></thead><tbody id="import-preview"><tr><td colspan="4" class="p-5 text-center text-slate-500">Hozircha ma’lumot yo‘q</td></tr></tbody></table></div>
+      <button id="import-save" type="button" disabled class="mt-4 w-full rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white disabled:opacity-40">Tekshirilgan o‘quvchilarni saqlash</button>
+    </section>
+  </div>
+</main>
     </div>
   </div>
   <script>
@@ -327,4 +261,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../assets/schoolpay.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script>
+(async function(){
+ const access=await SchoolPay.requireAdmin();if(!access)return;const sb=access.client;
+ const select=document.getElementById('student-class'),form=document.getElementById('student-form'),feedback=document.getElementById('student-feedback');
+ let classes=[],importRows=[];
+ function message(el,text,ok){el.textContent=text;el.className='mb-4 rounded-lg p-3 text-sm '+(ok?'bg-green-50 text-green-800':'bg-red-50 text-red-700');el.classList.remove('hidden');}
+ const {data,error}=await sb.from('classes').select('id,name').eq('is_active',true).order('grade').order('name');
+ if(error){select.innerHTML='<option value="">Sinflarni yuklab bo‘lmadi</option>';message(feedback,'Sinflar ro‘yxatini yuklab bo‘lmadi.',false);return;}
+ classes=data||[];select.innerHTML='<option value="">Sinfni tanlang</option>'+classes.map(x=>'<option value="'+SchoolPay.escape(x.id)+'">'+SchoolPay.escape(x.name)+'</option>').join('');
+ const preset=new URLSearchParams(location.search).get('class_id');if(preset&&classes.some(x=>x.id===preset))select.value=preset;
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const payload={full_name:document.getElementById('student-name').value.trim(),class_id:select.value,guardian_name:document.getElementById('guardian-name').value.trim(),guardian_phone:document.getElementById('guardian-phone').value.trim(),guardian_telegram:document.getElementById('guardian-telegram').value.trim()||null,notes:document.getElementById('student-notes').value.trim()||null};
+  const btn=document.getElementById('save-student');btn.disabled=true;btn.textContent='Saqlanmoqda...';
+  const {data:student,error}=await sb.from('students').insert(payload).select('id,class_id').single();
+  btn.disabled=false;btn.textContent='O‘quvchini saqlash';
+  if(error){message(feedback,'O‘quvchini saqlab bo‘lmadi: '+error.message,false);return;}
+  message(feedback,'O‘quvchi muvaffaqiyatli qo‘shildi. Joriy oy to‘lovi avtomatik yaratildi.',true);form.reset();if(preset&&classes.some(x=>x.id===preset))select.value=preset;
+  const go=document.createElement('a');go.href='../class_details_7_a/code.html?id='+encodeURIComponent(student.class_id);go.textContent='Sinfdagi o‘quvchilar ro‘yxatini ochish';go.className='ml-2 underline';feedback.appendChild(go);
+ });
+ const fileInput=document.getElementById('student-file'),preview=document.getElementById('import-preview'),saveImport=document.getElementById('import-save'),importFeedback=document.getElementById('import-feedback');
+ const norm=s=>String(s||'').toLocaleLowerCase('uz').replace(/[’‘'".]/g,'').replace(/\s+/g,' ').trim();
+ function pick(row,keys){const found=Object.keys(row).find(k=>keys.includes(norm(k)));return found?String(row[found]??'').trim():'';}
+ fileInput.addEventListener('change',async()=>{
+  importRows=[];saveImport.disabled=true;preview.innerHTML='';const file=fileInput.files[0];if(!file){importFeedback.textContent='Fayl tanlanmagan.';return;}
+  try{
+   const bytes=await file.arrayBuffer(),book=XLSX.read(bytes,{type:'array'}),sheet=book.Sheets[book.SheetNames[0]],raw=XLSX.utils.sheet_to_json(sheet,{defval:''});
+   const classMap=Object.fromEntries(classes.map(x=>[norm(x.name),x.id]));
+   importRows=raw.map((row,i)=>{const name=pick(row,['oquvchi fish','oquvchi ismi','fio','full name']),className=pick(row,['sinf','class']),guardian=pick(row(['otaona fish','ota ona fish','guardian name'])),phone=pick(row,['telefon','telefon raqami','phone']),telegram=pick(row,['telegram']),notes=pick(row,['izoh','notes']);return {row:i+2,full_name:name,class_id:classMap[norm(className)]||'',guardian_name:guardian,guardian_phone:phone,guardian_telegram:telegram||null,notes:notes||null,className,valid:!!(name&&classMap[norm(className)]&&guardian&&phone)};});
+   preview.innerHTML=importRows.map(x=>'<tr class="'+(x.valid?'':'bg-red-50')+'"><td class="p-2">'+SchoolPay.escape(x.full_name||'—')+'</td><td class="p-2">'+SchoolPay.escape(x.className||'—')+'</td><td class="p-2">'+SchoolPay.escape(x.guardian_phone||'—')+'</td><td class="p-2">'+(x.valid?'Tayyor':'Xatolik')+'</td></tr>').join('')||'<tr><td colspan="4" class="p-5 text-center">Faylda ma’lumot topilmadi.</td></tr>';
+   const valid=importRows.filter(x=>x.valid).length;importFeedback.textContent=raw.length+' ta qator topildi, '+valid+' tasi saqlashga tayyor.';saveImport.disabled=valid===0||valid!==raw.length;
+  }catch(err){importFeedback.textContent='Faylni o‘qib bo‘lmadi: '+err.message;}
+ });
+ saveImport.addEventListener('click',async()=>{
+  const rows=importRows.map(({row,valid,className,...data})=>data);saveImport.disabled=true;saveImport.textContent='Saqlanmoqda...';
+  const {error}=await sb.from('students').insert(rows);
+  saveImport.textContent='Tekshirilgan o‘quvchilarni saqlash';
+  if(error){importFeedback.textContent='Saqlashda xatolik: '+error.message;saveImport.disabled=false;return;}
+  importFeedback.textContent=rows.length+' nafar o‘quvchi muvaffaqiyatli qo‘shildi.';importRows=[];preview.innerHTML='<tr><td colspan="4" class="p-5 text-center">Ma’lumotlar saqlandi.</td></tr>';fileInput.value='';
+ });
+})();
+</script></body></html>

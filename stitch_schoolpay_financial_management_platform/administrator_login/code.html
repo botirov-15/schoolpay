@@ -197,16 +197,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span>Authenticated. Redirecting to SchoolPay Bosh sahifa...</span>
       </div>
 
-      <form class="flex flex-col gap-gutter-md" onsubmit="handleLogin(event)">
+      <form id="login-form" class="flex flex-col gap-gutter-md">
         <label class="flex flex-col gap-1.5">
           <span class="font-label text-label-md text-light-on-surface">Elektron pochta yoki foydalanuvchi nomi</span>
-          <input type="text" id="username" value="admin@schoolpay.uz" required class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
+          <input type="text" id="username" type="email" autocomplete="username" placeholder="Administrator elektron pochtasi" required class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
         </label>
 
         <label class="flex flex-col gap-1.5">
           <span class="font-label text-label-md text-light-on-surface">Parol</span>
           <div class="relative flex items-center">
-            <input type="password" id="password" value="••••••••••••" required class="w-full px-3.5 py-2.5 pr-10 rounded border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
+            <input type="password" id="password" autocomplete="current-password" placeholder="Parolingizni kiriting" required class="w-full px-3.5 py-2.5 pr-10 rounded border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
             <button type="button" onclick="togglePass()" aria-label="Show or hide password" class="absolute right-2.5 text-light-outline hover:text-light-on-surface">
               <span id="pass-icon" class="material-symbols-outlined text-title-md">visibility</span>
             </button>
@@ -231,23 +231,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script>
-    function togglePass() {
-      const p = document.getElementById('password'), icon = document.getElementById('pass-icon');
-      p.type = p.type === 'password' ? 'text' : 'password';
-      icon.textContent = p.type === 'password' ? 'visibility' : 'visibility_off';
-    }
-    function handleLogin(e) {
-      e.preventDefault();
-      document.getElementById('login-error').classList.add('hidden');
-      document.getElementById('login-success').classList.remove('hidden');
-      setTimeout(() => { window.location = '../dashboard_overview/code.html'; }, 800);
-    }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-    }
-  </script>
+function togglePass(){const p=document.getElementById('password'),icon=document.getElementById('pass-icon');p.type=p.type==='password'?'text':'password';icon.textContent=p.type==='password'?'visibility':'visibility_off';}
+</script>
 
 
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../assets/schoolpay.js"></script><script>
+(async function(){
+ const {data:{session}}=await SchoolPay.client.auth.getSession();
+ if(session){const {data:admin}=await SchoolPay.client.from('admin_users').select('user_id,is_active').eq('user_id',session.user.id).maybeSingle();if(admin?.is_active){location.replace('../dashboard_overview/code.html');return;}}
+ document.getElementById('login-form').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=e.currentTarget.querySelector('[type=submit]'),errorBox=document.getElementById('login-error'),success=document.getElementById('login-success');
+  errorBox.classList.add('hidden');success.classList.add('hidden');btn.disabled=true;btn.textContent='Tekshirilmoqda...';
+  try{await SchoolPay.login(document.getElementById('username').value.trim(),document.getElementById('password').value);success.classList.remove('hidden');success.querySelector('span:last-child').textContent='Kirish muvaffaqiyatli. Bosh sahifaga o‘tilmoqda.';location.replace('../dashboard_overview/code.html');}
+  catch(err){errorBox.classList.remove('hidden');errorBox.querySelector('span:last-child').textContent=err.message||'Elektron pochta yoki parol noto‘g‘ri.';btn.disabled=false;btn.textContent='SchoolPay’ga kirish';}
+ });
+})();
+</script></body></html>
