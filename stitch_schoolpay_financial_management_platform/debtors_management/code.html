@@ -216,88 +216,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-        <div>
-          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Qarzdorlarni boshqarish</h1>
-          <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Joriy va oldingi davrlardan qolgan qarzdorliklarni kuzating hamda ota-onalar bilan bog‘laning.</p>
-        </div>
-
-        <!-- Summary Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-md text-light-on-surface-variant">Jami qarzdorlar soni</p>
-            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">0 nafar o‘quvchi</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">0 To‘lanmagan · 0 Qisman</p>
-          </article>
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-md text-light-on-surface-variant">Jami qarzdorlik</p>
-            <p class="font-headline text-headline-lg text-light-error tabular-nums mt-1">0 UZS</p>
-            <p class="font-label text-label-sm text-light-error mt-0.5">7 600 000 joriy + 3 250 000 oldingi davrdan</p>
-          </article>
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-md text-light-on-surface-variant">Highest Single Qarzdorlik</p>
-            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">0 UZS</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">3 oydan beri keyingi davrga o‘tgan</p>
-          </article>
-        </section>
-
-        <!-- Search & Sort -->
-        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-          <div class="relative flex-1 min-w-[240px] max-w-md">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-            <input type="search" placeholder="Search debtor, parent, or phone..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md">
-          </div>
-          <div class="flex flex-wrap items-center gap-gutter-sm">
-            <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md">
-              <option>All Sinflar</option>
-              <option>Sinf 7-A</option>
-              <option>Sinf 5-B</option>
-              <option>Sinf 9-A</option>
-            </select>
-            <select class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md">
-              <option>Qarzdorlik bo‘yicha saralash</option>
-              <option>Alifbo bo‘yicha saralash</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Qarzdorlar Table -->
-        <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-              <tr>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">O‘quvchi ismi</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Sinf</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Ota-ona yoki vasiy</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Telefon</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Telegram</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Joriy qarzdorlik</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Prev. Qarzdorlik</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Jami qarzdorlik</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Holat</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="9" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-          </table>
-        </div>
-      </main>
+ <div><a href="../dashboard_overview/code.html" class="text-sm text-light-primary hover:underline">← Bosh sahifaga qaytish</a><h1 class="mt-2 font-headline text-headline-lg text-light-on-surface">Qarzdorlarni boshqarish</h1><p class="text-body-md text-light-on-surface-variant mt-1">Joriy hisob davridagi qolgan qarzdorlik va oldingi davrdan o‘tgan summalar.</p></div>
+ <div id="debt-alert" role="status" aria-live="polite" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+ <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Qarzdor o‘quvchilar</p><p id="debt-count" class="text-2xl font-bold mt-1">—</p><p id="debt-status-counts" class="text-xs text-slate-500 mt-1">—</p></article>
+ <article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Jami qarzdorlik</p><p id="debt-total" class="text-2xl font-bold mt-1 text-red-700">—</p><p id="debt-period-label" class="text-xs text-slate-500 mt-1">—</p></article>
+ <article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Eng katta qarzdorlik</p><p id="debt-highest" class="text-2xl font-bold mt-1">—</p><p id="debt-highest-name" class="text-xs text-slate-500 mt-1">—</p></article>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+ <input id="debt-search" type="search" placeholder="O‘quvchi, ota-ona yoki telefon..." class="rounded border px-3 py-2 text-sm">
+ <select id="debt-class" class="rounded border px-3 py-2 text-sm"><option value="all">Barcha sinflar</option></select>
+ <select id="debt-sort" class="rounded border px-3 py-2 text-sm"><option value="balance">Qarz: kattadan kichikka</option><option value="name">Alifbo bo‘yicha</option></select>
+ </div>
+ <div class="rounded-lg border bg-white overflow-hidden shadow-sm"><div class="px-4 py-3 border-b flex justify-between items-center"><h2 class="font-semibold">Qarzdor o‘quvchilar</h2><button id="debt-refresh" class="text-sm text-blue-700">Yangilash</button></div><div class="overflow-x-auto"><table class="w-full min-w-[900px] text-left"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">O‘quvchi</th><th class="p-3">Sinf</th><th class="p-3">Ota-ona</th><th class="p-3">Telefon</th><th class="p-3 text-right">Oldingi qarz</th><th class="p-3 text-right">Joriy qoldiq</th><th class="p-3 text-right">Jami qarz</th><th class="p-3">Holat</th></tr></thead><tbody id="debt-body"><tr><td colspan="8" class="p-8 text-center text-slate-500">Yuklanmoqda...</td></tr></tbody></table></div><div class="p-3 border-t text-xs text-slate-500" id="debt-results">—</div></div>
+ </main>
     </div>
   </div>
   <script>
-    function toggleSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('mobile-backdrop').classList.toggle('hidden');
-    }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-    }
-    setInterval(() => {
-      const n = new Sana(), p = x => String(x).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
-  </script>
+ (()=>{const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m',esc=SchoolPay.escape;
+ let client,rows=[],classes=[],period;
+ function alertMsg(m,ok=false){const e=$('debt-alert');e.textContent=m;e.className='rounded-lg border px-4 py-3 text-sm '+(ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800');e.classList.remove('hidden');}
+ async function all(table,cols,config){let out=[];for(let n=0;;n+=1000){let q=client.from(table).select(cols);if(config)q=config(q);const {data,error}=await q.range(n,n+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;}return out;}
+ function render(){let search=$('debt-search').value.trim().toLocaleLowerCase('uz-UZ'),cls=$('debt-class').value;let list=rows.filter(r=>r.balance>0&&(!search||[r.student.full_name,r.student.guardian_name,r.student.guardian_phone].some(v=>(v||'').toLocaleLowerCase('uz-UZ').includes(search)))&&(cls==='all'||r.student.class_id===cls));list.sort($('debt-sort').value==='name'?(a,b)=>a.student.full_name.localeCompare(b.student.full_name,'uz'):(a,b)=>b.balance-a.balance);
+ const unpaid=rows.filter(r=>r.balance>0&&Number(r.charge?.amount_paid||0)===0).length,partial=rows.filter(r=>r.balance>0&&Number(r.charge?.amount_paid||0)>0).length;
+ $('debt-count').textContent=list.length+' nafar';$('debt-status-counts').textContent=unpaid+' to‘lanmagan · '+partial+' qisman';$('debt-total').textContent=money(rows.reduce((n,r)=>n+r.balance,0));$('debt-period-label').textContent=period?period.period_month+' hisob davri':'Hisob davri topilmadi';
+ const highest=[...rows].sort((a,b)=>b.balance-a.balance)[0];$('debt-highest').textContent=highest&&highest.balance>0?money(highest.balance):'0 so‘m';$('debt-highest-name').textContent=highest&&highest.balance>0?highest.student.full_name:'Qarzdor yo‘q';
+ $('debt-results').textContent=list.length+' nafar qarzdor ko‘rsatilmoqda';
+ $('debt-body').innerHTML=list.length?list.map(r=>'<tr class="border-t hover:bg-slate-50"><td class="p-3 font-medium">'+esc(r.student.full_name)+'</td><td class="p-3">'+esc(r.className)+'</td><td class="p-3">'+esc(r.student.guardian_name)+'</td><td class="p-3"><a class="text-blue-700" href="tel:'+esc(r.student.guardian_phone)+'">'+esc(r.student.guardian_phone)+'</a></td><td class="p-3 text-right">'+money(r.previousDebt)+'</td><td class="p-3 text-right">'+money(r.balance)+'</td><td class="p-3 text-right font-semibold">'+money(r.balance)+'</td><td class="p-3"><span class="rounded-full px-2 py-1 text-xs '+(r.charge?.amount_paid>0?'bg-amber-100 text-amber-800':'bg-red-100 text-red-800')+'">'+(r.charge?.amount_paid>0?'Qisman':'To‘lanmagan')+'</span></td></tr>').join(''):'<tr><td colspan="8" class="p-8 text-center text-slate-500">Qarzdor o‘quvchi topilmadi.</td></tr>';
+ }
+ async function load(){try{const [periods,students,classesAll]=await Promise.all([all('billing_periods','id,period_month,opens_on,closes_on',q=>q.order('opens_on',{ascending:false})),all('students','id,full_name,class_id,guardian_name,guardian_phone,is_active',q=>q.eq('is_active',true).order('full_name')),all('classes','id,name',q=>q.order('name'))]);if(!periods.length)throw Error('Hisob davri yaratilmagan.');const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date());period=periods.find(p=>p.opens_on<=today&&p.closes_on>=today)||periods[0];const current=await all('student_charges','student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,credit_forward_in,carry_forward_in',q=>q.eq('billing_period_id',period.id));const prev=periods[1]?await all('student_charges','student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,credit_forward_in',q=>q.eq('billing_period_id',periods[1].id)):[];const cm=new Map(classesAll.map(c=>[c.id,c.name])),cur=new Map(current.map(c=>[c.student_id,c])),old=new Map(prev.map(c=>[c.student_id,c]));rows=students.map(student=>{const charge=cur.get(student.id)||null,oldCharge=old.get(student.id)||null;const balance=charge?Math.max(0,Number(charge.amount_due||0)-Number(charge.amount_paid||0)-Number(charge.carried_forward_out||0)-Number(charge.credit_forward_in||0)):0;const previousDebt=Number(charge?.carry_forward_in||0);return {student,charge,balance,previousDebt,className:cm.get(student.class_id)||'—'};});classes=classesAll;$('debt-class').innerHTML='<option value="all">Barcha sinflar</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');render();}catch(e){alertMsg('Qarzdorlikni yuklab bo‘lmadi: '+(e.message||'Noma’lum xatolik'));$('debt-body').innerHTML='<tr><td colspan="8" class="p-8 text-center text-red-700">Ma’lumotlarni yuklashda xatolik.</td></tr>';}}
+ $('debt-search').addEventListener('input',render);$('debt-class').addEventListener('change',render);$('debt-sort').addEventListener('change',render);$('debt-refresh').addEventListener('click',load);
+ window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};
+ window.setLang=()=>{};
+ (async()=>{const auth=await SchoolPay.requireAdmin();if(!auth)return;client=auth.client;await load();})();
+ })();
+ </script>
 
 
 </body></html>
