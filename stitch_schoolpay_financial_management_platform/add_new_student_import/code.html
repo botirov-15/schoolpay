@@ -334,10 +334,11 @@ function setLang(lang) {
       const result = await sb.from('students').insert(payload).select('id,class_id').single();
       if (result.error) throw result.error;
       const chargeCheck = await sb.from('student_charges').select('id').eq('student_id', result.data.id).limit(1);
-      if (chargeCheck.error) throw chargeCheck.error;
-      const text = chargeCheck.data?.length
-        ? 'O‘quvchi muvaffaqiyatli qo‘shildi va hisob yozuvi yaratildi.'
-        : 'O‘quvchi qo‘shildi. Hozircha faol hisob davri yoki narx mavjud emas, shu sababli avtomatik hisob yozuvi yaratilmagan.';
+      const text = chargeCheck.error
+        ? 'O‘quvchi qo‘shildi, ammo hisob yozuvini tekshirib bo‘lmadi. Takroran qo‘shmang; sinf ro‘yxatini yangilab tekshiring.'
+        : chargeCheck.data?.length
+          ? 'O‘quvchi muvaffaqiyatli qo‘shildi va hisob yozuvi yaratildi.'
+          : 'O‘quvchi qo‘shildi. Hozircha faol hisob davri yoki narx mavjud emas, shu sababli avtomatik hisob yozuvi yaratilmagan.';
       showMessage(feedback, text, true);
       form.reset();
       const preset = new URLSearchParams(location.search).get('class_id');
