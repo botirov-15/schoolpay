@@ -380,6 +380,8 @@ updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
         '<button data-edit="' + SchoolPay.escape(item.id) + '" class="rounded-lg border px-3 py-2 text-sm">Tahrirlash</button>' +
         (active ? '<button data-archive="' + SchoolPay.escape(item.id) + '" class="rounded-lg border border-amber-200 px-3 py-2 text-sm text-amber-800">Arxivlash</button>' :
         '<button data-restore="' + SchoolPay.escape(item.id) + '" class="rounded-lg border border-green-200 px-3 py-2 text-sm text-green-800">Faollashtirish</button>') +
+        ((activeCount + archivedCount) === 0 ? '<button data-delete="' + SchoolPay.escape(item.id) + '" class="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700">Butunlay o‘chirish</button>' :
+        '<span class="self-center text-xs text-slate-400" title="O‘quvchilar va moliyaviy tarix mavjud bo‘lgani uchun o‘chirish bloklangan">O‘quvchilar bor · o‘chirish bloklangan</span>') +
         '</div></article>';
     }).join('');
   }
@@ -415,6 +417,25 @@ updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
   grid.addEventListener('click', async event => {
     const edit = event.target.closest('[data-edit]');
     if (edit) { openModal(allClasses.find(c => c.id === edit.dataset.edit)); return; }
+    const deleteButton = event.target.closest('[data-delete]');
+    if (deleteButton) {
+      const itemToDelete = allClasses.find(c => c.id === deleteButton.dataset.delete);
+      if (!itemToDelete) return;
+      if (!confirm(itemToDelete.name + ' sinfini butunlay o‘chirmoqchimisiz? Bu amalni qaytarib bo‘lmaydi.')) return;
+      deleteButton.disabled = true;
+      try {
+        const check = await sb.from('students').select('id', { count:'exact', head:true }).eq('class_id', itemToDelete.id);
+        if (check.error) throw check.error;
+        if ((check.count || 0) > 0) throw new Error('Bu sinfga o‘quvchilar biriktirilgan. Avval sinfni arxivlang; o‘quvchi va moliyaviy tarix sababli butunlay o‘chirish mumkin emas.');
+        const removed = await sb.from('classes').delete().eq('id', itemToDelete.id).select('id').single();
+        if (removed.error) throw removed.error;
+        await load();
+      } catch (error) {
+        alert('Sinfni o‘chirib bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'));
+        deleteButton.disabled = false;
+      }
+      return;
+    }
     const archive = event.target.closest('[data-archive]');
     const restore = event.target.closest('[data-restore]');
     const target = archive || restore;
