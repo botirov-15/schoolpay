@@ -247,6 +247,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
   <script>
+function toggleSidebar() {
+  document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+  document.getElementById('mobile-backdrop').classList.toggle('hidden');
+}
+function setLang(lang) {
+  const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
+  if (!uz || !cyrl) return;
+  uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+  cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+}
+function updateSchoolPayClock() {
+  const now = new Date(), date = document.getElementById('live-date'), clock = document.getElementById('live-clock');
+  if (date) date.textContent = new Intl.DateTimeFormat('uz-UZ', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Tashkent'}).format(now);
+  if (clock) clock.textContent = new Intl.DateTimeFormat('uz-UZ', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Tashkent'}).format(now);
+}
+updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
+</script>
+<script>
 
 (async function () {
   const access = await SchoolPay.requireAdmin();
