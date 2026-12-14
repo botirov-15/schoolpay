@@ -244,61 +244,168 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
   <script>
-    function toggleSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('mobile-backdrop').classList.toggle('hidden');
-    }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-    }
-    setInterval(() => {
-      const n = new Sana(), p = x => String(x).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
-  </script>
 
+(async function () {
+  const access = await SchoolPay.requireAdmin();
+  if (!access) return;
+  const sb = access.client, $ = id => document.getElementById(id);
+  const select = $('student-class'), form = $('student-form'), feedback = $('student-feedback');
+  const saveStudent = $('save-student');
+  let classes = [], importRows = [];
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../assets/schoolpay.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script>
-(async function(){
- const access=await SchoolPay.requireAdmin();if(!access)return;const sb=access.client;
- const select=document.getElementById('student-class'),form=document.getElementById('student-form'),feedback=document.getElementById('student-feedback');
- let classes=[],importRows=[];
- function message(el,text,ok){el.textContent=text;el.className='mb-4 rounded-lg p-3 text-sm '+(ok?'bg-green-50 text-green-800':'bg-red-50 text-red-700');el.classList.remove('hidden');}
- const {data,error}=await sb.from('classes').select('id,name').eq('is_active',true).order('grade').order('name');
- if(error){select.innerHTML='<option value="">Sinflarni yuklab bo‘lmadi</option>';message(feedback,'Sinflar ro‘yxatini yuklab bo‘lmadi.',false);return;}
- classes=data||[];select.innerHTML='<option value="">Sinfni tanlang</option>'+classes.map(x=>'<option value="'+SchoolPay.escape(x.id)+'">'+SchoolPay.escape(x.name)+'</option>').join('');
- const preset=new URLSearchParams(location.search).get('class_id');if(preset&&classes.some(x=>x.id===preset))select.value=preset;
- form.addEventListener('submit',async e=>{
-  e.preventDefault();const payload={full_name:document.getElementById('student-name').value.trim(),class_id:select.value,guardian_name:document.getElementById('guardian-name').value.trim(),guardian_phone:document.getElementById('guardian-phone').value.trim(),guardian_telegram:document.getElementById('guardian-telegram').value.trim()||null,notes:document.getElementById('student-notes').value.trim()||null};
-  const btn=document.getElementById('save-student');btn.disabled=true;btn.textContent='Saqlanmoqda...';
-  const {data:student,error}=await sb.from('students').insert(payload).select('id,class_id').single();
-  btn.disabled=false;btn.textContent='O‘quvchini saqlash';
-  if(error){message(feedback,'O‘quvchini saqlab bo‘lmadi: '+error.message,false);return;}
-  message(feedback,'O‘quvchi muvaffaqiyatli qo‘shildi. Joriy oy to‘lovi avtomatik yaratildi.',true);form.reset();if(preset&&classes.some(x=>x.id===preset))select.value=preset;
-  const go=document.createElement('a');go.href='../class_details_7_a/code.html?id='+encodeURIComponent(student.class_id);go.textContent='Sinfdagi o‘quvchilar ro‘yxatini ochish';go.className='ml-2 underline';feedback.appendChild(go);
- });
- const fileInput=document.getElementById('student-file'),preview=document.getElementById('import-preview'),saveImport=document.getElementById('import-save'),importFeedback=document.getElementById('import-feedback');
- const norm=s=>String(s||'').toLocaleLowerCase('uz').replace(/[’‘'".]/g,'').replace(/\s+/g,' ').trim();
- function pick(row,keys){const found=Object.keys(row).find(k=>keys.includes(norm(k)));return found?String(row[found]??'').trim():'';}
- fileInput.addEventListener('change',async()=>{
-  importRows=[];saveImport.disabled=true;preview.innerHTML='';const file=fileInput.files[0];if(!file){importFeedback.textContent='Fayl tanlanmagan.';return;}
-  try{
-   const bytes=await file.arrayBuffer(),book=XLSX.read(bytes,{type:'array'}),sheet=book.Sheets[book.SheetNames[0]],raw=XLSX.utils.sheet_to_json(sheet,{defval:''});
-   const classMap=Object.fromEntries(classes.map(x=>[norm(x.name),x.id]));
-   importRows=raw.map((row,i)=>{const name=pick(row,['oquvchi fish','oquvchi ismi','fio','full name']),className=pick(row,['sinf','class']),guardian=pick(row,['otaona fish','ota ona fish','guardian name']),phone=pick(row,['telefon','telefon raqami','phone']),telegram=pick(row,['telegram']),notes=pick(row,['izoh','notes']);return {row:i+2,full_name:name,class_id:classMap[norm(className)]||'',guardian_name:guardian,guardian_phone:phone,guardian_telegram:telegram||null,notes:notes||null,className,valid:!!(name&&classMap[norm(className)]&&guardian&&phone)};});
-   preview.innerHTML=importRows.map(x=>'<tr class="'+(x.valid?'':'bg-red-50')+'"><td class="p-2">'+SchoolPay.escape(x.full_name||'—')+'</td><td class="p-2">'+SchoolPay.escape(x.className||'—')+'</td><td class="p-2">'+SchoolPay.escape(x.guardian_phone||'—')+'</td><td class="p-2">'+(x.valid?'Tayyor':'Xatolik')+'</td></tr>').join('')||'<tr><td colspan="4" class="p-5 text-center">Faylda ma’lumot topilmadi.</td></tr>';
-   const valid=importRows.filter(x=>x.valid).length;importFeedback.textContent=raw.length+' ta qator topildi, '+valid+' tasi saqlashga tayyor.';saveImport.disabled=valid===0||valid!==raw.length;
-  }catch(err){importFeedback.textContent='Faylni o‘qib bo‘lmadi: '+err.message;}
- });
- saveImport.addEventListener('click',async()=>{
-  const rows=importRows.map(({row,valid,className,...data})=>data);saveImport.disabled=true;saveImport.textContent='Saqlanmoqda...';
-  const {error}=await sb.from('students').insert(rows);
-  saveImport.textContent='Tekshirilgan o‘quvchilarni saqlash';
-  if(error){importFeedback.textContent='Saqlashda xatolik: '+error.message;saveImport.disabled=false;return;}
-  importFeedback.textContent=rows.length+' nafar o‘quvchi muvaffaqiyatli qo‘shildi.';importRows=[];preview.innerHTML='<tr><td colspan="4" class="p-5 text-center">Ma’lumotlar saqlandi.</td></tr>';fileInput.value='';
- });
+  function showMessage(element, text, success) {
+    element.textContent = text;
+    element.className = 'mb-4 rounded-lg p-3 text-sm ' + (success ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700');
+    element.classList.remove('hidden');
+  }
+  function phoneIsValid(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    return /^[0-9+()\-\s]{7,25}$/.test(String(value || '').trim()) && digits.length >= 7 && digits.length <= 15;
+  }
+  function normalizeHeader(value) {
+    return String(value || '').toLocaleLowerCase('uz').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[’‘'".\-–—]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function pick(row, keys) {
+    const found = Object.keys(row).find(key => keys.includes(normalizeHeader(key)));
+    return found ? String(row[found] ?? '').trim() : '';
+  }
+  function clock() {
+    const now = new Date(), options = { timeZone:'Asia/Tashkent', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false };
+    const el = $('live-clock');
+    if (el) el.textContent = new Intl.DateTimeFormat('uz-UZ', options).format(now);
+    const date = $('live-date');
+    if (date) date.textContent = new Intl.DateTimeFormat('uz-UZ', { timeZone:'Asia/Tashkent', day:'2-digit', month:'2-digit', year:'numeric' }).format(now);
+  }
+  clock(); setInterval(clock, 1000);
+
+  try {
+    const result = await sb.from('classes').select('id,name,grade').eq('is_active', true).order('grade').order('name');
+    if (result.error) throw result.error;
+    classes = result.data || [];
+    select.innerHTML = '<option value="">Sinfni tanlang</option>' + classes.map(c => '<option value="' + SchoolPay.escape(c.id) + '">' + SchoolPay.escape(c.name) + '</option>').join('');
+    const preset = new URLSearchParams(location.search).get('class_id');
+    if (preset && classes.some(c => c.id === preset)) select.value = preset;
+    if (!classes.length) {
+      select.innerHTML = '<option value="">Faol sinf mavjud emas</option>';
+      saveStudent.disabled = true;
+      showMessage(feedback, 'Avval Sinflar bo‘limida faol sinf yarating.', false);
+    }
+  } catch (error) {
+    console.error('Student class list error:', error);
+    select.innerHTML = '<option value="">Sinflarni yuklab bo‘lmadi</option>';
+    saveStudent.disabled = true;
+    showMessage(feedback, 'Sinflar ro‘yxatini yuklab bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'), false);
+    return;
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (saveStudent.disabled) return;
+    const name = $('student-name').value.trim().replace(/\s+/g, ' ');
+    const guardian = $('guardian-name').value.trim().replace(/\s+/g, ' ');
+    const phone = $('guardian-phone').value.trim();
+    if (name.length < 3) { showMessage(feedback, 'O‘quvchining F.I.Sh. kamida 3 ta belgidan iborat bo‘lsin.', false); return; }
+    if (guardian.length < 3) { showMessage(feedback, 'Ota-ona yoki vasiy ismini to‘g‘ri kiriting.', false); return; }
+    if (!phoneIsValid(phone)) { showMessage(feedback, 'Telefon raqamini 7–15 ta raqam bilan to‘g‘ri kiriting.', false); return; }
+    if (!select.value || !classes.some(c => c.id === select.value)) { showMessage(feedback, 'Faol sinfni tanlang.', false); return; }
+    const payload = {
+      full_name:name, class_id:select.value, guardian_name:guardian, guardian_phone:phone,
+      guardian_telegram:$('guardian-telegram').value.trim() || null,
+      notes:$('student-notes').value.trim() || null
+    };
+    saveStudent.disabled = true; saveStudent.textContent = 'Saqlanmoqda...';
+    try {
+      const result = await sb.from('students').insert(payload).select('id,class_id').single();
+      if (result.error) throw result.error;
+      const chargeCheck = await sb.from('student_charges').select('id').eq('student_id', result.data.id).limit(1);
+      if (chargeCheck.error) throw chargeCheck.error;
+      const text = chargeCheck.data?.length
+        ? 'O‘quvchi muvaffaqiyatli qo‘shildi va hisob yozuvi yaratildi.'
+        : 'O‘quvchi qo‘shildi. Hozircha faol hisob davri yoki narx mavjud emas, shu sababli avtomatik hisob yozuvi yaratilmagan.';
+      showMessage(feedback, text, true);
+      form.reset();
+      const preset = new URLSearchParams(location.search).get('class_id');
+      if (preset && classes.some(c => c.id === preset)) select.value = preset;
+      const link = document.createElement('a');
+      link.href = '../class_details_7_a/code.html?id=' + encodeURIComponent(result.data.class_id);
+      link.textContent = 'Sinfdagi o‘quvchilar ro‘yxatini ochish';
+      link.className = 'ml-2 underline';
+      feedback.appendChild(link);
+    } catch (error) {
+      console.error('Student create error:', error);
+      showMessage(feedback, 'O‘quvchini saqlab bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'), false);
+    } finally {
+      saveStudent.disabled = !classes.length;
+      saveStudent.textContent = 'O‘quvchini saqlash';
+    }
+  });
+
+  const fileInput = $('student-file'), preview = $('import-preview'), saveImport = $('import-save'), importFeedback = $('import-feedback');
+  const classMap = () => Object.fromEntries(classes.map(c => [normalizeHeader(c.name), c.id]));
+  fileInput.addEventListener('change', async () => {
+    importRows = []; saveImport.disabled = true; saveImport.textContent = 'Tekshirilgan o‘quvchilarni saqlash';
+    preview.innerHTML = '<tr><td colspan="4" class="p-5 text-center text-slate-500">Fayl tekshirilmoqda...</td></tr>';
+    const file = fileInput.files?.[0];
+    if (!file) { importFeedback.textContent = 'Fayl tanlanmagan.'; preview.innerHTML = '<tr><td colspan="4" class="p-5 text-center">Hozircha ma’lumot yo‘q</td></tr>'; return; }
+    try {
+      if (!window.XLSX) throw new Error('Excel faylini o‘qish kutubxonasi yuklanmagan.');
+      const bytes = await file.arrayBuffer();
+      const workbook = XLSX.read(bytes, { type:'array' });
+      const firstSheet = workbook.SheetNames[0];
+      if (!firstSheet) throw new Error('Excel faylida varaq topilmadi.');
+      const raw = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval:'' });
+      const lookup = classMap();
+      importRows = raw.map((row, index) => {
+        const fullName = pick(row, ['oquvchi fish','oquvchi ismi','fio','full name','student name']);
+        const className = pick(row, ['sinf','class','class name']);
+        const guardianName = pick(row, ['otaona fish','ota ona fish','otaona','guardian name','parent name','ota ona']);
+        const phone = pick(row, ['telefon','telefon raqami','phone','phone number']);
+        const telegram = pick(row, ['telegram','telegram username']);
+        const notes = pick(row, ['izoh','notes','comment']);
+        const classId = lookup[normalizeHeader(className)] || '';
+        const issues = [];
+        if (fullName.length < 3) issues.push('O‘quvchi F.I.Sh. noto‘g‘ri');
+        if (!classId) issues.push('Sinf topilmadi');
+        if (guardianName.length < 3) issues.push('Ota-ona F.I.Sh. noto‘g‘ri');
+        if (!phoneIsValid(phone)) issues.push('Telefon noto‘g‘ri');
+        return { row:index+2, full_name:fullName, class_id:classId, guardian_name:guardianName, guardian_phone:phone,
+          guardian_telegram:telegram || null, notes:notes || null, className, valid:issues.length===0, issues };
+      });
+      preview.innerHTML = importRows.length ? importRows.map(item =>
+        '<tr class="' + (item.valid ? '' : 'bg-red-50') + '"><td class="p-2">' + SchoolPay.escape(item.full_name || '—') +
+        '</td><td class="p-2">' + SchoolPay.escape(item.className || '—') + '</td><td class="p-2">' +
+        SchoolPay.escape(item.guardian_phone || '—') + '</td><td class="p-2">' +
+        (item.valid ? 'Tayyor' : 'Xatolik: ' + SchoolPay.escape(item.issues.join(', '))) + '</td></tr>').join('') :
+        '<tr><td colspan="4" class="p-5 text-center">Faylda ma’lumot topilmadi.</td></tr>';
+      const valid = importRows.filter(item => item.valid).length;
+      importFeedback.textContent = raw.length + ' ta qator topildi, ' + valid + ' tasi saqlashga tayyor.';
+      saveImport.disabled = !raw.length || valid !== raw.length;
+    } catch (error) {
+      console.error('Excel import parse error:', error);
+      importRows = []; preview.innerHTML = '<tr><td colspan="4" class="p-5 text-center text-red-600">Faylni o‘qib bo‘lmadi.</td></tr>';
+      importFeedback.textContent = 'Faylni o‘qib bo‘lmadi: ' + (error.message || 'Noma’lum xatolik');
+    }
+  });
+
+  saveImport.addEventListener('click', async () => {
+    if (!importRows.length || importRows.some(row => !row.valid) || saveImport.disabled) return;
+    const rows = importRows.map(({ row, valid, className, issues, ...data }) => data);
+    saveImport.disabled = true; saveImport.textContent = 'Saqlanmoqda...';
+    try {
+      const result = await sb.from('students').insert(rows).select('id');
+      if (result.error) throw result.error;
+      importFeedback.textContent = result.data.length + ' nafar o‘quvchi muvaffaqiyatli qo‘shildi.';
+      importRows = []; preview.innerHTML = '<tr><td colspan="4" class="p-5 text-center text-green-700">Ma’lumotlar saqlandi.</td></tr>';
+      fileInput.value = '';
+    } catch (error) {
+      console.error('Bulk student import error:', error);
+      importFeedback.textContent = 'Saqlashda xatolik: ' + (error.message || 'Noma’lum xatolik');
+      saveImport.disabled = false;
+    } finally {
+      saveImport.textContent = 'Tekshirilgan o‘quvchilarni saqlash';
+    }
+  });
 })();
+
 </script></body></html>
