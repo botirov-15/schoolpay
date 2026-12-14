@@ -299,6 +299,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
   <script>
+function toggleSidebar() {
+  document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+  document.getElementById('mobile-backdrop').classList.toggle('hidden');
+}
+function setLang(lang) {
+  const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
+  if (!uz || !cyrl) return;
+  uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+  cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+}
+function updateSchoolPayClock() {
+  const now = new Date(), date = document.getElementById('live-date'), clock = document.getElementById('live-clock');
+  if (date) date.textContent = new Intl.DateTimeFormat('uz-UZ', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Tashkent'}).format(now);
+  if (clock) clock.textContent = new Intl.DateTimeFormat('uz-UZ', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Tashkent'}).format(now);
+}
+updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
+</script>
+<script>
 
 (async function () {
   const access = await SchoolPay.requireAdmin();
@@ -309,7 +327,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   const saveButton = $('save-class'), errorBox = $('class-form-error');
   let allClasses = [], allTeachers = [], studentCounts = {}, archivedStudentCounts = {};
 
-  const cleanName = value => String(value || '').normalize('NFC').trim().replace(/\s+/g, ' ').toUpperCase();
+  const cleanName = value => String(value || '').normalize('NFC').trim().replace(/\s+/g, ' ').toUpperCase().replace(/\s*[-–]\s*/g, '-');
   const normalized = value => cleanName(value).toLocaleLowerCase('uz');
   const teacherOptions = (selectedId = '', classId = '') => {
     const assigned = new Set(allClasses.filter(c => c.is_active && c.id !== classId && c.homeroom_teacher_id).map(c => c.homeroom_teacher_id));
@@ -404,6 +422,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const item = allClasses.find(c => c.id === target.dataset.archive || c.id === target.dataset.restore);
     if (!item) return;
     const activate = !!restore;
+    if (activate && item.homeroom_teacher_id && allClasses.some(c => c.is_active && c.id !== item.id && c.homeroom_teacher_id === item.homeroom_teacher_id)) {
+      alert('Bu sinfning rahbari hozir boshqa faol sinfga biriktirilgan. Avval boshqa sinf rahbarini o‘zgartiring.');
+      return;
+    }
     const question = activate
       ? item.name + ' sinfini qayta faollashtirasizmi?'
       : item.name + ' sinfini arxivlaysizmi? O‘quvchilar, to‘lovlar va tarixiy ma’lumotlar o‘chirilmaydi.';
