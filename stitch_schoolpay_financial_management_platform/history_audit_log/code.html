@@ -217,107 +217,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-          <div>
-            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Financial Tarix &amp; Audit Log</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Har oyning 5-sanasidan boshlanadigan 12 oylik hisob-kitob davri va qarzdorlikning avtomatik ko‘chirilishi.</p>
-          </div>
-          <select class="px-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">
-            <option>Dec 2026 (05/12/2026 – 04/01/2027)</option>
-            <option>Nov 2026 (05/11/2026 – 04/12/2026)</option>
-            <option>Oct 2026 (05/10/2026 – 04/11/2026)</option>
-            <option>Sep 2026 (05/09/2026 – 04/10/2026)</option>
-          </select>
-        </div>
-
-        <!-- Monthly Summary Grid -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-sm text-light-on-surface-variant">Kutilayotgan jami summa</p>
-            <p class="font-headline text-headline-sm text-light-on-surface tabular-nums mt-1">0 UZS</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">0 nafar o‘quvchi</p>
-          </article>
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-sm text-light-on-surface-variant">Yig‘ilgan jami summa</p>
-            <p class="font-headline text-headline-sm text-success tabular-nums mt-1">0 UZS</p>
-            <p class="font-label text-label-sm text-success mt-0.5">0 To‘langan · 0 Qisman</p>
-          </article>
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-sm text-light-on-surface-variant">Carried-Forward Qarzdorlik</p>
-            <p class="font-headline text-headline-sm text-light-error tabular-nums mt-1">0 UZS</p>
-            <p class="font-label text-label-sm text-light-error mt-0.5">0 To‘lanmagan · 0 Qisman</p>
-          </article>
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-sm text-light-on-surface-variant">Qarzdorlik Carry-Forward Rule</p>
-            <p class="font-mono text-mono-md text-light-on-surface mt-1">50k + 150k − 100k = 100k</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Yangi oy boshlanganda qarzdorlik bekor qilinmaydi</p>
-          </article>
-        </section>
-
-        <!-- Tabs: Payment Records vs Audit Log -->
-        <div class="flex items-center gap-2 border-b border-light-outline-variant">
-          <button type="button" id="tab-btn-records" onclick="switchTab(&#39;records&#39;)" class="px-4 py-2.5 font-label text-label-lg border-b-2 border-light-primary-container text-light-primary-container">Oldingi to‘lovlar tarixi</button>
-          <button type="button" id="tab-btn-audit" onclick="switchTab(&#39;audit&#39;)" class="px-4 py-2.5 font-label text-label-lg border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface">Administrator amallari jurnali</button>
-        </div>
-
-        <!-- Tab 1: Oldingi to‘lovlar tarixi -->
-        <section id="tab-records" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-              <tr>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">O‘quvchi</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Sana &amp; Time</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Hisob-kitob davri</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Prev. Qarzdorlik</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">To‘langan</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Qoldiq</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Qayd holati</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="7" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-          </table>
-        </section>
-
-        <!-- Tab 2: Administrator amallari jurnali -->
-        <section id="tab-audit" class="hidden bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-              <tr>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Amal</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Tegishli yozuv</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Sana &amp; Time</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Oldingi qiymat</th>
-                <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Yangi qiymat</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="5" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-          </table>
-        </section>
-      </main>
+ <div class="flex flex-wrap justify-between items-end gap-3"><div><a href="../dashboard_overview/code.html" class="text-sm text-blue-700">← Bosh sahifaga qaytish</a><h1 class="mt-2 text-2xl font-bold">To‘lovlar tarixi va audit jurnali</h1><p class="mt-1 text-sm text-slate-500">Barcha to‘lov yozuvlari va administrator amallari.</p></div><select id="history-period" class="rounded-lg border px-3 py-2 text-sm"><option value="all">Barcha davrlar</option></select></div>
+ <div id="history-alert" role="status" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">To‘lovlar soni</p><p id="history-count" class="text-2xl font-bold">—</p></article><article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Qabul qilingan jami</p><p id="history-total" class="text-2xl font-bold text-green-700">—</p></article><article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Bekor qilingan yozuvlar</p><p id="history-reversed" class="text-2xl font-bold">—</p></article></div>
+ <div class="flex gap-2 border-b"><button id="tab-btn-records" type="button" class="px-4 py-2 border-b-2 border-blue-700 font-semibold">To‘lovlar tarixi</button><button id="tab-btn-audit" type="button" class="px-4 py-2 border-b-2 border-transparent text-slate-500">Administrator amallari</button></div>
+ <section id="tab-records" class="rounded-lg border bg-white overflow-hidden"><div class="p-3 border-b flex flex-wrap gap-2"><input id="history-search" type="search" placeholder="O‘quvchi yoki to‘lovchi..." class="rounded border px-3 py-2 text-sm"><select id="history-status" class="rounded border px-3 py-2 text-sm"><option value="all">Barcha holatlar</option><option value="posted">Qabul qilingan</option><option value="reversed">Bekor qilingan</option></select><button id="history-refresh" class="ml-auto text-sm text-blue-700">Yangilash</button></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">Sana</th><th class="p-3">O‘quvchi</th><th class="p-3">To‘lovchi</th><th class="p-3">Davr</th><th class="p-3">Usul</th><th class="p-3 text-right">Summa</th><th class="p-3">Holat</th></tr></thead><tbody id="history-payments"><tr><td colspan="7" class="p-8 text-center">Yuklanmoqda...</td></tr></tbody></table></div></section>
+ <section id="tab-audit" class="hidden rounded-lg border bg-white overflow-hidden"><div class="p-3 border-b flex justify-between"><h2 class="font-semibold">Audit jurnali</h2><button id="audit-refresh" class="text-sm text-blue-700">Yangilash</button></div><div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">Sana</th><th class="p-3">Amal</th><th class="p-3">Yozuv turi</th><th class="p-3">Yozuv ID</th><th class="p-3">Tafsilot</th></tr></thead><tbody id="history-audit"><tr><td colspan="5" class="p-8 text-center">Yuklanmoqda...</td></tr></tbody></table></div></section>
+ </main>
     </div>
   </div>
   <script>
-    function toggleSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('mobile-backdrop').classList.toggle('hidden');
-    }
-    function switchTab(tab) {
-      document.getElementById('tab-records').classList.toggle('hidden', tab !== 'records');
-      document.getElementById('tab-audit').classList.toggle('hidden', tab !== 'audit');
-      document.getElementById('tab-btn-records').className = tab === 'records' ? 'px-4 py-2.5 font-label text-label-lg border-b-2 border-light-primary-container text-light-primary-container' : 'px-4 py-2.5 font-label text-label-lg border-b-2 border-transparent text-light-on-surface-variant';
-      document.getElementById('tab-btn-audit').className = tab === 'audit' ? 'px-4 py-2.5 font-label text-label-lg border-b-2 border-light-primary-container text-light-primary-container' : 'px-4 py-2.5 font-label text-label-lg border-b-2 border-transparent text-light-on-surface-variant';
-    }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-    }
-    setInterval(() => {
-      const n = new Sana(), p = x => String(x).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
-  </script>
+(()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape,money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m';let client,payments=[],students=[],periods=[],audit=[];
+function msg(t){const e=$('history-alert');e.textContent=t;e.className='rounded-lg border border-red-200 bg-red-50 text-red-800 px-4 py-3 text-sm';e.classList.remove('hidden');}
+async function all(table,cols,config){let out=[];for(let n=0;;n+=1000){let q=client.from(table).select(cols);if(config)q=config(q);const {data,error}=await q.range(n,n+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;}return out;}
+function filtered(){const term=$('history-search').value.trim().toLocaleLowerCase('uz-UZ'),period=$('history-period').value,status=$('history-status').value;const sm=new Map(students.map(s=>[s.id,s]));let list=payments.filter(p=>(period==='all'||p.billing_period_id===period)&&(status==='all'||p.status===status)&&(!term||[sm.get(p.student_id)?.full_name,p.payer_name].some(v=>(v||'').toLocaleLowerCase('uz-UZ').includes(term))));$('history-count').textContent=list.length;$('history-total').textContent=money(list.filter(p=>p.status==='posted').reduce((n,p)=>n+Number(p.amount||0),0));$('history-reversed').textContent=list.filter(p=>p.status==='reversed').length;const pm=new Map(periods.map(p=>[p.id,p.period_month]));$('history-payments').innerHTML=list.length?list.map(p=>'<tr class="border-t"><td class="p-3 text-sm">'+new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'short'}).format(new Date(p.received_at))+'</td><td class="p-3 font-medium">'+esc(sm.get(p.student_id)?.full_name||'Topilmadi')+'</td><td class="p-3">'+esc(p.payer_name||'—')+'</td><td class="p-3">'+esc(pm.get(p.billing_period_id)||'—')+'</td><td class="p-3">'+esc(({cash:'Naqd',click:'Click',payme:'Payme',bank:'Bank',other:'Boshqa'})[p.method]||p.method)+'</td><td class="p-3 text-right font-semibold">'+money(p.amount)+'</td><td class="p-3"><span class="text-xs rounded-full px-2 py-1 '+(p.status==='posted'?'bg-green-100 text-green-800':'bg-slate-100 text-slate-600')+'">'+(p.status==='posted'?'Qabul qilingan':'Bekor qilingan')+'</span>'+(p.reversal_reason?'<div class="text-xs text-slate-500 mt-1">'+esc(p.reversal_reason)+'</div>':'')+'</td></tr>').join(''):'<tr><td colspan="7" class="p-8 text-center text-slate-500">To‘lov yozuvlari topilmadi.</td></tr>';}
+function renderAudit(){$('history-audit').innerHTML=audit.length?audit.map(a=>'<tr class="border-t"><td class="p-3 text-sm">'+new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'short'}).format(new Date(a.created_at))+'</td><td class="p-3 font-medium">'+esc(a.action)+'</td><td class="p-3">'+esc(a.entity_type)+'</td><td class="p-3 text-xs font-mono">'+esc(a.entity_id||'—')+'</td><td class="p-3 text-xs max-w-lg break-words">'+esc(JSON.stringify(a.details||{}))+'</td></tr>').join(''):'<tr><td colspan="5" class="p-8 text-center text-slate-500">Audit yozuvlari mavjud emas.</td></tr>';}
+async function load(){try{const res=await Promise.all([all('payments','id,student_id,billing_period_id,amount,method,status,note,payer_name,received_at,reversed_at,reversal_reason',q=>q.order('received_at',{ascending:false})),all('students','id,full_name',q=>q.order('full_name')),all('billing_periods','id,period_month',q=>q.order('period_month',{ascending:false})),all('audit_log','id,actor_id,action,entity_type,entity_id,details,created_at',q=>q.order('created_at',{ascending:false}))]);[payments,students,periods,audit]=res;$('history-period').innerHTML='<option value="all">Barcha davrlar</option>'+periods.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.period_month)+'</option>').join('');filtered();renderAudit();}catch(e){msg('Tarix ma’lumotlarini yuklashda xatolik: '+(e.message||'Noma’lum'));}}
+function tab(t){$('tab-records').classList.toggle('hidden',t!=='records');$('tab-audit').classList.toggle('hidden',t!=='audit');$('tab-btn-records').className='px-4 py-2 border-b-2 '+(t==='records'?'border-blue-700 font-semibold':'border-transparent text-slate-500');$('tab-btn-audit').className='px-4 py-2 border-b-2 '+(t==='audit'?'border-blue-700 font-semibold':'border-transparent text-slate-500');}
+$('tab-btn-records').addEventListener('click',()=>tab('records'));$('tab-btn-audit').addEventListener('click',()=>tab('audit'));$('history-search').addEventListener('input',filtered);$('history-period').addEventListener('change',filtered);$('history-status').addEventListener('change',filtered);$('history-refresh').addEventListener('click',load);$('audit-refresh').addEventListener('click',load);
+window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};window.setLang=()=>{};
+(async()=>{const auth=await SchoolPay.requireAdmin();if(!auth)return;client=auth.client;await load();})();
+})();
+</script>
 
 
 </body></html>
