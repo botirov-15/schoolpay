@@ -225,7 +225,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
 
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../assets/schoolpay.js"></script>
+<script>
  (()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape,money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m';let client,user,prices=[];
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date());
  function msg(t,ok=false){const e=$('price-alert');e.textContent=t;e.className='rounded-lg border px-4 py-3 text-sm '+(ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800');e.classList.remove('hidden');}
