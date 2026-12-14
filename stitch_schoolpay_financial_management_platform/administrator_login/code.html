@@ -199,7 +199,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <form id="login-form" class="flex flex-col gap-gutter-md">
         <label class="flex flex-col gap-1.5">
-          <span class="font-label text-label-md text-light-on-surface">Elektron pochta yoki foydalanuvchi nomi</span>
+          <span class="font-label text-label-md text-light-on-surface">Elektron pochta</span>
           <input type="email" id="username" autocomplete="username" placeholder="Administrator elektron pochtasi" required class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md focus:border-light-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary-container">
         </label>
 
@@ -214,10 +214,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </label>
 
         <div class="flex items-center justify-between">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked class="rounded text-light-primary-container">
-            <span class="font-body text-body-md text-light-on-surface-variant">Meni eslab qolish</span>
-          </label>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Xavfsiz kirish · Har safar administrator hisobi tekshiriladi</span>
           <button type="button" onclick="alert(&#39;Contact system administrator Botirov Abdurasul to reset credentials.&#39;)" class="font-label text-label-md text-light-primary-container hover:underline">Parolni unutdingizmi?</button>
         </div>
 
@@ -232,6 +229,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
 function togglePass(){const p=document.getElementById('password'),icon=document.getElementById('pass-icon');p.type=p.type==='password'?'text':'password';icon.textContent=p.type==='password'?'visibility':'visibility_off';}
+function setLang(lang){
+ const uz=document.getElementById('lang-uz'),cy=document.getElementById('lang-uz-cyrl');
+ if(!uz||!cy)return;
+ uz.className=lang==='uz'?'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container':'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+ cy.className=lang==='cyrl'?'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container':'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+}
 </script>
 
 
