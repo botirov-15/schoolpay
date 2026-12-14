@@ -190,7 +190,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Error / Success Feedback States -->
       <div id="login-error" class="hidden p-3 rounded bg-light-error-container text-light-on-error-container font-label text-label-md flex items-center gap-2" role="alert">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
-        <span>Invalid username or password. Please try again.</span>
+        <span>Login ma’lumotlari noto‘g‘ri.</span>
       </div>
       <div id="login-success" class="hidden p-3 rounded bg-success-container text-on-success-container font-label text-label-md flex items-center gap-2" role="status">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
@@ -240,7 +240,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       e.preventDefault();
       document.getElementById('login-error').classList.add('hidden');
       document.getElementById('login-success').classList.remove('hidden');
-      setTimeout(() => { window.location = '../dashboard/DashboardOverview.html'; }, 800);
+      setTimeout(() => { window.location = '../dashboard_overview/code.html'; }, 800);
     }
     function setLang(lang) {
       const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
