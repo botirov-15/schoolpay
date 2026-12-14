@@ -427,7 +427,18 @@ function setLang(lang) {
     try {
       const result = await sb.from('students').insert(rows).select('id');
       if (result.error) throw result.error;
-      importFeedback.textContent = result.data.length + ' nafar o‘quvchi muvaffaqiyatli qo‘shildi.';
+      const createdIds = (result.data || []).map(item => item.id);
+      const chargeCheck = createdIds.length
+        ? await sb.from('student_charges').select('student_id').in('student_id', createdIds)
+        : { data: [], error: null };
+      if (chargeCheck.error) {
+        importFeedback.textContent = result.data.length + ' nafar o‘quvchi qo‘shildi, lekin hisob yozuvlarini tekshirib bo‘lmadi. Qayta import qilmang — sinflar bo‘limidan tekshiring.';
+      } else {
+        const charged = new Set((chargeCheck.data || []).map(item => item.student_id));
+        const missing = createdIds.length - charged.size;
+        importFeedback.textContent = result.data.length + ' nafar o‘quvchi qo‘shildi. ' +
+          (missing ? missing + ' nafar uchun hisob yozuvi yaratilmagan — faol hisob davri va narxni tekshiring.' : 'Barcha o‘quvchilar uchun hisob yozuvi mavjud.');
+      }
       importRows = []; preview.innerHTML = '<tr><td colspan="4" class="p-5 text-center text-green-700">Ma’lumotlar saqlandi.</td></tr>';
       fileInput.value = '';
     } catch (error) {
