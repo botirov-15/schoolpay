@@ -308,11 +308,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
       cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
     }
-    setInterval(() => {
-      const n = new Sana(), p = x => String(x).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
+    function updateSchoolPayClock() {
+      const now = new Date();
+      const date = document.getElementById('live-date');
+      const clock = document.getElementById('live-clock');
+      if (date) date.textContent = new Intl.DateTimeFormat('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(now);
+      if (clock) clock.textContent = new Intl.DateTimeFormat('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+    }
+    updateSchoolPayClock();
+    setInterval(updateSchoolPayClock, 1000);
   </script>
 
 
@@ -435,10 +439,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const item = allClasses.find(row => row.id === archiveButton.dataset.archive);
     if (!item || !confirm(item.name + ' sinfini arxivlamoqchimisiz? Sinf o‘chirilmaydi, tarixiy ma’lumotlar saqlanadi.')) return;
     const { count, error } = await sb.from('students').select('id', { count: 'exact', head: true })
-      .eq('class_id', item.id).eq('is_active', true);
+      .eq('class_id', item.id);
     if (error) { alert('O‘quvchilar sonini tekshirib bo‘lmadi.'); return; }
     if (count > 0) {
-      alert('Bu sinfda ' + count + ' nafar faol o‘quvchi bor. Avval ularni boshqa sinfga o‘tkazing. Sinf arxivlanmadi.');
+      alert('Bu sinfda ' + count + ' nafar (faol yoki nofaol) o‘quvchi yozuvi bor. Avval ularni boshqa sinfga o‘tkazing. Sinf arxivlanmadi.');
       return;
     }
     const result = await sb.from('classes').update({ is_active: false, updated_at: new Date().toISOString() }).eq('id', item.id);
