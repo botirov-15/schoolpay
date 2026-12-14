@@ -167,26 +167,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-[272px] shrink-0 bg-sidebar text-on-sidebar min-h-[1024px] flex flex-col justify-between p-gutter-md transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col gap-gutter-lg">
         <div class="flex items-center justify-between px-2 py-1">
-          <a href="../dashboard/DashboardOverview.html" class="flex items-center gap-3">
+          <a href="../dashboard_overview/code.html" class="flex items-center gap-3">
             <div class="w-9 h-9 rounded bg-sidebar-active flex items-center justify-center shadow-sm"><svg class="w-5 h-5 text-on-sidebar-active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
             <div><span class="font-headline text-headline-sm text-on-sidebar block leading-none">SchoolPay</span><span class="font-label text-label-sm text-sidebar-muted">Admin Portal</span></div>
           </a>
           <button type="button" class="lg:hidden p-1.5 rounded text-sidebar-muted hover:text-on-sidebar" onclick="toggleSidebar()" aria-label="Close navigation"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         </div>
         <nav aria-label="Main Navigation" class="flex flex-col gap-1">
-          <a href="../dashboard/DashboardOverview.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
-          <a href="../classes/ClassesManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>Classes</span></a>
-          <a href="../payments/PaymentsManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>Payments</span></a>
-          <a href="../debtors/DebtorsManagement.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>Debtors</span></span><span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span></a>
-          <a href="../add-student/AddNewStudent.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span><span>Add New Student</span></a>
-          <a href="../pricing/MealPricing.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span><span>Pricing</span></a>
-          <a href="../settings/AdminSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>Settings</span></a>
-          <a href="../teachers/TeachersDirectory.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span>Teachers</span></a>
+          <a href="../dashboard_overview/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
+          <a href="../classes_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>Classes</span></a>
+          <a href="../payments_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>Payments</span></a>
+          <a href="../debtors_management/code.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>Debtors</span></span><span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span></a>
+          <a href="../add_new_student_import/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span><span>Add New Student</span></a>
+          <a href="../meal_pricing/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span><span>Pricing</span></a>
+          <a href="../settings/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>Settings</span></a>
+          <a href="../teachers_directory/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span>Teachers</span></a>
         </nav>
       </div>
       <div class="pt-gutter-md border-t border-sidebar-hover flex flex-col gap-gutter-sm">
-        <a href="../history/FinancialHistory.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>History</span></a>
-        <a href="../login/AdminLogin.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span></a>
+        <a href="../history_audit_log/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>History</span></a>
+        <a href="../administrator_login/code.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span></a>
       </div>
     </aside>
 
@@ -236,12 +236,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </article>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-md text-light-on-surface-variant">Class Assignments</p>
-            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">18 / 18</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Every class has a homeroom teacher</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">0 / 0</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Hozircha biriktirilgan sinf yo‘q</p>
           </article>
           <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
             <p class="font-label text-label-md text-light-on-surface-variant">Teachers by Subject</p>
-            <p class="font-body text-body-md text-light-on-surface mt-1">Math (6) · English (5) · Primary (8) · Sciences (9) · Other (6)</p>
+            <p class="font-body text-body-md text-light-on-surface mt-1">Hozircha fanlar bo‘yicha ma’lumot yo‘q</p>
           </article>
         </section>
 
@@ -252,58 +252,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Teacher Cards Grid -->
-        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md">
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-headline text-title-md shrink-0">DK</div>
-              <div class="min-w-0">
-                <h2 class="font-headline text-headline-sm text-light-on-surface">Dilnoza Karimova</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant">Mathematics</p>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1.5 text-body-md">
-              <div class="flex justify-between"><span class="text-light-on-surface-variant">Assigned Class:</span><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Class 7-A</span></div>
-              <div class="flex justify-between"><span class="text-light-on-surface-variant">Phone:</span><span class="font-mono text-mono-md tabular-nums">+998 90 412 88 10</span></div>
-            </div>
-            <footer class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant/50">
-              <button type="button" onclick="document.getElementById(&#39;teacher-modal&#39;).showModal()" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Edit</button>
-            </footer>
-          </article>
-
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-headline text-title-md shrink-0">GT</div>
-              <div class="min-w-0">
-                <h2 class="font-headline text-headline-sm text-light-on-surface">Gulnora Toshmatova</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant">Primary Education</p>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1.5 text-body-md">
-              <div class="flex justify-between"><span class="text-light-on-surface-variant">Assigned Class:</span><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Class 1-A</span></div>
-              <div class="flex justify-between"><span class="text-light-on-surface-variant">Phone:</span><span class="font-mono text-mono-md tabular-nums">+998 91 209 34 11</span></div>
-            </div>
-            <footer class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant/50">
-              <button type="button" onclick="document.getElementById(&#39;teacher-modal&#39;).showModal()" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Edit</button>
-            </footer>
-          </article>
-
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-headline text-title-md shrink-0">SM</div>
-              <div class="min-w-0">
-                <h2 class="font-headline text-headline-sm text-light-on-surface">Sherzod Mahmudov</h2>
-                <p class="font-body text-body-md text-light-on-surface-variant">Physics &amp; Informatics</p>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1.5 text-body-md">
-              <div class="flex justify-between"><span class="text-light-on-surface-variant">Assigned Class:</span><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Class 9-A</span></div>
-              <div class="flex justify-between"><span class="text-light-on-surface-variant">Phone:</span><span class="font-mono text-mono-md tabular-nums">+998 93 880 51 20</span></div>
-            </div>
-            <footer class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant/50">
-              <button type="button" onclick="document.getElementById(&#39;teacher-modal&#39;).showModal()" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Edit</button>
-            </footer>
-          </article>
-        </section>
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md"><div class="col-span-full rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-lowest p-10 text-center"><h2 class="font-headline text-headline-sm text-light-on-surface">Hozircha o‘qituvchilar yo‘q</h2><p class="mt-1 text-body-md text-light-on-surface-variant">O‘qituvchilar ro‘yxati bazaga ulangandan so‘ng ko‘rinadi.</p></div></section>
       </main>
     </div>
   </div>
