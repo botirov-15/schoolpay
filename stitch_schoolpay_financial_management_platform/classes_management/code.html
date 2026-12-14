@@ -387,24 +387,34 @@ updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
         '</div></article>';
     }).join('');
   }
+  async function fetchPaged(makeQuery) {
+    const rows = []; let from = 0;
+    while (true) {
+      const { data, error } = await makeQuery().range(from, from + 999);
+      if (error) throw error;
+      rows.push(...(data || []));
+      if (!data || data.length < 1000) break;
+      from += 1000;
+    }
+    return rows;
+  }
+
   async function load() {
     grid.innerHTML = '<div class="col-span-full p-8 text-center text-slate-500">Sinflar yuklanmoqda...</div>';
     try {
-      const results = await Promise.all([
-        sb.from('classes').select('id,name,grade,homeroom_teacher_id,is_active').order('grade').order('name'),
-        sb.from('teachers').select('id,full_name,is_active').order('full_name'),
-        sb.from('students').select('id,class_id,is_active')
+      const [classRows, teacherRows, studentRows] = await Promise.all([
+        fetchPaged(() => sb.from('classes').select('id,name,grade,homeroom_teacher_id,is_active').order('grade').order('name')),
+        fetchPaged(() => sb.from('teachers').select('id,full_name,is_active').order('full_name')),
+        fetchPaged(() => sb.from('students').select('id,class_id,is_active').order('created_at'))
       ]);
-      const failed = results.find(r => r.error);
-      if (failed) throw failed.error;
-      allClasses = results[0].data || []; allTeachers = results[1].data || [];
+      allClasses = classRows; allTeachers = teacherRows;
       studentCounts = {}; archivedStudentCounts = {};
-      (results[2].data || []).forEach(s => {
+      studentRows.forEach(s => {
         const target = s.is_active ? studentCounts : archivedStudentCounts;
         target[s.class_id] = (target[s.class_id] || 0) + 1;
       });
       const activeClasses = allClasses.filter(c => c.is_active).length;
-      const activeStudents = (results[2].data || []).filter(s => s.is_active).length;
+      const activeStudents = studentRows.filter(s => s.is_active).length;
       const summary = activeClasses + ' ta faol sinf · ' + activeStudents + ' nafar faol o‘quvchi · ' + (allClasses.length - activeClasses) + ' ta arxiv';
       $('classes-summary').textContent = summary; $('classes-top-summary').textContent = summary;
       $('class-teacher').innerHTML = teacherOptions();
