@@ -387,10 +387,12 @@ updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
     const viewRows = students.map(student => {
       const ownCharges = (chargesByStudent[student.id] || []).sort((a,b) => periodOf(b).localeCompare(periodOf(a)));
       const latest = ownCharges[0] || null;
-      const outstanding = ownCharges.reduce((sum, c) => sum + balance(c), 0);
+      const latestTransferredDebt = latest ? Number(latest.carried_forward_out || 0) : 0;
+      const outstanding = ownCharges.reduce((sum, c) => sum + balance(c), 0) + latestTransferredDebt;
       totalDebt += outstanding;
       if (student.is_active) {
         if (!latest) unpaid++;
+        else if (balance(latest) <= 0 && latestTransferredDebt > 0) unpaid++;
         else if (balance(latest) <= 0) paid++;
         else if (Number(latest.amount_paid || 0) + Number(latest.credit_forward_in || 0) > 0) partial++;
         else unpaid++;
