@@ -352,7 +352,7 @@ updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
     body.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-500">O‘quvchilar va hisoblar yuklanmoqda...</td></tr>';
     const students = await fetchPaged(() => sb.from('students')
       .select('id,full_name,guardian_name,guardian_phone,is_active')
-      .eq('class_id', classId).order('full_name'));
+      .eq('class_id', classId).order('full_name').order('id'));
     const activeStudents = students.filter(s => s.is_active);
     $('detail-count').textContent = activeStudents.length;
     const countLabel = $('detail-count').parentElement.querySelector('div');
@@ -372,8 +372,8 @@ updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
       for (let i = 0; i < ids.length; i += 100) {
         const batch = ids.slice(i, i + 100);
         const [chargeBatch, paymentBatch] = await Promise.all([
-          fetchPaged(() => sb.from('student_charges').select('student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,credit_forward_in,credit_forward_out,status,billing_periods(period_month)').in('student_id', batch)),
-          fetchPaged(() => sb.from('payments').select('student_id,received_at,status').in('student_id', batch).eq('status', 'posted').order('received_at', { ascending: false }))
+          fetchPaged(() => sb.from('student_charges').select('student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,credit_forward_in,credit_forward_out,status,billing_periods(period_month)').in('student_id', batch).order('id')), 
+          fetchPaged(() => sb.from('payments').select('student_id,received_at,status').in('student_id', batch).eq('status', 'posted').order('received_at', { ascending: false }).order('id', { ascending: false }))
         ]);
         charges.push(...chargeBatch); payments.push(...paymentBatch);
       }
