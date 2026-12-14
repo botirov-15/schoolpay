@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="uz"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SchoolPay — Classes Management</title>
+  <title>SchoolPay — Sinflarni boshqarish</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -173,7 +173,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div>
               <span class="font-headline text-headline-sm text-on-sidebar block leading-none" data-design-text-token="headline-sm">SchoolPay</span>
-              <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Admin Portal</span>
+              <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Administrator paneli</span>
             </div>
           </a>
           <button type="button" class="lg:hidden p-1.5 rounded text-sidebar-muted hover:text-on-sidebar" onclick="toggleSidebar()" aria-label="Close navigation">
@@ -184,38 +184,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <nav aria-label="Main Navigation" class="flex flex-col gap-1">
           <a href="../dashboard_overview/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
-            <span data-design-text-token="label-lg">Dashboard</span>
+            <span data-design-text-token="label-lg">Bosh sahifa</span>
           </a>
           <a href="../classes_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-sidebar-active text-on-sidebar-active font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span>
-            <span data-design-text-token="label-lg">Classes</span>
+            <span data-design-text-token="label-lg">Sinflar</span>
           </a>
           <a href="../payments_management/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
-            <span data-design-text-token="label-lg">Payments</span>
+            <span data-design-text-token="label-lg">To‘lovlar</span>
           </a>
           <a href="../debtors_management/code.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
             <span class="flex items-center gap-3">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
-              <span data-design-text-token="label-lg">Debtors</span>
+              <span data-design-text-token="label-lg">Qarzdorlar</span>
             </span>
             <span class="inline-flex items-center justify-center min-w-[24px] px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">48</span>
           </a>
           <a href="../add_new_student_import/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
-            <span data-design-text-token="label-lg">Add New Student</span>
+            <span data-design-text-token="label-lg">Yangi o‘quvchi qo‘shish</span>
           </a>
           <a href="../meal_pricing/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">sell</span>
-            <span data-design-text-token="label-lg">Pricing</span>
+            <span data-design-text-token="label-lg">Narxlar</span>
           </a>
           <a href="../settings/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
-            <span data-design-text-token="label-lg">Settings</span>
+            <span data-design-text-token="label-lg">Sozlamalar</span>
           </a>
           <a href="../teachers_directory/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
-            <span data-design-text-token="label-lg">Teachers</span>
+            <span data-design-text-token="label-lg">O‘qituvchilar</span>
           </a>
         </nav>
       </div>
@@ -223,11 +223,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="pt-gutter-md border-t border-sidebar-hover flex flex-col gap-gutter-sm">
         <a href="../history_audit_log/code.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-lg transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
-          <span data-design-text-token="label-lg">History</span>
+          <span data-design-text-token="label-lg">Tarix</span>
         </a>
         <a href="../administrator_login/code.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar font-label text-label-md transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
-          <span data-design-text-token="label-md">Sign Out</span>
+          <span data-design-text-token="label-md">Chiqish</span>
         </a>
       </div>
     </aside>
@@ -266,15 +266,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span>
             </div>
           </div>
-          <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">0 sinf · 0 o‘quvchi</span>
+          <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">0 ta sinf · 0 nafar o‘quvchi</span>
         </div>
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div>
-            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Classes Management</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5" data-design-text-token="body-md">Select any class to inspect student rosters, homeroom teachers, and payment progress.</p>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Sinflar Management</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5" data-design-text-token="body-md">O‘quvchilar ro‘yxati, sinf rahbari va to‘lovlar holatini ko‘rish uchun sinfni tanlang.</p>
           </div>
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <div class="relative">
@@ -284,9 +284,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- Classes Grid -->
+        <!-- Sinflar Grid -->
         <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md">
-          <div class="col-span-full rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-lowest p-10 text-center"><span class="material-symbols-outlined text-4xl text-light-on-surface-variant">school</span><h2 class="mt-3 font-headline text-headline-sm text-light-on-surface">Hozircha sinflar yo‘q</h2><p class="mt-1 text-body-md text-light-on-surface-variant">Sinflar bazaga ulangandan so‘ng shu yerda ko‘rinadi.</p></div>
+          <div class="col-span-full rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-lowest p-10 text-center"><span class="material-symbols-outlined text-4xl text-light-on-surface-variant">school</span><h2 class="mt-3 font-headline text-headline-sm text-light-on-surface">Hozircha sinflar mavjud emas</h2><p class="mt-1 text-body-md text-light-on-surface-variant">Sinflar bazaga ulangach, shu yerda ko‘rinadi.</p></div>
         </section>
       </main>
     </div>
@@ -302,7 +302,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
     }
     setInterval(() => {
-      const n = new Date(), p = x => String(x).padStart(2, '0');
+      const n = new Sana(), p = x => String(x).padStart(2, '0');
       const el = document.getElementById('live-clock');
       if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
     }, 1000);
