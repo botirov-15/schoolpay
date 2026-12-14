@@ -243,4 +243,7 @@ window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full')
 </script>
 
 
+<script>
+(()=>{const tick=()=>{const now=new Date(),opts={timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit',second:'2-digit'};const clock=document.getElementById('live-clock');if(clock)clock.textContent=new Intl.DateTimeFormat('uz-UZ',opts).format(now);const date=document.getElementById('live-date');if(date)date.textContent=new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);};tick();setInterval(tick,1000);})();
+</script>
 </body></html>
