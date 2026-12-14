@@ -216,99 +216,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-        <div>
-          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Ovqatlanish narxlarini boshqarish</h1>
-          <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">Configure the monthly school meal fee and schedule future price changes without altering historical records.</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
-          <!-- Current Price & Update Form (5 cols) -->
-          <section class="lg:col-span-5 flex flex-col gap-gutter-md">
-            <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-md text-light-on-surface-variant">Faol Oylik ovqatlanish to‘lovi</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Faol</span>
-              </div>
-              <p class="font-headline text-display-lg text-light-on-surface tabular-nums mt-2">Belgilanmagan</p>
-              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Narx belgilanmagan</p>
-            </article>
-
-            <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-              <h2 class="font-headline text-headline-sm text-light-on-surface">Yangi narx belgilash</h2>
-              <div class="p-3 rounded bg-light-secondary-container/40 border border-light-secondary-container text-light-on-secondary-container font-body text-body-md flex items-start gap-2">
-                <span class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">info</span>
-                <span>Narx o‘zgartirilishi avvalgi to‘lov yozuvlarini o‘zgartirmaydi va o‘chirmaydi.</span>
-              </div>
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Yangi oylik to‘lov (so‘m)</span>
-                <input type="number" id="new-price-input" value="" class="px-3.5 py-2.5 rounded border border-light-outline-variant font-mono text-mono-md">
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-md text-light-on-surface">Effective From Hisob-kitob davri</span>
-                <select class="px-3.5 py-2.5 rounded border border-light-outline-variant text-body-md">
-                  <option>05/01/2027 (January Hisob-kitob davri)</option>
-                  <option>05/02/2027 (February Hisob-kitob davri)</option>
-                </select>
-              </label>
-              <button type="button" onclick="document.getElementById(&#39;price-confirm-modal&#39;).showModal()" class="w-full py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">Ovqatlanish narxini yangilash</button>
-            </article>
-          </section>
-
-          <!-- Narxlar o‘zgarishi tarixi (7 cols) -->
-          <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-hidden">
-            <div class="p-gutter-md border-b border-light-outline-variant/60">
-              <h2 class="font-headline text-headline-sm text-light-on-surface">Narxlar o‘zgarishi tarixi</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant">Barcha narx o‘zgarishlarining o‘zgarmas qaydlar tarixi</p>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-                  <tr>
-                    <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">Effective Sana</th>
-                    <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Oldingi narx</th>
-                    <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase text-right">Yangi narx</th>
-                    <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant uppercase">O‘zgartirgan administrator</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="4" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-      </main>
+ <div><a href="../dashboard_overview/code.html" class="text-sm text-blue-700">← Bosh sahifaga qaytish</a><h1 class="mt-2 text-2xl font-bold">Ovqatlanish narxlari</h1><p class="mt-1 text-sm text-slate-500">Yangi narxni belgilash va oldingi narxlar tarixini ko‘rish. Eski hisob-kitoblar o‘zgarmaydi.</p></div>
+ <div id="price-alert" role="status" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+ <section class="grid md:grid-cols-2 gap-4"><article class="rounded-xl border bg-white p-5"><p class="text-sm text-slate-500">Amaldagi narx</p><p id="active-price" class="mt-2 text-3xl font-bold">—</p><p id="active-price-date" class="mt-1 text-xs text-slate-500">—</p></article>
+ <form id="price-form" class="rounded-xl border bg-white p-5 space-y-3"><h2 class="font-semibold">Yangi narx belgilash</h2><label class="block text-sm font-medium">Oylik summa (so‘m)<input id="price-amount" type="number" min="1" max="1000000000" step="1" required class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="Masalan: 300000"></label><label class="block text-sm font-medium">Qaysi sanadan amal qiladi<input id="price-date" type="date" required class="mt-1 w-full rounded-lg border px-3 py-2"></label><p class="text-xs text-slate-500">Yangi narx faqat ko‘rsatilgan sanadan keyingi hisob davrlariga ta’sir qiladi. Oldingi to‘lovlar va qarzlar saqlanadi.</p><button id="price-save" type="submit" class="w-full rounded-lg bg-blue-700 text-white py-2.5 font-semibold">Narxni saqlash</button></form></section>
+ <section class="rounded-xl border bg-white overflow-hidden"><div class="px-4 py-3 border-b flex justify-between"><h2 class="font-semibold">Narxlar tarixi</h2><button id="price-refresh" class="text-sm text-blue-700">Yangilash</button></div><div class="overflow-x-auto"><table class="w-full min-w-[600px] text-left"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">Amal qilish sanasi</th><th class="p-3 text-right">Narx</th><th class="p-3">Yaratilgan sana</th><th class="p-3">Holat</th></tr></thead><tbody id="price-history"><tr><td colspan="4" class="p-8 text-center">Yuklanmoqda...</td></tr></tbody></table></div></section>
+ </main>
     </div>
   </div>
 
-  <!-- Price Change Confirmation Dialog -->
-  <dialog id="price-confirm-modal" role="alertdialog" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-lg max-w-md w-full backdrop:bg-light-scrim/50">
-    <header class="mb-gutter-sm">
-      <h2 class="font-headline text-headline-sm text-light-on-surface">Ovqatlanish narxi o‘zgartirilsinmi?</h2>
-    </header>
-    <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg">
-      Administrator narxni o‘zgartirgach, ma’lumot shu yerda ko‘rinadi.
-    </p>
-    <footer class="flex justify-end gap-gutter-sm">
-      <button type="button" onclick="document.getElementById(&#39;price-confirm-modal&#39;).close()" class="px-gutter-md py-2 rounded border border-light-outline-variant font-label text-label-lg">Bekor qilish</button>
-      <button type="button" onclick="document.getElementById(&#39;price-confirm-modal&#39;).close()" class="px-gutter-md py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">Tasdiqlash va qo‘llash</button>
-    </footer>
-  </dialog>
-
   <script>
-    function toggleSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('mobile-backdrop').classList.toggle('hidden');
-    }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-    }
-    setInterval(() => {
-      const n = new Sana(), p = x => String(x).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
-  </script>
+ (()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape,money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m';let client,user,prices=[];
+ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date());
+ function msg(t,ok=false){const e=$('price-alert');e.textContent=t;e.className='rounded-lg border px-4 py-3 text-sm '+(ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800');e.classList.remove('hidden');}
+ async function load(){try{const {data,error}=await client.from('meal_prices').select('id,amount,currency,effective_from,created_at,created_by').order('effective_from',{ascending:false});if(error)throw error;prices=data||[];const current=prices.filter(p=>p.effective_from<=today()).sort((a,b)=>b.effective_from.localeCompare(a.effective_from))[0];$('active-price').textContent=current?money(current.amount):'Narx belgilanmagan';$('active-price-date').textContent=current?'Amal qilish sanasi: '+current.effective_from:'Hozircha faol narx yo‘q';$('price-history').innerHTML=prices.length?prices.map((p,i)=>'<tr class="border-t"><td class="p-3">'+esc(p.effective_from)+'</td><td class="p-3 text-right font-semibold">'+money(p.amount)+'</td><td class="p-3">'+new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',dateStyle:'short'}).format(new Date(p.created_at))+'</td><td class="p-3"><span class="rounded-full px-2 py-1 text-xs '+(p.effective_from<=today()?'bg-green-100 text-green-800':'bg-blue-100 text-blue-800')+'">'+(p.effective_from<=today()?'Amalda / tarixiy':'Kelajakdagi narx')+'</span></td></tr>').join(''):'<tr><td colspan="4" class="p-8 text-center text-slate-500">Narxlar hali kiritilmagan.</td></tr>';}catch(e){msg('Narxlarni yuklashda xatolik: '+(e.message||'Noma’lum'));}}
+ async function save(e){e.preventDefault();const amount=Number($('price-amount').value),date=$('price-date').value,btn=$('price-save');if(!Number.isSafeInteger(amount)||amount<=0||amount>1000000000){msg('Narx 1 dan 1 000 000 000 so‘mgacha butun son bo‘lishi kerak.');return;}if(!date||date<today()){msg('Narxni bugungi yoki kelajakdagi sanadan boshlab belgilang.');return;}if(prices.some(p=>p.effective_from===date)){msg('Bu sana uchun narx allaqachon mavjud. Boshqa sanani tanlang.');return;}if(!confirm(date+' sanasidan boshlab '+money(amount)+' narxini qo‘llashni tasdiqlaysizmi?'))return;btn.disabled=true;btn.textContent='Saqlanmoqda...';try{const {error}=await client.from('meal_prices').insert({amount,currency:'UZS',effective_from:date,created_by:user.id});if(error)throw error;$('price-form').reset();$('price-date').min=today();msg('Yangi narx saqlandi. Oldingi hisob-kitoblar o‘zgartirilmadi.',true);await load();}catch(x){msg('Narxni saqlab bo‘lmadi: '+(x.message||'Noma’lum'));}finally{btn.disabled=false;btn.textContent='Narxni saqlash';}}
+ $('price-form').addEventListener('submit',save);$('price-refresh').addEventListener('click',load);$('price-date').min=today();$('price-date').value=today();window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};window.setLang=()=>{};
+ (async()=>{const auth=await SchoolPay.requireAdmin();if(!auth)return;client=auth.client;user=auth.user;await load();})();
+ })();
+ </script>
 
 
 </body></html>
