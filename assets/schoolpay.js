@@ -2,7 +2,7 @@
   const URL = 'https://ijqjlcweqneqaifnicdz.supabase.co';
   const KEY = 'sb_publishable_DMn_YbAonBAyhoA_vH9yXQ_mP9KGaqt';
   const client = window.supabase.createClient(URL, KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, storage: window.sessionStorage, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const loginPath = '../administrator_login/code.html';
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
