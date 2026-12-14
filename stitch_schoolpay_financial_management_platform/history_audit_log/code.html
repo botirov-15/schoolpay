@@ -226,7 +226,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
  </main>
     </div>
   </div>
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../assets/schoolpay.js"></script>
+<script>
 (()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape,money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m';let client,payments=[],students=[],periods=[],audit=[];
 function msg(t){const e=$('history-alert');e.textContent=t;e.className='rounded-lg border border-red-200 bg-red-50 text-red-800 px-4 py-3 text-sm';e.classList.remove('hidden');}
 async function all(table,cols,config){let out=[];for(let n=0;;n+=1000){let q=client.from(table).select(cols);if(config)q=config(q);const {data,error}=await q.range(n,n+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;}return out;}
