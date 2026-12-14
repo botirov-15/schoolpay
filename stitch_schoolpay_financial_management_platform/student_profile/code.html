@@ -234,7 +234,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <section class="overflow-hidden rounded-xl border bg-white shadow-sm"><div class="border-b p-4"><h2 class="font-bold">To‘lovlar tarixi</h2><p class="text-sm text-slate-500">Qabul qilingan barcha to‘lovlar</p></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50"><tr><th class="p-3">Sana</th><th class="p-3">Summa</th><th class="p-3">Usul</th><th class="p-3">To‘lovchi</th><th class="p-3">Izoh</th><th class="p-3">Holat</th></tr></thead><tbody id="student-payments"><tr><td colspan="6" class="p-6 text-center text-slate-500">Yuklanmoqda...</td></tr></tbody></table></div></section>
 <section class="overflow-hidden rounded-xl border bg-white shadow-sm"><div class="border-b p-4"><h2 class="font-bold">Qarzlar tarixi</h2><p class="text-sm text-slate-500">Oylar bo‘yicha hisoblangan to‘lovlar</p></div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50"><tr><th class="p-3">Oy</th><th class="p-3">Hisoblangan</th><th class="p-3">To‘langan</th><th class="p-3">Qoldiq</th><th class="p-3">Holat</th></tr></thead><tbody id="student-charges"><tr><td colspan="5" class="p-6 text-center text-slate-500">Yuklanmoqda...</td></tr></tbody></table></div></section>
 </main>
-<dialog id="student-edit-modal" class="w-full max-w-xl rounded-xl p-6 shadow-xl backdrop:bg-black/40"><form id="student-edit-form" class="space-y-4"><div class="flex justify-between"><h2 class="text-lg font-bold">O‘quvchini tahrirlash</h2><button type="button" id="close-edit-student" class="text-xl">×</button></div><label class="block text-sm">F.I.Sh.<input id="edit-full-name" required maxlength="150" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Sinf<select id="edit-class-id" required class="mt-1 w-full rounded-lg border p-2"></select></label><label class="block text-sm">Ota-ona / vasiy<input id="edit-guardian" required maxlength="150" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Telefon<input id="edit-phone" required maxlength="30" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Telegram<input id="edit-telegram" maxlength="80" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Izoh<textarea id="edit-notes" maxlength="1000" class="mt-1 w-full rounded-lg border p-2"></textarea></label><p id="student-edit-error" class="text-sm text-red-600"></p><div class="flex justify-end gap-2"><button type="button" id="cancel-edit-student" class="rounded-lg border px-4 py-2">Bekor qilish</button><button id="save-edit-student" class="rounded-lg bg-blue-700 px-4 py-2 text-white">Saqlash</button></div></form></dialog>
+<dialog id="student-edit-modal" class="w-full max-w-xl rounded-xl p-6 shadow-xl backdrop:bg-black/40"><form id="student-edit-form" class="space-y-4"><div class="flex justify-between"><h2 class="text-lg font-bold">O‘quvchini tahrirlash</h2><button type="button" id="close-edit-student" class="text-xl">×</button></div><label class="block text-sm">F.I.Sh.<input id="edit-full-name" required maxlength="150" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Sinf<select id="edit-class-id" required class="mt-1 w-full rounded-lg border p-2"></select></label><label class="block text-sm">Ota-ona / vasiy<input id="edit-guardian" required maxlength="150" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Telefon<input id="edit-phone" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="17" value="+998 " placeholder="+998 90 123 45 67" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Telegram<input id="edit-telegram" maxlength="80" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Izoh<textarea id="edit-notes" maxlength="1000" class="mt-1 w-full rounded-lg border p-2"></textarea></label><p id="student-edit-error" class="text-sm text-red-600"></p><div class="flex justify-end gap-2"><button type="button" id="cancel-edit-student" class="rounded-lg border px-4 py-2">Bekor qilish</button><button id="save-edit-student" class="rounded-lg bg-blue-700 px-4 py-2 text-white">Saqlash</button></div></form></dialog>
 <dialog id="student-payment-modal" class="w-full max-w-lg rounded-xl p-6 shadow-xl backdrop:bg-black/40"><form id="student-payment-form" class="space-y-4"><div class="flex justify-between"><h2 class="text-lg font-bold">To‘lov qabul qilish</h2><button type="button" id="close-student-payment" class="text-xl">×</button></div><p id="payment-period-label" class="text-sm text-slate-500"></p><label class="block text-sm">Summa (so‘m)<input id="student-payment-amount" type="number" min="1" step="1" required class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">To‘lov usuli<select id="student-payment-method" class="mt-1 w-full rounded-lg border p-2"><option value="cash">Naqd</option><option value="click">Click</option><option value="payme">Payme</option><option value="bank">Bank</option><option value="other">Boshqa</option></select></label><label class="block text-sm">To‘lovchi ismi<input id="student-payer-name" maxlength="120" class="mt-1 w-full rounded-lg border p-2"></label><label class="block text-sm">Izoh<input id="student-payment-note" maxlength="500" class="mt-1 w-full rounded-lg border p-2"></label><p id="student-payment-error" class="text-sm text-red-600"></p><div class="flex justify-end gap-2"><button type="button" id="cancel-student-payment" class="rounded-lg border px-4 py-2">Bekor qilish</button><button id="save-student-payment" class="rounded-lg bg-blue-700 px-4 py-2 text-white">To‘lovni saqlash</button></div></form></dialog>
   <!-- Record Payment Modal -->
   
@@ -282,10 +282,24 @@ function setLang(lang) {
     button.disabled = busy; button.textContent = busy ? working : idle;
     button.classList.toggle('opacity-60', busy); button.classList.toggle('cursor-not-allowed', busy);
   };
-  const validPhone = value => {
-    const digits = String(value || '').replace(/\D/g, '');
-    return /^[0-9+()\-\s]{7,25}$/.test(String(value || '').trim()) && digits.length >= 7 && digits.length <= 15;
+  const formatUzPhone = value => {
+    let digits = String(value || '').replace(/\D/g, '');
+    if (digits.startsWith('998')) digits = digits.slice(3);
+    else if (digits.startsWith('0') && digits.length === 10) digits = digits.slice(1);
+    digits = digits.slice(0, 9);
+    const parts = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean);
+    return '+998 ' + parts.join(' ');
   };
+  const validPhone = value => {
+    let digits = String(value || '').replace(/\D/g, '');
+    if (digits.startsWith('998')) digits = digits.slice(3);
+    else if (digits.startsWith('0') && digits.length === 10) digits = digits.slice(1);
+    return /^\d{9}$/.test(digits);
+  };
+  $('edit-phone').addEventListener('input', () => {
+    $('edit-phone').value = formatUzPhone($('edit-phone').value);
+    try { $('edit-phone').setSelectionRange($('edit-phone').value.length, $('edit-phone').value.length); } catch (_) {}
+  });
   function clock() {
     const now = new Date();
     $('live-date').textContent = new Intl.DateTimeFormat('uz-UZ', { day:'2-digit', month:'2-digit', year:'numeric', timeZone:'Asia/Tashkent' }).format(now);
@@ -420,7 +434,7 @@ function setLang(lang) {
     if (!classes.length) { $('student-edit-error').textContent = 'Sinflar ro‘yxati yuklanmadi. Tahrirlash vaqtincha ishlamaydi.'; return; }
     $('edit-full-name').value = student.full_name || '';
     $('edit-guardian').value = student.guardian_name || '';
-    $('edit-phone').value = student.guardian_phone || '';
+    $('edit-phone').value = formatUzPhone(student.guardian_phone || '');
     $('edit-telegram').value = student.guardian_telegram || '';
     $('edit-notes').value = student.notes || '';
     $('edit-class-id').innerHTML = classes.filter(c => c.is_active || c.id === student.class_id)
@@ -434,10 +448,10 @@ function setLang(lang) {
     const button = $('save-edit-student');
     const name = $('edit-full-name').value.trim().replace(/\s+/g, ' ');
     const guardian = $('edit-guardian').value.trim().replace(/\s+/g, ' ');
-    const phone = $('edit-phone').value.trim();
+    const phone = formatUzPhone($('edit-phone').value).trim();
     if (name.length < 3) { $('student-edit-error').textContent = 'O‘quvchining F.I.Sh. kamida 3 ta belgidan iborat bo‘lsin.'; return; }
     if (guardian.length < 3) { $('student-edit-error').textContent = 'Ota-ona yoki vasiy ismini to‘g‘ri kiriting.'; return; }
-    if (!validPhone(phone)) { $('student-edit-error').textContent = 'Telefon raqamini 7–15 ta raqam bilan to‘g‘ri kiriting.'; return; }
+    if (!validPhone(phone)) { $('student-edit-error').textContent = 'Telefon raqamini +998 bilan boshlanadigan 9 ta raqam qilib kiriting.'; return; }
     const payload = {
       full_name:name, class_id:$('edit-class-id').value, guardian_name:guardian, guardian_phone:phone,
       guardian_telegram:$('edit-telegram').value.trim() || null, notes:$('edit-notes').value.trim() || null,
