@@ -403,9 +403,9 @@ updateSchoolPayClock(); setInterval(updateSchoolPayClock, 1000);
     grid.innerHTML = '<div class="col-span-full p-8 text-center text-slate-500">Sinflar yuklanmoqda...</div>';
     try {
       const [classRows, teacherRows, studentRows] = await Promise.all([
-        fetchPaged(() => sb.from('classes').select('id,name,grade,homeroom_teacher_id,is_active').order('grade').order('name')),
-        fetchPaged(() => sb.from('teachers').select('id,full_name,is_active').order('full_name')),
-        fetchPaged(() => sb.from('students').select('id,class_id,is_active').order('created_at'))
+        fetchPaged(() => sb.from('classes').select('id,name,grade,homeroom_teacher_id,is_active').order('grade').order('name').order('id')),
+        fetchPaged(() => sb.from('teachers').select('id,full_name,is_active').order('full_name').order('id')),
+        fetchPaged(() => sb.from('students').select('id,class_id,is_active').order('created_at').order('id'))
       ]);
       allClasses = classRows; allTeachers = teacherRows;
       studentCounts = {}; archivedStudentCounts = {};
