@@ -328,7 +328,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
  };
  $('record-student-payment').onclick=()=>{
   if(chargesError){alert('Hisob ma’lumotlari yuklanmadi. Sahifani yangilang.');return;}
-  const latest=charges[0];if(!latest){alert('Bu o‘quvchi uchun hisob davri yaratilmagan. Avval oylik davr va narxni sozlang.');return;}
+  const latest=charges[0];if(!latest){alert('Bu o‘quvchi uchun hisob davri yaratilmagan. Avval oylik davr va narxni sozlang.');return;}if(!student.is_active&&balance(latest)<=0){alert('O‘quvchi arxivlangan va to‘lanmagan qarzi yo‘q. Yangi to‘lov qabul qilib bo‘lmaydi.');return;}
   if(Number(latest.carried_forward_out||0)>0||Number(latest.credit_forward_out||0)>0){alert('Oxirgi hisob davri ham keyingi davrga ko‘chirilgan. Yangi hisob davrini ochish kerak.');return;}
   $('payment-period-label').textContent='Hisob davri: '+fmtPeriod(latest.billing_periods?.period_month)+' · Qoldiq: '+money(balance(latest));
   $('student-payment-amount').value=balance(latest)||'';$('student-payment-error').textContent='';pay.showModal();
@@ -336,7 +336,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
  ['close-student-payment','cancel-student-payment'].forEach(id=>$(id).onclick=()=>pay.close());
  $('student-payment-form').onsubmit=async e=>{
   e.preventDefault();const latest=charges[0],b=$('save-student-payment'),amount=Number($('student-payment-amount').value);
-  if(!latest||chargesError){$('student-payment-error').textContent='Hisob davri topilmadi. Sahifani yangilang.';return;}
+  if(!latest||chargesError){$('student-payment-error').textContent='Hisob davri topilmadi. Sahifani yangilang.';return;}if(!student.is_active&&balance(latest)<=0){$('student-payment-error').textContent='Arxivlangan o‘quvchida to‘lanmagan qarz mavjud emas.';return;}
   if(!Number.isFinite(amount)||amount<=0){$('student-payment-error').textContent='To‘lov summasi noldan katta bo‘lishi kerak.';return;}
   busy(b,true,'Saqlanmoqda...','To‘lovni saqlash');$('student-payment-error').textContent='';
   try{const r=await sb.rpc('record_payment',{p_student_id:studentId,p_billing_period_id:latest.billing_period_id,p_amount:amount,p_method:$('student-payment-method').value,p_note:$('student-payment-note').value.trim()||null,p_payer_name:$('student-payer-name').value.trim()||null});if(r.error)throw r.error;pay.close();$('student-payment-form').reset();await load();}
