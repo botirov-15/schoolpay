@@ -234,7 +234,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
  <label class="block text-sm font-medium">Sinf rahbarligi<select id="teacher-class" class="mt-1 w-full rounded-lg border px-3 py-2"><option value="">Biriktirilmagan</option></select></label>
  <p id="teacher-form-error" role="alert" class="hidden text-sm text-red-700"></p><div class="flex justify-end gap-2"><button id="teacher-cancel" type="button" class="rounded-lg border px-4 py-2">Bekor qilish</button><button id="teacher-save" type="submit" class="rounded-lg bg-blue-700 text-white px-4 py-2">Saqlash</button></div>
  </form></dialog>
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../assets/schoolpay.js"></script>
+<script>
 (()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape;let client,teachers=[],classes=[],editing=null;
 function msg(t,ok=false){const e=$('teacher-alert');e.textContent=t;e.className='rounded-lg border px-4 py-3 text-sm '+(ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800');e.classList.remove('hidden');}
 async function all(table,cols,config){let out=[];for(let n=0;;n+=1000){let q=client.from(table).select(cols);if(config)q=config(q);const {data,error}=await q.range(n,n+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;}return out;}
