@@ -229,14 +229,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-  <section class="rounded-xl border border-light-outline-variant/70 bg-white p-6 shadow-sm">
-    <div class="flex flex-wrap items-center justify-between gap-4"><div><a href="../classes_management/code.html" class="text-sm text-blue-700 hover:underline">← Sinflar ro‘yxatiga qaytish</a><h1 id="detail-class-name" class="mt-2 text-2xl font-bold text-slate-900">Sinf ma’lumotlari</h1><p id="detail-class-teacher" class="mt-1 text-sm text-slate-600">Sinf rahbari: —</p></div><a id="detail-add-student" href="../add_new_student_import/code.html" class="rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white">+ O‘quvchi qo‘shish</a></div>
-    <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4"><div class="rounded-lg bg-slate-50 p-3"><div class="text-sm text-slate-500">O‘quvchilar soni</div><strong id="detail-count" class="text-xl">0</strong></div><div class="rounded-lg bg-slate-50 p-3"><div class="text-sm text-slate-500">Sinf bosqichi</div><strong id="detail-grade" class="text-xl">—</strong></div></div>
-  </section>
-  <section class="overflow-hidden rounded-xl border border-light-outline-variant/70 bg-white shadow-sm">
-    <div class="border-b p-4"><h2 class="font-bold text-slate-900">O‘quvchilar ro‘yxati</h2><input id="detail-search" type="search" placeholder="O‘quvchi yoki ota-ona telefonini qidirish..." class="mt-3 w-full max-w-md rounded-lg border border-slate-300 px-3 py-2"></div>
-    <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">O‘quvchining F.I.Sh.</th><th class="p-3">Ota-ona</th><th class="p-3">Telefon</th><th class="p-3">Telegram</th><th class="p-3">To‘lov holati</th><th class="p-3">Oxirgi to‘lov sanasi</th><th class="p-3">Qarz</th></tr></thead><tbody id="detail-students"><tr><td colspan="7" class="p-8 text-center text-slate-500">Ma’lumotlar yuklanmoqda...</td></tr></tbody></table></div>
-  </section>
+<section class="rounded-xl border border-light-outline-variant/70 bg-white p-6 shadow-sm">
+<div class="flex flex-wrap items-start justify-between gap-4"><div><a href="../classes_management/code.html" class="text-sm text-blue-700 hover:underline">← Sinflar ro‘yxatiga qaytish</a><h1 id="detail-class-name" class="mt-2 text-2xl font-bold text-slate-900">Sinf ma’lumotlari</h1><p id="detail-class-teacher" class="mt-1 text-sm text-slate-600">Sinf rahbari: —</p></div><a id="detail-add-student" href="../add_new_student_import/code.html" class="rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white">+ O‘quvchi qo‘shish</a></div>
+<div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+<div class="rounded-lg bg-slate-50 p-3"><div class="text-sm text-slate-500">Jami o‘quvchilar</div><strong id="detail-count" class="text-xl">0</strong></div>
+<div class="rounded-lg bg-green-50 p-3"><div class="text-sm text-slate-500">To‘laganlar</div><strong id="detail-paid-count" class="text-xl">0</strong></div>
+<div class="rounded-lg bg-amber-50 p-3"><div class="text-sm text-slate-500">Qisman to‘lagan</div><strong id="detail-partial-count" class="text-xl">0</strong></div>
+<div class="rounded-lg bg-red-50 p-3"><div class="text-sm text-slate-500">To‘lamaganlar</div><strong id="detail-unpaid-count" class="text-xl">0</strong></div>
+<div class="rounded-lg bg-blue-50 p-3"><div class="text-sm text-slate-500">Umumiy qarz</div><strong id="detail-total-debt" class="text-lg">0 so‘m</strong></div>
+<div class="rounded-lg bg-slate-50 p-3"><div class="text-sm text-slate-500">Sinf bosqichi</div><strong id="detail-grade" class="text-xl">—</strong></div>
+</div>
+<div class="mt-5 flex flex-wrap items-end gap-3 border-t pt-4"><label class="min-w-[240px] flex-1 text-sm font-medium">Sinf rahbari<select id="class-teacher-select" class="mt-1 w-full rounded-lg border border-slate-300 p-2"><option value="">Rahbar tanlanmagan</option></select></label><button id="save-class-teacher" class="rounded-lg bg-slate-900 px-4 py-2 text-white">Rahbarni saqlash</button><span id="teacher-save-message" class="text-sm text-slate-500"></span></div>
+</section>
+<section class="overflow-hidden rounded-xl border border-light-outline-variant/70 bg-white shadow-sm"><div class="border-b p-4"><h2 class="font-bold text-slate-900">O‘quvchilar ro‘yxati</h2><input id="detail-search" type="search" placeholder="O‘quvchi yoki ota-ona telefonini qidirish..." class="mt-3 w-full max-w-md rounded-lg border border-slate-300 px-3 py-2"></div>
+<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">O‘quvchining F.I.Sh.</th><th class="p-3">Ota-ona</th><th class="p-3">Telefon</th><th class="p-3">To‘lov holati</th><th class="p-3">Oxirgi to‘lov sanasi</th><th class="p-3">Qarz</th></tr></thead><tbody id="detail-students"><tr><td colspan="6" class="p-8 text-center text-slate-500">Ma’lumotlar yuklanmoqda...</td></tr></tbody></table></div></section>
 </main>
     </div>
   </div>
@@ -263,103 +269,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../assets/schoolpay.js"></script><script>
-(async function () {
-  const access = await SchoolPay.requireAdmin();
-  if (!access) return;
-  const sb = access.client;
-  const id = new URLSearchParams(location.search).get('id');
-  const body = document.getElementById('detail-students');
-  const colspan = 7;
-  if (!id) {
-    body.innerHTML = '<tr><td colspan="' + colspan + '" class="p-8 text-center text-red-600">Sinf identifikatori topilmadi. Sinflar sahifasidan qayta kiring.</td></tr>';
-    return;
-  }
-  const { data: cls, error: classError } = await sb.from('classes')
-    .select('id,name,grade,homeroom_teacher_id').eq('id', id).maybeSingle();
-  if (classError || !cls) {
-    body.innerHTML = '<tr><td colspan="' + colspan + '" class="p-8 text-center text-red-600">Sinf topilmadi yoki ma’lumotni olishga ruxsat yo‘q.</td></tr>';
-    return;
-  }
-  document.getElementById('detail-class-name').textContent = cls.name;
-  document.getElementById('detail-breadcrumb-name').textContent = cls.name;
-  document.getElementById('detail-add-student').href =
-    '../add_new_student_import/code.html?class_id=' + encodeURIComponent(id);
-  document.getElementById('detail-class-teacher').textContent = 'Sinf rahbari yuklanmoqda...';
-  if (cls.homeroom_teacher_id) {
-    const teacherResult = await sb.from('teachers').select('full_name')
-      .eq('id', cls.homeroom_teacher_id).maybeSingle();
-    document.getElementById('detail-class-teacher').textContent =
-      'Sinf rahbari: ' + (teacherResult.data?.full_name || 'Biriktirilmagan');
-  } else {
-    document.getElementById('detail-class-teacher').textContent = 'Sinf rahbari biriktirilmagan';
-  }
-
-  const { data: students, error: studentsError } = await sb.from('students')
-    .select('id,full_name,guardian_name,guardian_phone,guardian_telegram')
-    .eq('class_id', id).eq('is_active', true).order('full_name');
-  if (studentsError) {
-    body.innerHTML = '<tr><td colspan="' + colspan + '" class="p-8 text-center text-red-600">O‘quvchilarni yuklab bo‘lmadi: ' +
-      SchoolPay.escape(studentsError.message) + '</td></tr>';
-    return;
-  }
-  const data = students || [];
-  document.getElementById('detail-count').textContent = data.length;
-  document.getElementById('detail-grade').textContent = cls.grade ? cls.grade + '-sinf' : '—';
-  if (!data.length) {
-    body.innerHTML = '<tr><td colspan="' + colspan + '" class="p-8 text-center text-slate-500">Bu sinfda faol o‘quvchilar topilmadi.</td></tr>';
-    return;
-  }
-  const studentIds = data.map(student => student.id);
-  const [chargesResult, paymentsResult] = await Promise.all([
-    sb.from('student_charges')
-      .select('student_id,status,amount_due,amount_paid,carried_forward_out,credit_forward_in,billing_periods(period_month)')
-      .in('student_id', studentIds),
-    sb.from('payments').select('student_id,received_at,status')
-      .in('student_id', studentIds).eq('status', 'posted').order('received_at', { ascending: false })
-  ]);
-  if (chargesResult.error || paymentsResult.error) {
-    body.innerHTML = '<tr><td colspan="' + colspan + '" class="p-8 text-center text-red-600">To‘lov ma’lumotlarini yuklab bo‘lmadi. Sahifani yangilang yoki administrator ruxsatini tekshiring.</td></tr>';
-    return;
-  }
-  const latestCharge = {};
-  (chargesResult.data || []).forEach(charge => {
-    const period = charge.billing_periods?.period_month || '';
-    if (!latestCharge[charge.student_id] || period > latestCharge[charge.student_id].period) {
-      latestCharge[charge.student_id] = { ...charge, period };
-    }
-  });
-  const latestPayment = {};
-  (paymentsResult.data || []).forEach(payment => {
-    if (!latestPayment[payment.student_id]) latestPayment[payment.student_id] = payment;
-  });
-
-  function render() {
-    const term = document.getElementById('detail-search').value.trim().toLocaleLowerCase('uz');
-    const list = data.filter(student =>
-      (student.full_name + ' ' + student.guardian_phone + ' ' + student.guardian_name)
-        .toLocaleLowerCase('uz').includes(term));
-    if (!list.length) {
-      body.innerHTML = '<tr><td colspan="' + colspan + '" class="p-8 text-center text-slate-500">Qidiruv bo‘yicha o‘quvchi topilmadi.</td></tr>';
-      return;
-    }
-    body.innerHTML = list.map(student => {
-      const charge = latestCharge[student.id];
-      const payment = latestPayment[student.id];
-      const status = charge?.status === 'paid' ? 'To‘langan'
-        : charge?.status === 'partial' ? 'Qisman to‘langan' : 'To‘lanmagan';
-      const debt = charge ? Math.max(0, Number(charge.amount_due || 0) -
-        Number(charge.amount_paid || 0) - Number(charge.carried_forward_out || 0) - Number(charge.credit_forward_in || 0)).toLocaleString('uz-UZ') + ' so‘m' : '—';
-      const paymentDate = payment?.received_at
-        ? new Intl.DateTimeFormat('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(payment.received_at))
-        : '—';
-      return '<tr class="border-t"><td class="p-3 font-semibold">' + SchoolPay.escape(student.full_name) +
-        '</td><td class="p-3">' + SchoolPay.escape(student.guardian_name) +
-        '</td><td class="p-3">' + SchoolPay.escape(student.guardian_phone) +
-        '</td><td class="p-3">' + SchoolPay.escape(student.guardian_telegram || '—') +
-        '</td><td class="p-3">' + status + '</td><td class="p-3">' + paymentDate +
-        '</td><td class="p-3 whitespace-nowrap">' + debt + '</td></tr>';
-    }).join('');
-  }
-  document.getElementById('detail-search').addEventListener('input', render);
-  render();
+(async function(){
+ const access=await SchoolPay.requireAdmin();if(!access)return;const sb=access.client,id=new URLSearchParams(location.search).get('id');
+ const $=x=>document.getElementById(x),body=$('detail-students'),money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m';
+ const balance=x=>Math.max(0,Number(x.amount_due||0)-Number(x.amount_paid||0)-Number(x.carried_forward_out||0)-Number(x.credit_forward_in||0));
+ const status=x=>balance(x)<=0?'paid':Number(x.amount_paid||0)+Number(x.credit_forward_in||0)>0?'partial':'unpaid';
+ const fmtDate=x=>x?new Intl.DateTimeFormat('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(x)):'—';
+ if(!id){body.innerHTML='<tr><td colspan="6" class="p-6 text-red-600">Sinf ID topilmadi.</td></tr>';return;}
+ const clsResult=await sb.from('classes').select('id,name,grade,homeroom_teacher_id').eq('id',id).maybeSingle();
+ if(clsResult.error||!clsResult.data){body.innerHTML='<tr><td colspan="6" class="p-6 text-red-600">Sinf topilmadi.</td></tr>';return;}
+ const cls=clsResult.data;$('detail-class-name').textContent=cls.name;$('detail-breadcrumb-name').textContent=cls.name;
+ $('detail-add-student').href='../add_new_student_import/code.html?class_id='+encodeURIComponent(id);
+ $('detail-grade').textContent=cls.grade?cls.grade+'-sinf':'—';
+ const [teacherResult,studentsResult,allTeachersResult]=await Promise.all([
+  sb.from('teachers').select('id,full_name,is_active').order('full_name'),
+  sb.from('students').select('id,full_name,guardian_name,guardian_phone').eq('class_id',id).eq('is_active',true).order('full_name'),
+  sb.from('classes').select('id,homeroom_teacher_id').eq('is_active',true)
+ ]);
+ if(studentsResult.error||teacherResult.error||allTeachersResult.error){body.innerHTML='<tr><td colspan="6" class="p-6 text-red-600">Sinf ma’lumotlarini yuklab bo‘lmadi.</td></tr>';return;}
+ const teachers=teacherResult.data||[],classes=allTeachersResult.data||[];
+ const assignedElsewhere=new Set(classes.filter(x=>x.id!==id&&x.homeroom_teacher_id).map(x=>x.homeroom_teacher_id));
+ $('class-teacher-select').innerHTML='<option value="">Rahbar tanlanmagan</option>'+teachers.filter(t=>t.is_active||t.id===cls.homeroom_teacher_id).filter(t=>!assignedElsewhere.has(t.id)||t.id===cls.homeroom_teacher_id).map(t=>'<option value="'+t.id+'" '+(t.id===cls.homeroom_teacher_id?'selected':'')+'>'+SchoolPay.escape(t.full_name)+(t.is_active?'':' (faol emas)')+'</option>').join('');
+ function teacherName(){const t=teachers.find(x=>x.id===cls.homeroom_teacher_id);$('detail-class-teacher').textContent='Sinf rahbari: '+(t?.full_name||'Biriktirilmagan');}teacherName();
+ $('save-class-teacher').onclick=async()=>{const btn=$('save-class-teacher');btn.disabled=true;const next=$('class-teacher-select').value||null;const result=await sb.from('classes').update({homeroom_teacher_id:next,updated_at:new Date().toISOString()}).eq('id',id);btn.disabled=false;if(result.error){$('teacher-save-message').textContent='Saqlanmadi: '+result.error.message;return;}cls.homeroom_teacher_id=next;teacherName();$('teacher-save-message').textContent='Sinf rahbari saqlandi.';};
+ const students=studentsResult.data||[];$('detail-count').textContent=students.length;
+ if(!students.length){body.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-500">Faol o‘quvchilar topilmadi.</td></tr>';return;}
+ const ids=students.map(x=>x.id);
+ const [chargesResult,paymentsResult]=await Promise.all([
+  sb.from('student_charges').select('student_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,credit_forward_in,credit_forward_out,billing_periods(period_month)').in('student_id',ids),
+  sb.from('payments').select('student_id,received_at').in('student_id',ids).eq('status','posted').order('received_at',{ascending:false})
+ ]);
+ if(chargesResult.error||paymentsResult.error){body.innerHTML='<tr><td colspan="6" class="p-6 text-red-600">To‘lovlar yuklanmadi.</td></tr>';return;}
+ const latest={};(chargesResult.data||[]).forEach(x=>{const period=x.billing_periods?.period_month||'';if(!latest[x.student_id]||period>(latest[x.student_id].period||''))latest[x.student_id]={...x,period};});
+ const latestPayment={};(paymentsResult.data||[]).forEach(x=>{if(!latestPayment[x.student_id])latestPayment[x.student_id]=x;});
+ let paid=0,partial=0,unpaid=0,totalDebt=0;
+ students.forEach(s=>{const charge=latest[s.id];if(!charge){unpaid++;return;}const st=status(charge);if(st==='paid')paid++;else if(st==='partial')partial++;else unpaid++;totalDebt+=balance(charge);});
+ $('detail-paid-count').textContent=paid;$('detail-partial-count').textContent=partial;$('detail-unpaid-count').textContent=unpaid;$('detail-total-debt').textContent=money(totalDebt);
+ function render(){const term=$('detail-search').value.trim().toLocaleLowerCase('uz');const list=students.filter(x=>(x.full_name+' '+x.guardian_name+' '+x.guardian_phone).toLocaleLowerCase('uz').includes(term));
+ body.innerHTML=list.length?list.map(s=>{const ch=latest[s.id],st=ch?status(ch):'unpaid',pay=latestPayment[s.id];const label=st==='paid'?'To‘langan':st==='partial'?'Qisman':'To‘lanmagan';return '<tr class="border-t hover:bg-slate-50"><td class="p-3 font-semibold"><a class="text-blue-700 hover:underline" href="../student_profile/code.html?id='+encodeURIComponent(s.id)+'">'+SchoolPay.escape(s.full_name)+'</a></td><td class="p-3">'+SchoolPay.escape(s.guardian_name)+'</td><td class="p-3">'+SchoolPay.escape(s.guardian_phone)+'</td><td class="p-3">'+label+'</td><td class="p-3">'+fmtDate(pay?.received_at)+'</td><td class="p-3 whitespace-nowrap">'+(ch?money(balance(ch)):'—')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="p-6 text-center text-slate-500">Qidiruv bo‘yicha o‘quvchi topilmadi.</td></tr>';}
+ $('detail-search').addEventListener('input',render);render();
 })();</script></body></html>
