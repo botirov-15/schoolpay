@@ -216,81 +216,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-          <div>
-            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">O‘qituvchilar Directory</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">O‘qituvchilar, ular o‘qitadigan fanlar va sinf rahbarlik vazifalarini boshqaring.</p>
-          </div>
-          <button type="button" onclick="document.getElementById(&#39;teacher-modal&#39;).showModal()" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:bg-light-primary">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
-            <span>O‘qituvchi qo‘shish</span>
-          </button>
-        </div>
-
-        <!-- Teacher Analytics -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-md text-light-on-surface-variant">Jami o‘qituvchilar</p>
-            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">34</p>
-            <p class="font-label text-label-sm text-success mt-0.5">Barcha o‘qituvchilar faol</p>
-          </article>
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-md text-light-on-surface-variant">Sinf rahbarliklari</p>
-            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">0 / 0</p>
-            <p class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Hozircha sinf biriktirilmagan</p>
-          </article>
-          <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm">
-            <p class="font-label text-label-md text-light-on-surface-variant">O‘qituvchilar fanlar bo‘yicha</p>
-            <p class="font-body text-body-md text-light-on-surface mt-1">Fanlar bo‘yicha ma’lumot yo‘q</p>
-          </article>
-        </section>
-
-        <!-- Search -->
-        <div class="relative max-w-md">
-          <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-          <input type="search" placeholder="Search teacher name, subject, or class..." class="w-full pl-10 pr-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md">
-        </div>
-
-        <!-- Teacher Cards Grid -->
-        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md"><div class="col-span-full rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-lowest p-10 text-center"><h2 class="font-headline text-headline-sm text-light-on-surface">Hozircha o‘qituvchilar mavjud emas</h2><p class="mt-1 text-body-md text-light-on-surface-variant">O‘qituvchilar ro‘yxati bazaga ulangach, shu yerda ko‘rinadi.</p></div></section>
-      </main>
+ <div class="flex flex-wrap justify-between items-end gap-3"><div><a href="../dashboard_overview/code.html" class="text-sm text-blue-700">← Bosh sahifaga qaytish</a><h1 class="mt-2 text-2xl font-bold">O‘qituvchilar</h1><p class="text-sm text-slate-500 mt-1">O‘qituvchilar va sinf rahbarliklarini boshqaring.</p></div><button id="teacher-add" class="rounded-lg bg-blue-700 text-white px-4 py-2.5 text-sm font-semibold">+ O‘qituvchi qo‘shish</button></div>
+ <div id="teacher-alert" role="status" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+ <div class="grid md:grid-cols-3 gap-3"><article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Faol o‘qituvchilar</p><p id="teacher-count" class="text-2xl font-bold">—</p></article><article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Sinf rahbarliklari</p><p id="teacher-homeroom-count" class="text-2xl font-bold">—</p></article><article class="rounded-lg border bg-white p-4"><p class="text-sm text-slate-500">Faol sinflar</p><p id="teacher-class-count" class="text-2xl font-bold">—</p></article></div>
+ <input id="teacher-search" type="search" placeholder="Ism, fan yoki telefon bo‘yicha qidirish..." class="w-full max-w-lg rounded-lg border px-3 py-2 text-sm">
+ <div class="rounded-lg border bg-white overflow-hidden"><div class="px-4 py-3 border-b flex justify-between"><h2 class="font-semibold">O‘qituvchilar ro‘yxati</h2><button id="teacher-refresh" class="text-sm text-blue-700">Yangilash</button></div><div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">F.I.Sh.</th><th class="p-3">Fan</th><th class="p-3">Telefon</th><th class="p-3">Sinf rahbari</th><th class="p-3">Holat</th><th class="p-3 text-right">Amallar</th></tr></thead><tbody id="teacher-body"><tr><td colspan="6" class="p-8 text-center">Yuklanmoqda...</td></tr></tbody></table></div></div>
+ </main>
     </div>
   </div>
 
-  <!-- Add / Edit Teacher Modal -->
-  <dialog id="teacher-modal" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-lg max-w-md w-full backdrop:bg-light-scrim/50">
-    <header class="flex items-center justify-between mb-gutter-md">
-      <h2 class="font-headline text-headline-sm text-light-on-surface">O‘qituvchi ma’lumotlari</h2>
-      <button type="button" onclick="document.getElementById(&#39;teacher-modal&#39;).close()" aria-label="Close" class="p-1 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined">close</span></button>
-    </header>
-    <div class="flex flex-col gap-gutter-md mb-gutter-lg">
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md">To‘liq ism</span><input type="text" placeholder="O‘qituvchi F.I.Sh." class="px-3 py-2 rounded border border-light-outline-variant text-body-md"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Telefon raqami</span><input type="tel" placeholder="+998 __ ___ __ __" class="px-3 py-2 rounded border border-light-outline-variant font-mono text-mono-md"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md">O‘qitadigan fani</span><input type="text" placeholder="e.g. Mathematics" class="px-3 py-2 rounded border border-light-outline-variant text-body-md"></label>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Biriktirilgan sinf (ixtiyoriy)</span><select class="px-3 py-2 rounded border border-light-outline-variant text-body-md"><option>Yo‘q</option><option>7-A</option><option>1-A</option><option>9-A</option></select></label>
-    </div>
-    <footer class="flex justify-end gap-gutter-sm">
-      <button type="button" onclick="document.getElementById(&#39;teacher-modal&#39;).close()" class="px-gutter-md py-2 rounded border border-light-outline-variant font-label text-label-lg">Bekor qilish</button>
-      <button type="button" onclick="document.getElementById(&#39;teacher-modal&#39;).close()" class="px-gutter-md py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">O‘qituvchini saqlash</button>
-    </footer>
-  </dialog>
-
+  <dialog id="teacher-modal" class="rounded-xl bg-white p-6 shadow-xl w-[calc(100%-2rem)] max-w-lg backdrop:bg-black/50">
+ <form id="teacher-form" class="space-y-4"><div class="flex justify-between"><h2 id="teacher-modal-title" class="text-lg font-bold">O‘qituvchi qo‘shish</h2><button id="teacher-close" type="button" class="text-xl">×</button></div>
+ <label class="block text-sm font-medium">To‘liq ism<input id="teacher-name" required minlength="3" maxlength="120" class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="F.I.Sh."></label>
+ <label class="block text-sm font-medium">Telefon<input id="teacher-phone" type="tel" inputmode="tel" maxlength="20" class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="+998 90 123 45 67"></label>
+ <label class="block text-sm font-medium">O‘qitadigan fani<input id="teacher-subject" maxlength="100" class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="Matematika"></label>
+ <label class="block text-sm font-medium">Telegram username<input id="teacher-telegram" maxlength="80" class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="@username"></label>
+ <label class="block text-sm font-medium">Sinf rahbarligi<select id="teacher-class" class="mt-1 w-full rounded-lg border px-3 py-2"><option value="">Biriktirilmagan</option></select></label>
+ <p id="teacher-form-error" role="alert" class="hidden text-sm text-red-700"></p><div class="flex justify-end gap-2"><button id="teacher-cancel" type="button" class="rounded-lg border px-4 py-2">Bekor qilish</button><button id="teacher-save" type="submit" class="rounded-lg bg-blue-700 text-white px-4 py-2">Saqlash</button></div>
+ </form></dialog>
   <script>
-    function toggleSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('mobile-backdrop').classList.toggle('hidden');
-    }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-    }
-    setInterval(() => {
-      const n = new Date(), p = x => String(x).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
-  </script>
+(()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape;let client,teachers=[],classes=[],editing=null;
+function msg(t,ok=false){const e=$('teacher-alert');e.textContent=t;e.className='rounded-lg border px-4 py-3 text-sm '+(ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800');e.classList.remove('hidden');}
+async function all(table,cols,config){let out=[];for(let n=0;;n+=1000){let q=client.from(table).select(cols);if(config)q=config(q);const {data,error}=await q.range(n,n+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;}return out;}
+function render(){const term=$('teacher-search').value.trim().toLocaleLowerCase('uz-UZ');const list=teachers.filter(t=>[t.full_name,t.subject,t.phone,t.telegram].some(v=>(v||'').toLocaleLowerCase('uz-UZ').includes(term)));$('teacher-count').textContent=teachers.length;$('teacher-homeroom-count').textContent=classes.filter(c=>c.homeroom_teacher_id).length;$('teacher-class-count').textContent=classes.filter(c=>c.is_active).length;$('teacher-body').innerHTML=list.length?list.map(t=>{const c=classes.find(x=>x.homeroom_teacher_id===t.id);return '<tr class="border-t hover:bg-slate-50"><td class="p-3 font-semibold">'+esc(t.full_name)+'</td><td class="p-3">'+esc(t.subject||'—')+'</td><td class="p-3">'+(t.phone?'<a class="text-blue-700" href="tel:'+esc(t.phone)+'">'+esc(t.phone)+'</a>':'—')+'</td><td class="p-3">'+esc(c?.name||'—')+'</td><td class="p-3"><span class="rounded-full px-2 py-1 text-xs '+(t.is_active?'bg-green-100 text-green-800':'bg-slate-100 text-slate-600')+'">'+(t.is_active?'Faol':'Arxiv')+'</span></td><td class="p-3 text-right whitespace-nowrap">'+(t.is_active?'<button data-edit="'+esc(t.id)+'" class="text-blue-700 mr-3">Tahrirlash</button><button data-archive="'+esc(t.id)+'" class="text-red-700">Arxivlash</button>':'')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="p-8 text-center text-slate-500">O‘qituvchi topilmadi.</td></tr>';}
+async function load(){try{[teachers,classes]=await Promise.all([all('teachers','id,full_name,phone,subject,telegram,is_active,created_at',q=>q.order('full_name')),all('classes','id,name,homeroom_teacher_id,is_active',q=>q.order('name'))]);$('teacher-class').innerHTML='<option value="">Biriktirilmagan</option>'+classes.filter(c=>c.is_active).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');render();}catch(e){msg('O‘qituvchilarni yuklashda xatolik: '+(e.message||'Noma’lum'));}}
+function open(t){editing=t||null;$('teacher-modal-title').textContent=t?'O‘qituvchini tahrirlash':'O‘qituvchi qo‘shish';$('teacher-name').value=t?.full_name||'';$('teacher-phone').value=t?.phone||'';$('teacher-subject').value=t?.subject||'';$('teacher-telegram').value=t?.telegram||'';const assigned=classes.find(c=>c.homeroom_teacher_id===t?.id);$('teacher-class').value=assigned?.id||'';$('teacher-form-error').classList.add('hidden');$('teacher-modal').showModal();}
+async function save(e){e.preventDefault();const name=$('teacher-name').value.trim(),phone=$('teacher-phone').value.trim(),subject=$('teacher-subject').value.trim(),telegram=$('teacher-telegram').value.trim(),classId=$('teacher-class').value||null,err=$('teacher-form-error'),btn=$('teacher-save');if(name.length<3){err.textContent='Ism kamida 3 ta belgidan iborat bo‘lsin.';err.classList.remove('hidden');return;}if(phone&&!/^\+?[0-9 ()-]{7,20}$/.test(phone)){err.textContent='Telefon raqamini tekshiring.';err.classList.remove('hidden');return;}btn.disabled=true;btn.textContent='Saqlanmoqda...';try{const {error}=await client.rpc('admin_save_teacher',{p_teacher_id:editing?.id||null,p_full_name:name,p_phone:phone||null,p_subject:subject||null,p_telegram:telegram||null,p_class_id:classId});if(error)throw error;$('teacher-modal').close();msg('O‘qituvchi ma’lumotlari saqlandi.',true);await load();}catch(x){err.textContent='Saqlab bo‘lmadi: '+(x.message||'Noma’lum xatolik');err.classList.remove('hidden');}finally{btn.disabled=false;btn.textContent='Saqlash';}}
+async function archive(id){const t=teachers.find(x=>x.id===id);if(!t||!confirm(t.full_name+' o‘qituvchini arxivlaysizmi? Sinf rahbarligi bo‘shatiladi.'))return;try{const {error}=await client.rpc('archive_schoolpay_teacher',{p_teacher_id:id});if(error)throw error;msg('O‘qituvchi arxivlandi.',true);await load();}catch(e){msg('Arxivlab bo‘lmadi: '+(e.message||'Noma’lum'));}}
+document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),ar=e.target.closest('[data-archive]');if(ed)open(teachers.find(t=>t.id===ed.dataset.edit));if(ar)archive(ar.dataset.archive);});
+$('teacher-add').addEventListener('click',()=>open());$('teacher-refresh').addEventListener('click',load);$('teacher-search').addEventListener('input',render);$('teacher-form').addEventListener('submit',save);$('teacher-close').addEventListener('click',()=>$('teacher-modal').close());$('teacher-cancel').addEventListener('click',()=>$('teacher-modal').close());
+window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};window.setLang=()=>{};
+(async()=>{const auth=await SchoolPay.requireAdmin();if(!auth)return;client=auth.client;await load();})();
+})();
+</script>
 
 
 </body></html>
