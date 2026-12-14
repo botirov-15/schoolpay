@@ -218,115 +218,366 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div>
-            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">To‘lovlarni boshqarish</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">To‘liq yoki qisman ovqatlanish to‘lovlarini qayd eting va o‘quvchilar qarzdorligini kuzating.</p>
+            <div class="mb-2"><a href="../dashboard_overview/code.html" class="text-sm text-light-primary hover:underline">← Bosh sahifaga qaytish</a></div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface">To‘lovlarni boshqarish</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5">O‘quvchilar to‘lovlarini qayd eting, qarzdorlikni va to‘lovlar tarixini kuzating.</p>
           </div>
           <div class="flex items-center gap-2 px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant/60">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Joriy oylik to‘lov:</span>
-            <span class="font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">Belgilanmagan</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Hisob davri narxi:</span>
+            <span id="monthly-price" class="font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">Yuklanmoqda...</span>
           </div>
         </div>
 
-        <!-- Filters Bar -->
-        <section class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">Barchasi (482)</button>
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">To‘langan (0)</button>
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Qisman to‘langan (0)</button>
-            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">To‘lanmagan (0)</button>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
-              <input type="search" placeholder="Search student name..." class="w-full pl-10 pr-4 py-2 rounded border border-light-outline-variant text-body-md">
-            </div>
-            <select class="px-3 py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">
-              <option>All Sinflar</option>
-              <option>Sinf 1-A</option>
-              <option>Sinf 5-B</option>
-              <option>Sinf tanlanmagan</option>
-              <option>Sinf 9-A</option>
-            </select>
-            <select class="px-3 py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">
-              <option>Dec 2026 (05/12/2026 – 04/01/2027)</option>
-              <option>Nov 2026 (05/11/2026 – 04/12/2026)</option>
-              <option>Oct 2026 (05/10/2026 – 04/11/2026)</option>
-            </select>
-          </div>
+        <div id="page-alert" role="status" aria-live="polite" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" aria-label="To‘lovlar statistikasi">
+          <article class="rounded-lg border border-light-outline-variant/70 bg-white p-4 shadow-sm"><p class="text-sm text-light-on-surface-variant">O‘quvchilar</p><p id="stat-students" class="mt-1 text-2xl font-bold tabular-nums">—</p></article>
+          <article class="rounded-lg border border-light-outline-variant/70 bg-white p-4 shadow-sm"><p class="text-sm text-light-on-surface-variant">Hisoblangan jami</p><p id="stat-due" class="mt-1 text-2xl font-bold tabular-nums">—</p></article>
+          <article class="rounded-lg border border-light-outline-variant/70 bg-white p-4 shadow-sm"><p class="text-sm text-light-on-surface-variant">To‘langan jami</p><p id="stat-paid" class="mt-1 text-2xl font-bold tabular-nums text-green-700">—</p></article>
+          <article class="rounded-lg border border-light-outline-variant/70 bg-white p-4 shadow-sm"><p class="text-sm text-light-on-surface-variant">Qolgan qarz</p><p id="stat-balance" class="mt-1 text-2xl font-bold tabular-nums text-red-700">—</p></article>
         </section>
 
-        <!-- To‘lovlar Table -->
-        <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md shadow-sm overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
-              <tr>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase">O‘quvchi ismi</th>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase">Sinf</th>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase text-right">Oylik to‘lov</th>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase text-right">To‘langan summa</th>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase text-right">Qoldiq</th>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase">Holat</th>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase">Oxirgi to‘lov</th>
-                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant uppercase text-right">Amal</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-light-outline-variant/50"><tr><td colspan="8" class="px-4 py-8 text-center text-light-on-surface-variant">Hozircha ma’lumot yo‘q</td></tr></tbody>
-          </table>
-        </div>
+        <section class="bg-white border border-light-outline-variant/70 rounded-lg p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex flex-wrap gap-2" id="status-filters">
+            <button type="button" data-status="all" aria-pressed="true" class="status-filter rounded-full px-3 py-1.5 bg-light-primary-container text-white text-sm">Barchasi <span id="count-all">0</span></button>
+            <button type="button" data-status="paid" aria-pressed="false" class="status-filter rounded-full px-3 py-1.5 bg-slate-100 text-slate-700 text-sm">To‘langan <span id="count-paid">0</span></button>
+            <button type="button" data-status="partial" aria-pressed="false" class="status-filter rounded-full px-3 py-1.5 bg-slate-100 text-slate-700 text-sm">Qisman <span id="count-partial">0</span></button>
+            <button type="button" data-status="unpaid" aria-pressed="false" class="status-filter rounded-full px-3 py-1.5 bg-slate-100 text-slate-700 text-sm">To‘lanmagan <span id="count-unpaid">0</span></button>
+            <button type="button" data-status="missing" aria-pressed="false" class="status-filter rounded-full px-3 py-1.5 bg-slate-100 text-slate-700 text-sm">Hisob yo‘q <span id="count-missing">0</span></button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="relative block"><span class="sr-only">O‘quvchini qidirish</span><span class="material-symbols-outlined absolute left-3 top-2.5 text-light-outline pointer-events-none" aria-hidden="true">search</span><input id="student-search" type="search" autocomplete="off" placeholder="O‘quvchi ismini qidirish..." class="w-full pl-10 pr-3 py-2 rounded border border-light-outline-variant text-sm"></label>
+            <label><span class="sr-only">Sinfni tanlash</span><select id="class-filter" class="w-full px-3 py-2 rounded border border-light-outline-variant text-sm"><option value="all">Barcha sinflar</option></select></label>
+            <label><span class="sr-only">Hisob davrini tanlash</span><select id="period-filter" class="w-full px-3 py-2 rounded border border-light-outline-variant text-sm"><option value="">Davr yuklanmoqda...</option></select></label>
+          </div>
+          <p id="results-label" class="text-xs text-light-on-surface-variant">Ma’lumotlar yuklanmoqda...</p>
+        </section>
+
+        <section class="bg-white border border-light-outline-variant/70 rounded-lg shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-light-outline-variant/60 flex items-center justify-between"><h2 class="font-semibold">O‘quvchilar to‘lovlari</h2><button id="refresh-payments" type="button" class="text-sm text-light-primary hover:underline">Yangilash</button></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant"><tr>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant">O‘quvchi</th>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant">Sinf</th>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant text-right">Hisoblangan</th>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant text-right">To‘langan</th>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant text-right">Qoldiq</th>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant">Holat</th>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant">Oxirgi to‘lov</th>
+                <th scope="col" class="px-4 py-3 text-xs uppercase text-light-on-surface-variant text-right">Amal</th>
+              </tr></thead>
+              <tbody id="students-table-body" class="divide-y divide-light-outline-variant/50"><tr><td colspan="8" class="px-4 py-8 text-center text-sm text-light-on-surface-variant">Ma’lumotlar yuklanmoqda...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="border-t border-light-outline-variant/60 px-4 py-3 flex items-center justify-between gap-3"><span id="pagination-info" class="text-xs text-light-on-surface-variant"></span><div class="flex gap-2"><button id="page-prev" type="button" class="rounded border px-3 py-1.5 text-sm disabled:opacity-40">Oldingi</button><button id="page-next" type="button" class="rounded border px-3 py-1.5 text-sm disabled:opacity-40">Keyingi</button></div></div>
+        </section>
+
+        <section class="bg-white border border-light-outline-variant/70 rounded-lg shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-light-outline-variant/60"><h2 class="font-semibold">Tanlangan davr to‘lovlari tarixi</h2><p class="text-xs text-light-on-surface-variant mt-1">Har bir qabul qilingan to‘lov alohida qayd etiladi.</p></div>
+          <div class="overflow-x-auto"><table class="w-full text-left border-collapse min-w-[760px]">
+            <thead class="bg-light-surface-container-low"><tr><th class="px-4 py-3 text-xs uppercase">Sana</th><th class="px-4 py-3 text-xs uppercase">O‘quvchi</th><th class="px-4 py-3 text-xs uppercase">To‘lovchi</th><th class="px-4 py-3 text-xs uppercase">Usul</th><th class="px-4 py-3 text-xs uppercase text-right">Summa</th><th class="px-4 py-3 text-xs uppercase">Holat / amal</th></tr></thead>
+            <tbody id="payments-history-body" class="divide-y divide-light-outline-variant/50"><tr><td colspan="6" class="px-4 py-8 text-center text-sm text-light-on-surface-variant">Yuklanmoqda...</td></tr></tbody>
+          </table></div>
+        </section>
       </main>
     </div>
   </div>
 
-  <!-- Payment Entry Modal -->
-  <dialog id="payment-entry-modal" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-lg max-w-md w-full backdrop:bg-light-scrim/50">
-    <header class="flex items-start justify-between mb-gutter-md">
-      <div>
-        <h2 class="font-headline text-headline-sm text-light-on-surface">Ovqatlanish to‘lovini qayd etish</h2>
-        <p id="modal-student-label" class="font-body text-body-md text-light-on-surface-variant">O‘quvchi tanlanmagan</p>
+  <dialog id="payment-entry-modal" class="rounded-xl bg-white border border-light-outline-variant shadow-xl p-6 max-w-lg w-[calc(100%-2rem)] backdrop:bg-black/50">
+    <form id="payment-entry-form" class="flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3"><div><h2 class="text-lg font-bold text-slate-900">To‘lov qabul qilish</h2><p id="modal-student-label" class="text-sm text-slate-500 mt-1"></p></div><button id="close-payment-modal" type="button" aria-label="Yopish" class="rounded p-2 hover:bg-slate-100">✕</button></div>
+      <div class="rounded-lg bg-slate-50 p-4 space-y-2 text-sm">
+        <div class="flex justify-between gap-3"><span class="text-slate-500">Oldingi davrdan o‘tgan qarz (jami ichida):</span><strong id="modal-prev-debt">—</strong></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500">Hisoblangan jami:</span><strong id="modal-total-due">—</strong></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500">Avval to‘langan:</span><strong id="modal-already-paid">—</strong></div>
+        <div class="flex justify-between gap-3 border-t pt-2"><span class="font-semibold">Qolgan summa:</span><strong id="modal-balance" class="text-red-700">—</strong></div>
       </div>
-      <button type="button" onclick="document.getElementById(&#39;payment-entry-modal&#39;).close()" aria-label="Close" class="p-1 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined">close</span></button>
-    </header>
-    <div class="flex flex-col gap-gutter-md mb-gutter-lg">
-      <div class="p-3.5 rounded bg-light-surface-container-low flex flex-col gap-1.5">
-        <div class="flex justify-between font-body text-body-md"><span class="text-light-on-surface-variant">Oldingi qarzdorlik:</span><span id="modal-prev-debt" class="font-mono tabular-nums text-light-error">Belgilanmagan</span></div>
-        <div class="flex justify-between font-body text-body-md"><span class="text-light-on-surface-variant">Joriy oy to‘lovi:</span><span class="font-mono tabular-nums">Belgilanmagan</span></div>
-        <div class="flex justify-between font-label text-label-lg pt-1.5 border-t border-light-outline-variant"><span>To‘lanishi kerak bo‘lgan jami summa:</span><span id="modal-total-due" class="font-mono tabular-nums">0 UZS</span></div>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="document.getElementById(&#39;pay-amount&#39;).value=300000" class="flex-1 py-1.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">To‘liq to‘lov</button>
-        <button type="button" onclick="document.getElementById(&#39;pay-amount&#39;).value=150000" class="flex-1 py-1.5 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Qisman to‘lov</button>
-      </div>
-      <label class="flex flex-col gap-1.5">
-        <span class="font-label text-label-md text-light-on-surface">Qabul qilingan summa (so‘m)</span>
-        <input id="pay-amount" type="number" value="0" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant font-mono text-mono-md">
-      </label>
-    </div>
-    <footer class="flex justify-end gap-gutter-sm">
-      <button type="button" onclick="document.getElementById(&#39;payment-entry-modal&#39;).close()" class="px-gutter-md py-2 rounded border border-light-outline-variant font-label text-label-lg">Bekor qilish</button>
-      <button type="button" onclick="document.getElementById(&#39;payment-entry-modal&#39;).close()" class="px-gutter-md py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">Tasdiqlash va saqlash</button>
-    </footer>
+      <label class="block text-sm font-medium">Qabul qilingan summa (so‘m)<input id="pay-amount" type="number" min="1" step="1" inputmode="numeric" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5" placeholder="Masalan: 150000"></label>
+      <div class="flex flex-wrap gap-2"><button type="button" id="fill-full-amount" class="rounded border px-3 py-1.5 text-sm">Qolganini to‘liq to‘lash</button><button type="button" id="fill-half-amount" class="rounded border px-3 py-1.5 text-sm">Yarmini to‘lash</button></div>
+      <label class="block text-sm font-medium">To‘lov usuli<select id="pay-method" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5"><option value="cash">Naqd</option><option value="click">Click</option><option value="payme">Payme</option><option value="bank">Bank</option><option value="other">Boshqa</option></select></label>
+      <label class="block text-sm font-medium">To‘lovchi ismi (ixtiyoriy)<input id="pay-payer" maxlength="120" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5" placeholder="Ota-ona yoki to‘lovchi"></label>
+      <label class="block text-sm font-medium">Izoh (ixtiyoriy)<textarea id="pay-note" maxlength="500" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5" placeholder="Qo‘shimcha izoh"></textarea></label>
+      <p id="payment-form-error" role="alert" class="hidden text-sm text-red-700"></p>
+      <div class="flex justify-end gap-2 pt-1"><button id="cancel-payment" type="button" class="rounded-lg border px-4 py-2">Bekor qilish</button><button id="save-payment" type="submit" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">To‘lovni saqlash</button></div>
+    </form>
+  </dialog>
+  <dialog id="reverse-payment-modal" class="rounded-xl bg-white border border-light-outline-variant shadow-xl p-6 max-w-md w-[calc(100%-2rem)] backdrop:bg-black/50">
+    <form id="reverse-payment-form" class="space-y-4"><h2 class="text-lg font-bold">To‘lovni bekor qilish</h2><p id="reverse-payment-label" class="text-sm text-slate-600"></p><label class="block text-sm font-medium">Bekor qilish sababi<textarea id="reverse-reason" minlength="5" maxlength="500" required rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Sababni kamida 5 ta belgida yozing"></textarea></label><p id="reverse-payment-error" class="hidden text-sm text-red-700" role="alert"></p><div class="flex justify-end gap-2"><button id="cancel-reverse" type="button" class="rounded-lg border px-4 py-2">Ortga</button><button id="confirm-reverse" type="submit" class="rounded-lg bg-red-700 px-4 py-2 text-white">Bekor qilishni tasdiqlash</button></div></form>
   </dialog>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../assets/schoolpay.js"></script>
   <script>
-    function toggleSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('mobile-backdrop').classList.toggle('hidden');
+  (() => {
+    const $ = id => document.getElementById(id);
+    const money = value => Number(value || 0).toLocaleString('uz-UZ') + ' so‘m';
+    const esc = value => SchoolPay.escape(value);
+    const todayTashkent = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const dateText = value => value ? new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(value)) : '—';
+    const dateTimeText = value => value ? new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value)) : '—';
+    const periodText = p => {
+      const d = new Date(p.period_month + 'T12:00:00');
+      return new Intl.DateTimeFormat('uz-UZ',{month:'long',year:'numeric',timeZone:'Asia/Tashkent'}).format(d) + ' · ' + dateText(p.opens_on) + ' – ' + dateText(p.closes_on);
+    };
+    const state = { client:null, periods:[], period:null, students:[], classes:[], charges:[], payments:[], rows:[], filtered:[], status:'all', page:1, pageSize:25, selectedStudent:null, reverseTarget:null, loading:false };
+
+    async function fetchAll(table, columns, configure) {
+      const result = [];
+      for (let from=0; ; from+=1000) {
+        let query = state.client.from(table).select(columns);
+        if (configure) query = configure(query);
+        const {data,error} = await query.range(from,from+999);
+        if (error) throw error;
+        result.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      return result;
     }
-    function openPayModal(name, cls, prev, curr) {
-      document.getElementById('modal-student-label').textContent = `${name} · Sinf ${cls}`;
-      document.getElementById('payment-entry-modal').showModal();
+    function showAlert(message, type='error') {
+      const el=$('page-alert'); el.textContent=message; el.className='rounded-lg border px-4 py-3 text-sm ' + (type==='success'?'border-green-200 bg-green-50 text-green-800':'border-red-200 bg-red-50 text-red-800'); el.classList.remove('hidden');
     }
-    function setLang(lang) {
-      const uz = document.getElementById('lang-uz'), cyrl = document.getElementById('lang-uz-cyrl');
-      uz.className = lang === 'uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
-      cyrl.className = lang === 'cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+    function clearAlert(){ $('page-alert').classList.add('hidden'); }
+    function balanceOf(c) {
+      if (!c) return 0;
+      return Math.max(0, Number(c.amount_due||0)-Number(c.amount_paid||0)-Number(c.carried_forward_out||0)-Number(c.credit_forward_in||0));
     }
-    setInterval(() => {
-      const n = new Sana(), p = x => String(x).padStart(2, '0');
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-    }, 1000);
+    function statusOf(c) {
+      if (!c) return 'missing';
+      const balance=balanceOf(c);
+      if (balance<=0) return 'paid';
+      return Number(c.amount_paid||0)>0 ? 'partial' : 'unpaid';
+    }
+    const statusLabel = s => ({paid:'To‘langan',partial:'Qisman to‘langan',unpaid:'To‘lanmagan',missing:'Hisob yo‘q'})[s] || s;
+    const statusClass = s => ({paid:'bg-green-100 text-green-800',partial:'bg-amber-100 text-amber-800',unpaid:'bg-red-100 text-red-800',missing:'bg-slate-100 text-slate-600'})[s] || 'bg-slate-100 text-slate-700';
+
+    async function loadBase() {
+      const [periods,students,classes] = await Promise.all([
+        fetchAll('billing_periods','id,period_month,opens_on,closes_on',q=>q.order('opens_on',{ascending:false})),
+        fetchAll('students','id,full_name,class_id,is_active',q=>q.eq('is_active',true).order('full_name',{ascending:true})),
+        fetchAll('classes','id,name,is_active',q=>q.order('name',{ascending:true}))
+      ]);
+      state.periods=periods; state.students=students; state.classes=classes;
+      if (!periods.length) throw new Error('Hisob-kitob davri hali yaratilmagan. Avval hisob davrini sozlang.');
+      const today=todayTashkent();
+      state.period=periods.find(p=>p.opens_on<=today && p.closes_on>=today) || periods[0];
+      $('period-filter').innerHTML=periods.map(p=>'<option value="'+esc(p.id)+'">'+esc(periodText(p))+'</option>').join('');
+      $('period-filter').value=state.period.id;
+      $('class-filter').innerHTML='<option value="all">Barcha sinflar</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+(c.is_active?'':' (arxiv)')+'</option>').join('');
+      await loadPeriodData();
+    }
+
+    async function loadPeriodData() {
+      if (!state.period) return;
+      clearAlert();
+      $('students-table-body').innerHTML='<tr><td colspan="8" class="px-4 py-8 text-center text-sm text-slate-500">Ma’lumotlar yuklanmoqda...</td></tr>';
+      $('payments-history-body').innerHTML='<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">Ma’lumotlar yuklanmoqda...</td></tr>';
+      const periodId=state.period.id;
+      try {
+        const [charges,payments,prices]=await Promise.all([
+          fetchAll('student_charges','id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,credit_forward_in,credit_forward_out,status,created_at,updated_at',q=>q.eq('billing_period_id',periodId).order('student_id',{ascending:true})),
+          fetchAll('payments','id,student_id,billing_period_id,amount,method,status,note,payer_name,received_at,reversed_at,reversal_reason',q=>q.eq('billing_period_id',periodId).order('received_at',{ascending:false})),
+          fetchAll('meal_prices','id,amount,currency,effective_from',q=>q.lte('effective_from',state.period.opens_on).order('effective_from',{ascending:false}).limit(1))
+        ]);
+        state.charges=charges; state.payments=payments;
+        const chargeMap=new Map(charges.map(c=>[c.student_id,c]));
+        const studentMap=new Map(state.students.map(s=>[s.id,s]));
+        const classMap=new Map(state.classes.map(c=>[c.id,c]));
+        const lastPayment=new Map();
+        payments.filter(p=>p.status==='posted').sort((a,b)=>new Date(b.received_at)-new Date(a.received_at)).forEach(p=>{if(!lastPayment.has(p.student_id))lastPayment.set(p.student_id,p);});
+        state.rows=state.students.map(s=>{
+          const c=chargeMap.get(s.id)||null;
+          return {student:s,charge:c,className:classMap.get(s.class_id)?.name||'—',balance:balanceOf(c),status:statusOf(c),lastPayment:lastPayment.get(s.id)||null};
+        });
+        const visibleCharges=state.rows.filter(r=>r.charge).map(r=>r.charge);
+        $('stat-students').textContent=state.students.length.toLocaleString('uz-UZ');
+        $('stat-due').textContent=money(visibleCharges.reduce((n,c)=>n+Math.max(0,Number(c.amount_due||0)-Number(c.carried_forward_out||0)-Number(c.credit_forward_in||0)),0));
+        $('stat-paid').textContent=money(visibleCharges.reduce((n,c)=>n+Number(c.amount_paid||0),0));
+        $('stat-balance').textContent=money(state.rows.reduce((n,r)=>n+r.balance,0));
+        $('monthly-price').textContent=prices[0] ? money(prices[0].amount) : 'Narx aniqlanmagan';
+        applyFilters();
+        renderHistory(studentMap);
+      } catch(error) {
+        $('students-table-body').innerHTML='<tr><td colspan="8" class="px-4 py-8 text-center text-sm text-red-700">Ma’lumotlarni yuklab bo‘lmadi.</td></tr>';
+        $('payments-history-body').innerHTML='<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-red-700">To‘lovlar tarixini yuklab bo‘lmadi.</td></tr>';
+        showAlert('To‘lov ma’lumotlarini yuklashda xatolik: '+(error.message||'Noma’lum xatolik'));
+      }
+    }
+
+    function applyFilters() {
+      const search=$('student-search').value.trim().toLocaleLowerCase('uz-UZ');
+      const cls=$('class-filter').value;
+      state.filtered=state.rows.filter(r=>{
+        const matchName=!search || r.student.full_name.toLocaleLowerCase('uz-UZ').includes(search);
+        const matchClass=cls==='all'||r.student.class_id===cls;
+        const matchStatus=state.status==='all'||r.status===state.status;
+        return matchName&&matchClass&&matchStatus;
+      });
+      const counts={all:state.rows.length,paid:0,partial:0,unpaid:0,missing:0};
+      state.rows.forEach(r=>counts[r.status]++);
+      Object.keys(counts).forEach(k=>{const el=$('count-'+k);if(el)el.textContent=counts[k];});
+      document.querySelectorAll('.status-filter').forEach(btn=>{
+        const active=btn.dataset.status===state.status;
+        btn.setAttribute('aria-pressed',String(active));
+        btn.className='status-filter rounded-full px-3 py-1.5 text-sm '+(active?'bg-light-primary-container text-white':'bg-slate-100 text-slate-700');
+      });
+      state.page=1; renderRows();
+    }
+
+    function renderRows() {
+      const start=(state.page-1)*state.pageSize;
+      const pageRows=state.filtered.slice(start,start+state.pageSize);
+      $('results-label').textContent='Jami '+state.filtered.length+' ta o‘quvchi ko‘rsatilmoqda';
+      $('pagination-info').textContent=state.filtered.length ? (start+1)+'–'+Math.min(start+state.pageSize,state.filtered.length)+' / '+state.filtered.length : 'Natija yo‘q';
+      $('page-prev').disabled=state.page<=1;
+      $('page-next').disabled=start+state.pageSize>=state.filtered.length;
+      if(!pageRows.length){$('students-table-body').innerHTML='<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">Tanlangan filtr bo‘yicha o‘quvchi topilmadi.</td></tr>';return;}
+      $('students-table-body').innerHTML=pageRows.map(r=>{
+        const last=r.lastPayment;
+        const due=r.charge ? Math.max(0,Number(r.charge.amount_due||0)-Number(r.charge.carried_forward_out||0)-Number(r.charge.credit_forward_in||0)) : 0;
+        return '<tr class="hover:bg-slate-50">'+
+          '<td class="px-4 py-3"><div class="font-semibold text-slate-900">'+esc(r.student.full_name)+'</div><div class="text-xs text-slate-500">'+(r.student.is_active?'Faol':'Arxiv')+'</div></td>'+
+          '<td class="px-4 py-3 text-sm">'+esc(r.className)+'</td>'+
+          '<td class="px-4 py-3 text-right font-mono text-sm">'+(r.charge?money(due):'—')+'</td>'+
+          '<td class="px-4 py-3 text-right font-mono text-sm">'+(r.charge?money(r.charge.amount_paid):'—')+'</td>'+
+          '<td class="px-4 py-3 text-right font-mono text-sm font-semibold">'+(r.charge?money(r.balance):'—')+'</td>'+
+          '<td class="px-4 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold '+statusClass(r.status)+'">'+statusLabel(r.status)+'</span></td>'+
+          '<td class="px-4 py-3 text-sm">'+(last?dateTimeText(last.received_at):'—')+'</td>'+
+          '<td class="px-4 py-3 text-right">'+(r.charge&&r.balance>0?'<button type="button" data-pay-student="'+esc(r.student.id)+'" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">To‘lov qabul qilish</button>':(r.charge?'<span class="text-xs text-green-700 font-semibold">Qarz yo‘q</span>':'<span class="text-xs text-slate-500">Hisob mavjud emas</span>'))+'</td>'+
+        '</tr>';
+      }).join('');
+    }
+
+    function renderHistory(studentMap) {
+      const rows=state.payments;
+      if(!rows.length){$('payments-history-body').innerHTML='<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">Bu davrda hali to‘lov qayd etilmagan.</td></tr>';return;}
+      $('payments-history-body').innerHTML=rows.map(p=>{
+        const student=studentMap.get(p.student_id);
+        const posted=p.status==='posted';
+        return '<tr><td class="px-4 py-3 text-sm whitespace-nowrap">'+dateTimeText(p.received_at)+'</td>'+
+          '<td class="px-4 py-3 text-sm font-medium">'+esc(student?.full_name||'O‘quvchi topilmadi')+'</td>'+
+          '<td class="px-4 py-3 text-sm">'+esc(p.payer_name||'—')+'</td>'+
+          '<td class="px-4 py-3 text-sm">'+esc(({cash:'Naqd',click:'Click',payme:'Payme',bank:'Bank',other:'Boshqa'})[p.method]||p.method)+'</td>'+
+          '<td class="px-4 py-3 text-right font-mono text-sm">'+money(p.amount)+'</td>'+
+          '<td class="px-4 py-3 text-sm">'+(posted?'<span class="text-green-700 font-semibold">Qabul qilingan</span> <button type="button" data-reverse-payment="'+esc(p.id)+'" class="ml-2 text-red-700 hover:underline">Bekor qilish</button>':'<span class="text-slate-500">Bekor qilingan</span><div class="text-xs text-slate-500">'+esc(p.reversal_reason||'')+'</div>')+'</td></tr>';
+      }).join('');
+    }
+
+    function openPayment(studentId) {
+      const row=state.rows.find(r=>r.student.id===studentId);
+      if(!row||!row.charge||row.balance<=0){showAlert('Bu o‘quvchi uchun to‘lov qilinadigan qarz topilmadi.');return;}
+      state.selectedStudent=row;
+      $('modal-student-label').textContent=row.student.full_name+' · '+row.className+' · '+periodText(state.period);
+      $('modal-prev-debt').textContent=money(row.charge.carry_forward_in||0);
+      $('modal-total-due').textContent=money(row.charge.amount_due);
+      $('modal-already-paid').textContent=money(row.charge.amount_paid);
+      $('modal-balance').textContent=money(row.balance);
+      $('pay-amount').value=String(Math.round(row.balance));
+      $('pay-amount').max=String(Math.round(row.balance));
+      $('pay-method').value='cash'; $('pay-payer').value=''; $('pay-note').value='';
+      $('payment-form-error').classList.add('hidden');
+      $('payment-entry-modal').showModal();
+      $('pay-amount').focus();
+    }
+
+    async function savePayment(event) {
+      event.preventDefault();
+      const row=state.selectedStudent;
+      const amount=Number($('pay-amount').value);
+      const method=$('pay-method').value;
+      const payer=$('pay-payer').value.trim();
+      const note=$('pay-note').value.trim();
+      const errorEl=$('payment-form-error');
+      errorEl.classList.add('hidden');
+      if(!row||!Number.isSafeInteger(amount)||amount<=0){errorEl.textContent='Summani 0 dan katta butun so‘mda kiriting.';errorEl.classList.remove('hidden');return;}
+      if(amount>row.balance && !window.confirm('Kiritilgan summa qolgan qarzdan '+money(amount-row.balance)+' ko‘p. Ortiqcha to‘lovni qayd etishni tasdiqlaysizmi?'))return;
+      const btn=$('save-payment');btn.disabled=true;btn.textContent='Saqlanmoqda...';
+      try {
+        const {data,error}=await state.client.rpc('record_payment',{
+          p_student_id:row.student.id,
+          p_billing_period_id:state.period.id,
+          p_amount:amount,
+          p_method:method,
+          p_note:note||null,
+          p_payer_name:payer||null
+        });
+        if(error)throw error;
+        $('payment-entry-modal').close();
+        showAlert('To‘lov muvaffaqiyatli saqlandi. Qoldiq qayta hisoblandi.','success');
+        await loadPeriodData();
+      } catch(error) {
+        errorEl.textContent='To‘lov saqlanmadi: '+(error.message||'Noma’lum xatolik');
+        errorEl.classList.remove('hidden');
+      } finally {btn.disabled=false;btn.textContent='To‘lovni saqlash';}
+    }
+
+    function openReverse(paymentId) {
+      const p=state.payments.find(x=>x.id===paymentId&&x.status==='posted');
+      if(!p)return;
+      state.reverseTarget=p;
+      const student=state.students.find(s=>s.id===p.student_id);
+      $('reverse-payment-label').textContent=(student?.full_name||'O‘quvchi')+' · '+money(p.amount)+' · '+dateTimeText(p.received_at);
+      $('reverse-reason').value='';$('reverse-payment-error').classList.add('hidden');
+      $('reverse-payment-modal').showModal();
+    }
+    async function reversePayment(event) {
+      event.preventDefault();
+      const p=state.reverseTarget, reason=$('reverse-reason').value.trim(), err=$('reverse-payment-error');
+      if(!p||reason.length<5){err.textContent='Bekor qilish sababini kamida 5 ta belgida kiriting.';err.classList.remove('hidden');return;}
+      if(!window.confirm('Ushbu to‘lov bekor qilinadi va qarz qoldig‘i qayta hisoblanadi. Davom etasizmi?'))return;
+      const btn=$('confirm-reverse');btn.disabled=true;btn.textContent='Bajarilmoqda...';
+      try{
+        const {error}=await state.client.rpc('reverse_payment',{p_payment_id:p.id,p_reason:reason});
+        if(error)throw error;
+        $('reverse-payment-modal').close();
+        showAlert('To‘lov bekor qilindi. Hisob-kitob qayta yangilandi.','success');
+        await loadPeriodData();
+      }catch(error){err.textContent='To‘lovni bekor qilib bo‘lmadi: '+(error.message||'Noma’lum xatolik');err.classList.remove('hidden');}
+      finally{btn.disabled=false;btn.textContent='Bekor qilishni tasdiqlash';}
+    }
+
+    function tickClock(){
+      const now=new Date();
+      $('live-clock').textContent=new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);
+      $('live-date').textContent=new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);
+    }
+    window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};
+    window.setLang=lang=>{const uz=$('lang-uz'),cyrl=$('lang-uz-cyrl');uz.className=lang==='uz'?'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container':'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';cyrl.className=lang==='cyrl'?'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container':'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';};
+
+    document.addEventListener('click',event=>{
+      const pay=event.target.closest('[data-pay-student]');
+      if(pay)openPayment(pay.dataset.payStudent);
+      const reverse=event.target.closest('[data-reverse-payment]');
+      if(reverse)openReverse(reverse.dataset.reversePayment);
+    });
+    document.querySelectorAll('.status-filter').forEach(btn=>btn.addEventListener('click',()=>{state.status=btn.dataset.status;applyFilters();}));
+    $('student-search').addEventListener('input',applyFilters);
+    $('class-filter').addEventListener('change',applyFilters);
+    $('period-filter').addEventListener('change',async()=>{
+      state.period=state.periods.find(p=>p.id===$('period-filter').value)||state.period;
+      await loadPeriodData();
+    });
+    $('refresh-payments').addEventListener('click',loadPeriodData);
+    $('page-prev').addEventListener('click',()=>{if(state.page>1){state.page--;renderRows();}});
+    $('page-next').addEventListener('click',()=>{if(state.page*state.pageSize<state.filtered.length){state.page++;renderRows();}});
+    $('payment-entry-form').addEventListener('submit',savePayment);
+    $('reverse-payment-form').addEventListener('submit',reversePayment);
+    $('close-payment-modal').addEventListener('click',()=>$('payment-entry-modal').close());
+    $('cancel-payment').addEventListener('click',()=>$('payment-entry-modal').close());
+    $('cancel-reverse').addEventListener('click',()=>$('reverse-payment-modal').close());
+    $('fill-full-amount').addEventListener('click',()=>{if(state.selectedStudent)$('pay-amount').value=String(Math.round(state.selectedStudent.balance));});
+    $('fill-half-amount').addEventListener('click',()=>{if(state.selectedStudent)$('pay-amount').value=String(Math.max(1,Math.floor(state.selectedStudent.balance/2)));});
+
+    (async()=>{
+      tickClock();setInterval(tickClock,1000);
+      try{
+        if(!window.SchoolPay)throw new Error('Supabase ulanish moduli topilmadi.');
+        const auth=await SchoolPay.requireAdmin();
+        if(!auth)return;
+        state.client=auth.client;
+        await loadBase();
+      }catch(error){showAlert('Sahifani tayyorlashda xatolik: '+(error.message||'Noma’lum xatolik'));}
+    })();
+  })();
   </script>
-
-
 </body></html>
