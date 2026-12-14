@@ -392,20 +392,25 @@ function setLang(lang) {
     showRows('student-payments', 6, 'To‘lovlar yuklanmoqda...');
     showRows('student-charges', 5, 'Qarzlar yuklanmoqda...');
     chargesError = false; paymentsError = false;
-    try {
-      const [chargeRows, paymentRows] = await Promise.all([
-        fetchPaged(() => sb.from('student_charges')
-          .select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,credit_forward_in,credit_forward_out,status,billing_periods(period_month)')
-          .eq('student_id', studentId).order('id')), 
-        fetchPaged(() => sb.from('payments')
-          .select('id,amount,method,note,payer_name,status,received_at,billing_periods(period_month)')
-          .eq('student_id', studentId).order('received_at', { ascending:false }).order('id', { ascending:false }))
-      ]);
-      charges = chargeRows.sort((a,b) => (b.billing_periods?.period_month || '').localeCompare(a.billing_periods?.period_month || ''));
-      payments = paymentRows;
-    } catch (error) {
-      console.error('Financial data load error:', error);
-      chargesError = true; paymentsError = true;
+    const [chargeResult, paymentResult] = await Promise.allSettled([
+      fetchPaged(() => sb.from('student_charges')
+        .select('id,student_id,billing_period_id,amount_due,amount_paid,carry_forward_in,carried_forward_out,credit_forward_in,credit_forward_out,status,billing_periods(period_month)')
+        .eq('student_id', studentId).order('id')),
+      fetchPaged(() => sb.from('payments')
+        .select('id,amount,method,note,payer_name,status,received_at,billing_periods(period_month)')
+        .eq('student_id', studentId).order('received_at', { ascending:false }).order('id', { ascending:false }))
+    ]);
+    if (chargeResult.status === 'fulfilled') {
+      charges = chargeResult.value.sort((a,b) => (b.billing_periods?.period_month || '').localeCompare(a.billing_periods?.period_month || ''));
+    } else {
+      console.error('Charge history load error:', chargeResult.reason);
+      charges = []; chargesError = true;
+    }
+    if (paymentResult.status === 'fulfilled') {
+      payments = paymentResult.value;
+    } else {
+      console.error('Payment history load error:', paymentResult.reason);
+      payments = []; paymentsError = true;
     }
     render();
   }
