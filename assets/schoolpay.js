@@ -27,9 +27,27 @@
       return null;
     }
     try {
-      const { data: settings } = await client.from('admin_settings').select('theme').eq('user_id', session.user.id).maybeSingle();
-      if (settings?.theme) document.documentElement.classList.toggle('dark', settings.theme === 'dark');
-    } catch (_) {}
+      const { data: settings, error: settingsError } = await client
+        .from('admin_settings')
+        .select('theme,language,preferences')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+      if (settingsError) throw settingsError;
+      if (settings) {
+        const theme = settings.theme === 'dark' ? 'dark' : 'light';
+        const language = settings.language === 'cyrl' ? 'cyrl' : 'uz';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.lang = language === 'cyrl' ? 'uz-Cyrl' : 'uz';
+        window.SchoolPay = window.SchoolPay || {};
+        window.SchoolPay.settings = {
+          theme,
+          language,
+          preferences: settings.preferences && typeof settings.preferences === 'object' ? settings.preferences : {}
+        };
+      }
+    } catch (settingsError) {
+      console.warn('SchoolPay admin settings could not be loaded:', settingsError.message || settingsError);
+    }
 
     // Starting January 2027, every billing month must have a price explicitly
     // entered for that month's 5th. Keep all app sections locked until then.
