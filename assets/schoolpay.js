@@ -44,8 +44,9 @@
       if (todayISO >= policyStart && day >= 5) {
         const requiredDate = todayISO.slice(0, 7) + '-05';
         const { data: monthlyPrice, error: priceError } = await client
-          .from('meal_prices').select('id').eq('effective_from', requiredDate).maybeSingle();
-        if (priceError || !monthlyPrice) {
+          .from('meal_prices').select('id,confirmed_at').eq('effective_from', requiredDate).maybeSingle();
+        const confirmedOn = monthlyPrice?.confirmed_at ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date(monthlyPrice.confirmed_at)) : '';
+        if (priceError || !monthlyPrice || !confirmedOn || confirmedOn < requiredDate) {
           const pricingUrl = new URL(
             '/stitch_schoolpay_financial_management_platform/meal_pricing/code.html',
             window.location.origin
