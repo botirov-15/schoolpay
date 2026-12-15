@@ -234,13 +234,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   const money = n => Number(n || 0).toLocaleString('uz-UZ') + ' so‘m';
   let client, user, prices = [], activePeriod = null, currentPeriodPrice = null;
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date());
-  const dateFmt = value => value ? new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', dateStyle: 'medium' }).format(new Date(value + 'T12:00:00')) : '—';
+  const dateFmt = value => value ? new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', dateStyle: 'medium' }).format(new Date(value + 'T00:00:00+05:00')) : '—';
 
   const copy = {
     uz: {
       navDashboard:'Bosh sahifa', navClasses:'Sinflar', navPayments:'To‘lovlar', navDebtors:'Qarzdorlar',
       navStudents:'Yangi o‘quvchi qo‘shish', navPrices:'Narxlar', navSettings:'Sozlamalar',
-      navTeachers:'O‘qituvchilar', navHistory:'Tarix', navLogout:'Chiqish',
+      navTeachers:'O‘qituvchilar', navHistory:'Tarix', navLogout:'Chiqish', back:'← Bosh sahifaga qaytish', amountPlaceholder:'Masalan: 300000',
       pageTitle:'Ovqatlanish narxlari',
       pageDescription:'Yangi narxni belgilash va oldingi narxlar tarixini ko‘rish. Eski hisob-kitoblar o‘zgarmaydi.',
       activeTitle:'Joriy hisob davri narxi', newTitle:'Yangi narx belgilash',
@@ -266,7 +266,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     cyrl: {
       navDashboard:'Бош саҳифа', navClasses:'Синфлар', navPayments:'Тўловлар', navDebtors:'Қарздорлар',
       navStudents:'Янги ўқувчи қўшиш', navPrices:'Нархлар', navSettings:'Созламалар',
-      navTeachers:'Ўқитувчилар', navHistory:'Тарих', navLogout:'Чиқиш',
+      navTeachers:'Ўқитувчилар', navHistory:'Тарих', navLogout:'Чиқиш', back:'← Бош саҳифага қайтиш', amountPlaceholder:'Масалан: 300000',
       pageTitle:'Овқатланиш нархлари',
       pageDescription:'Янги нархни белгилаш ва олдинги нархлар тарихини кўриш. Эски ҳисоб-китоблар ўзгармайди.',
       activeTitle:'Жорий ҳисоб даври нархи', newTitle:'Янги нарх белгилаш',
@@ -310,7 +310,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       'nav a[href="../teachers_directory/code.html"] span:last-child':'navTeachers',
       'aside > div:last-child a[href="../history_audit_log/code.html"] span:last-child':'navHistory',
       'aside > div:last-child a[href="../administrator_login/code.html"] span:last-child':'navLogout',
-      'main h1':'pageTitle', 'main > div:first-child p':'pageDescription',
+      'main h1':'pageTitle', 'main > div:first-child p':'pageDescription', 'main > div:first-child a':'back',
       '#active-price':'', '#price-rule':'priceRule',
       '#price-form h2':'newTitle', '#price-history':'',
       '#price-refresh':'refresh'
@@ -325,7 +325,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const labels = document.querySelectorAll('#price-form label');
     if (labels[0]?.childNodes[0]) labels[0].childNodes[0].nodeValue = t('amountLabel');
     if (labels[1]?.childNodes[0]) labels[1].childNodes[0].nodeValue = t('dateLabel');
-    const headers = document.querySelectorAll('#price-history') ;
+    const amountInput = $('price-amount'); if (amountInput) amountInput.placeholder = t('amountPlaceholder');
     const th = document.querySelectorAll('thead th');
     ['colEffective','colAmount','colCreated','colStatus'].forEach((key,i)=>{ if(th[i]) th[i].textContent=t(key); });
     const historyTitle = document.querySelector('section:last-child h2');
@@ -402,8 +402,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   }
   function suggestedEffectiveDate() {
     const d = new Date(today() + 'T12:00:00');
-    const next = new Date(d.getFullYear(), d.getMonth() + (d.getDate() >= 5 ? 1 : 0), 5);
-    return new Intl.DateTimeFormat('en-CA').format(next);
+    const parts = today().split('-').map(Number);
+    const next = new Date(Date.UTC(parts[0], parts[1] - (parts[2] < 5 ? 1 : 0), 5));
+    return next.toISOString().slice(0,10);
   }
   async function save(event) {
     event.preventDefault();
