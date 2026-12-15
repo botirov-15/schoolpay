@@ -17,7 +17,7 @@
   document.head.appendChild(themeStyle);
   const loginPath = '../administrator_login/code.html';
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  async function requireAdmin() {
+  async function requireAdmin(options = {}) {
     const { data: { session }, error: sessionError } = await client.auth.getSession();
     if (sessionError || !session) { window.location.replace(loginPath); return null; }
     const { data: admin, error } = await client.from('admin_users').select('user_id,is_active').eq('user_id', session.user.id).maybeSingle();
@@ -30,6 +30,33 @@
       const { data: settings } = await client.from('admin_settings').select('theme').eq('user_id', session.user.id).maybeSingle();
       if (settings?.theme) document.documentElement.classList.toggle('dark', settings.theme === 'dark');
     } catch (_) {}
+
+    // Starting January 2027, every billing month must have a price explicitly
+    // entered for that month's 5th. Keep all app sections locked until then.
+    if (!options.skipMonthlyPriceGate) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      const part = type => parts.find(item => item.type === type)?.value || '';
+      const todayISO = part('year') + '-' + part('month') + '-' + part('day');
+      const day = Number(part('day'));
+      const policyStart = '2027-01-05';
+      if (todayISO >= policyStart && day >= 5) {
+        const requiredDate = todayISO.slice(0, 7) + '-05';
+        const { data: monthlyPrice, error: priceError } = await client
+          .from('meal_prices').select('id').eq('effective_from', requiredDate).maybeSingle();
+        if (priceError || !monthlyPrice) {
+          const pricingUrl = new URL(
+            '/stitch_schoolpay_financial_management_platform/meal_pricing/code.html',
+            window.location.origin
+          );
+          pricingUrl.searchParams.set('required', requiredDate);
+          if (priceError) pricingUrl.searchParams.set('reason', 'check_failed');
+          window.location.replace(pricingUrl.toString());
+          return null;
+        }
+      }
+    }
     return { client, user: session.user };
   }
   async function signOut() {
