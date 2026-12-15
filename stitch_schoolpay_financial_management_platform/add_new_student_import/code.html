@@ -301,12 +301,15 @@ function setLang(lang) {
     const found = Object.keys(row).find(key => keys.includes(normalizeHeader(key)));
     return found ? String(row[found] ?? '').trim() : '';
   }
+  function normalizeStudentName(value) {
+    return String(value || '').normalize('NFC').toLocaleLowerCase('uz').replace(/\s+/g, ' ').trim();
+  }
   let existingStudentsCache = null;
   async function getExistingStudents() {
     if (existingStudentsCache) return existingStudentsCache;
     const rows = [];
     for (let offset = 0; ; offset += 1000) {
-      const result = await sb.from('students').select('full_name,class_id').range(offset, offset + 999);
+      const result = await sb.from('students').select('full_name,class_id,is_active').eq('is_active', true).range(offset, offset + 999);
       if (result.error) throw result.error;
       rows.push(...(result.data || []));
       if (!result.data || result.data.length < 1000) break;
@@ -355,8 +358,8 @@ function setLang(lang) {
     if (!select.value || !classes.some(c => c.id === select.value)) { showMessage(feedback, 'Faol sinfni tanlang.', false); return; }
     try {
       const existing = await getExistingStudents();
-      if (existing.some(item => item.class_id === select.value && normalizeHeader(item.full_name) === normalizeHeader(name))) {
-        showMessage(feedback, 'Bu o‘quvchi tanlangan sinfda allaqachon mavjud. Takroran qo‘shilmadi.', false); return;
+      if (existing.some(item => item.class_id === select.value && normalizeStudentName(item.full_name) === normalizeStudentName(name))) {
+        showMessage(feedback, 'Bu sinfda aynan shu ism, familiya va ota ismidagi o‘quvchi mavjud. Takroran qo‘shilmadi.', false); return;
       }
     } catch (error) {
       showMessage(feedback, 'Takroriy o‘quvchini tekshirib bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'), false); return;
@@ -426,7 +429,7 @@ function setLang(lang) {
         if (guardianName.length < 3) issues.push('Ota-ona F.I.Sh. noto‘g‘ri');
         if (!phoneIsValid(phone)) issues.push('Telefon noto‘g‘ri');
         const duplicateKey = classId + '|' + normalizeHeader(fullName);
-        if (classId && existingStudents.some(item => item.class_id === classId && normalizeHeader(item.full_name) === normalizeHeader(fullName))) issues.push('Bu o‘quvchi bazada mavjud');
+        if (classId && existingStudents.some(item => item.class_id === classId && normalizeStudentName(item.full_name) === normalizeStudentName(fullName))) issues.push('Bu sinfda aynan shu F.I.Sh. mavjud');
         if (seenInFile.has(duplicateKey)) issues.push('Excel faylida takroriy o‘quvchi');
         if (classId) seenInFile.add(duplicateKey);
         return { row:index+2, full_name:fullName, class_id:classId, guardian_name:guardianName, guardian_phone:formatUzPhone(phone),
