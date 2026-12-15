@@ -211,15 +211,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">calendar_today</span><span id="live-date" class="font-mono text-mono-md tabular-nums">—</span></div>
             <div class="flex items-center gap-2 text-light-on-surface"><span class="material-symbols-outlined text-light-primary-container text-title-md" aria-hidden="true">schedule</span><span id="live-clock" class="font-mono text-mono-md tabular-nums">05:20:14</span></div>
           </div>
-          <span class="font-label text-label-md text-light-on-surface-variant">Amaldagi oylik to‘lov: belgilanmagan</span>
+          <span id="price-header-status" class="font-label text-label-md text-light-on-surface-variant" aria-live="polite">Oylik narx tekshirilmoqda...</span>
         </div>
       </div>
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
  <div><a href="../dashboard_overview/code.html" class="text-sm text-blue-700">← Bosh sahifaga qaytish</a><h1 class="mt-2 text-2xl font-bold">Ovqatlanish narxlari</h1><p class="mt-1 text-sm text-slate-500">Yangi narxni belgilash va oldingi narxlar tarixini ko‘rish. Eski hisob-kitoblar o‘zgarmaydi.</p></div>
  <div id="price-alert" role="status" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
- <section class="grid md:grid-cols-2 gap-4"><article class="rounded-xl border bg-white p-5"><p class="text-sm text-slate-500">Amaldagi narx</p><p id="active-price" class="mt-2 text-3xl font-bold">—</p><p id="active-price-date" class="mt-1 text-xs text-slate-500">—</p></article>
- <form id="price-form" class="rounded-xl border bg-white p-5 space-y-3"><h2 class="font-semibold">Yangi narx belgilash</h2><label class="block text-sm font-medium">Oylik summa (so‘m)<input id="price-amount" type="number" min="1" max="1000000000" step="1" required class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="Masalan: 300000"></label><label class="block text-sm font-medium">Qaysi sanadan amal qiladi<input id="price-date" type="date" required class="mt-1 w-full rounded-lg border px-3 py-2"></label><p class="text-xs text-slate-500">Yangi narx faqat ko‘rsatilgan sanadan keyingi hisob davrlariga ta’sir qiladi. Oldingi to‘lovlar va qarzlar saqlanadi.</p><button id="price-save" type="submit" class="w-full rounded-lg bg-blue-700 text-white py-2.5 font-semibold">Narxni saqlash</button></form></section>
+ <section class="grid md:grid-cols-2 gap-4"><article class="rounded-xl border bg-white p-5"><p class="text-sm text-slate-500">Amaldagi narx</p><p id="active-price" class="mt-2 text-3xl font-bold">—</p><p id="active-price-date" class="mt-1 text-xs text-slate-500">—</p><p id="price-period-note" class="mt-2 text-xs text-amber-700" aria-live="polite"></p><p id="next-price" class="mt-2 text-xs text-blue-700"></p></article>
+ <form id="price-form" class="rounded-xl border bg-white p-5 space-y-3"><h2 class="font-semibold">Yangi narx belgilash</h2><label class="block text-sm font-medium">Oylik summa (so‘m)<input id="price-amount" type="number" min="1" max="1000000000" step="1" required class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="Masalan: 300000"></label><label class="block text-sm font-medium">Qaysi sanadan amal qiladi<input id="price-date" type="date" required class="mt-1 w-full rounded-lg border px-3 py-2"></label><p id="price-rule" class="text-xs text-slate-500">Narx, ochilish sanasi shu sanaga teng yoki undan keyin bo‘lgan hisob davriga qo‘llanadi. Ochiq hisob davri, oldingi to‘lovlar va qarzlar qayta hisoblanmaydi.</p><button id="price-save" type="submit" class="w-full rounded-lg bg-blue-700 text-white py-2.5 font-semibold">Narxni saqlash</button></form></section>
  <section class="rounded-xl border bg-white overflow-hidden"><div class="px-4 py-3 border-b flex justify-between"><h2 class="font-semibold">Narxlar tarixi</h2><button id="price-refresh" class="text-sm text-blue-700">Yangilash</button></div><div class="overflow-x-auto"><table class="w-full min-w-[600px] text-left"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">Amal qilish sanasi</th><th class="p-3 text-right">Narx</th><th class="p-3">Yaratilgan sana</th><th class="p-3">Holat</th></tr></thead><tbody id="price-history"><tr><td colspan="4" class="p-8 text-center">Yuklanmoqda...</td></tr></tbody></table></div></section>
  </main>
     </div>
@@ -228,13 +228,229 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../assets/schoolpay.js"></script>
 <script>
- (()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape,money=n=>Number(n||0).toLocaleString('uz-UZ')+' so‘m';let client,user,prices=[];
- const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date());
- function msg(t,ok=false){const e=$('price-alert');e.textContent=t;e.className='rounded-lg border px-4 py-3 text-sm '+(ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800');e.classList.remove('hidden');}
- async function load(){try{const {data,error}=await client.from('meal_prices').select('id,amount,currency,effective_from,created_at,created_by').order('effective_from',{ascending:false});if(error)throw error;prices=data||[];const current=prices.filter(p=>p.effective_from<=today()).sort((a,b)=>b.effective_from.localeCompare(a.effective_from))[0];$('active-price').textContent=current?money(current.amount):'Narx belgilanmagan';$('active-price-date').textContent=current?'Amal qilish sanasi: '+current.effective_from:'Hozircha faol narx yo‘q';$('price-history').innerHTML=prices.length?prices.map((p,i)=>'<tr class="border-t"><td class="p-3">'+esc(p.effective_from)+'</td><td class="p-3 text-right font-semibold">'+money(p.amount)+'</td><td class="p-3">'+new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',dateStyle:'short'}).format(new Date(p.created_at))+'</td><td class="p-3"><span class="rounded-full px-2 py-1 text-xs '+(p.effective_from<=today()?'bg-green-100 text-green-800':'bg-blue-100 text-blue-800')+'">'+(p.effective_from<=today()?'Amalda / tarixiy':'Kelajakdagi narx')+'</span></td></tr>').join(''):'<tr><td colspan="4" class="p-8 text-center text-slate-500">Narxlar hali kiritilmagan.</td></tr>';}catch(e){msg('Narxlarni yuklashda xatolik: '+(e.message||'Noma’lum'));}}
- async function save(e){e.preventDefault();const amount=Number($('price-amount').value),date=$('price-date').value,btn=$('price-save');if(!Number.isSafeInteger(amount)||amount<=0||amount>1000000000){msg('Narx 1 dan 1 000 000 000 so‘mgacha butun son bo‘lishi kerak.');return;}if(!date||date<today()){msg('Narxni bugungi yoki kelajakdagi sanadan boshlab belgilang.');return;}if(prices.some(p=>p.effective_from===date)){msg('Bu sana uchun narx allaqachon mavjud. Boshqa sanani tanlang.');return;}if(!confirm(date+' sanasidan boshlab '+money(amount)+' narxini qo‘llashni tasdiqlaysizmi?'))return;btn.disabled=true;btn.textContent='Saqlanmoqda...';try{const {error}=await client.from('meal_prices').insert({amount,currency:'UZS',effective_from:date,created_by:user.id});if(error)throw error;$('price-form').reset();$('price-date').min=today();msg('Yangi narx saqlandi. Oldingi hisob-kitoblar o‘zgartirilmadi.',true);await load();}catch(x){msg('Narxni saqlab bo‘lmadi: '+(x.message||'Noma’lum'));}finally{btn.disabled=false;btn.textContent='Narxni saqlash';}}
- $('price-form').addEventListener('submit',save);$('price-refresh').addEventListener('click',load);$('price-date').min=today();$('price-date').value=today();window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};window.setLang=()=>{};
- (async()=>{const auth=await SchoolPay.requireAdmin();if(!auth)return;client=auth.client;user=auth.user;await load();})();
+ (() => {
+  const $ = id => document.getElementById(id);
+  const esc = SchoolPay.escape;
+  const money = n => Number(n || 0).toLocaleString('uz-UZ') + ' so‘m';
+  let client, user, prices = [], activePeriod = null, currentPeriodPrice = null;
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date());
+  const dateFmt = value => value ? new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', dateStyle: 'medium' }).format(new Date(value + 'T12:00:00')) : '—';
+
+  const copy = {
+    uz: {
+      navDashboard:'Bosh sahifa', navClasses:'Sinflar', navPayments:'To‘lovlar', navDebtors:'Qarzdorlar',
+      navStudents:'Yangi o‘quvchi qo‘shish', navPrices:'Narxlar', navSettings:'Sozlamalar',
+      navTeachers:'O‘qituvchilar', navHistory:'Tarix', navLogout:'Chiqish',
+      pageTitle:'Ovqatlanish narxlari',
+      pageDescription:'Yangi narxni belgilash va oldingi narxlar tarixini ko‘rish. Eski hisob-kitoblar o‘zgarmaydi.',
+      activeTitle:'Joriy hisob davri narxi', newTitle:'Yangi narx belgilash',
+      amountLabel:'Oylik summa (so‘m)', dateLabel:'Qaysi sanadan amal qiladi',
+      priceRule:'Narx, ochilish sanasi shu sanaga teng yoki undan keyin bo‘lgan hisob davriga qo‘llanadi. Ochiq hisob davri, oldingi to‘lovlar va qarzlar qayta hisoblanmaydi.',
+      save:'Narxni saqlash', historyTitle:'Narxlar tarixi', refresh:'Yangilash',
+      colEffective:'Amal qilish sanasi', colAmount:'Narx', colCreated:'Yaratilgan sana', colStatus:'Holat',
+      current:'Joriy narx', historical:'Tarixiy narx', future:'Kelajakdagi narx',
+      none:'Narx belgilanmagan', noneHistory:'Narxlar hali kiritilmagan.',
+      periodMissing:'Joriy hisob davri uchun narx tarixida mos yozuv topilmadi. Amaldagi to‘lov summalari o‘zgartirilmadi.',
+      next:'Keyingi rejalashtirilgan narx', noNext:'Keyingi narx rejalashtirilmagan.',
+      loading:'Narxlar yuklanmoqda...', saved:'Yangi narx saqlandi. Oldingi hisob-kitoblar o‘zgartirilmadi.',
+      duplicate:'Bu sana uchun narx allaqachon mavjud. Boshqa sanani tanlang.',
+      invalidAmount:'Narx 1 dan 1 000 000 000 so‘mgacha butun son bo‘lishi kerak.',
+      invalidDate:'Narx sanasi bugungi kundan oldin bo‘lishi mumkin emas.',
+      confirm:' sanasidan boshlab ', confirmEnd:' narxini qo‘llashni tasdiqlaysizmi?',
+      saveError:'Narxni saqlab bo‘lmadi: ', loadError:'Narxlarni yuklashda xatolik: ',
+      dateCurrent:'Amal qilish sanasi: ', activePeriod:'Hisob davri: ',
+      noPeriod:'Hozir faol hisob davri topilmadi.',
+      headerPrice:'Hisob davri narxi: ', headerUnknown:'Hisob davri narxi belgilanmagan',
+      saving:'Saqlanmoqda...'
+    },
+    cyrl: {
+      navDashboard:'Бош саҳифа', navClasses:'Синфлар', navPayments:'Тўловлар', navDebtors:'Қарздорлар',
+      navStudents:'Янги ўқувчи қўшиш', navPrices:'Нархлар', navSettings:'Созламалар',
+      navTeachers:'Ўқитувчилар', navHistory:'Тарих', navLogout:'Чиқиш',
+      pageTitle:'Овқатланиш нархлари',
+      pageDescription:'Янги нархни белгилаш ва олдинги нархлар тарихини кўриш. Эски ҳисоб-китоблар ўзгармайди.',
+      activeTitle:'Жорий ҳисоб даври нархи', newTitle:'Янги нарх белгилаш',
+      amountLabel:'Ойлик сумма (сўм)', dateLabel:'Қайси санадан амал қилади',
+      priceRule:'Нарх, очилиш санаси шу санага тенг ёки ундан кейин бўлган ҳисоб даврига қўлланади. Очиқ ҳисоб даври, олдинги тўловлар ва қарзлар қайта ҳисобланмайди.',
+      save:'Нархни сақлаш', historyTitle:'Нархлар тарихи', refresh:'Янгилаш',
+      colEffective:'Амал қилиш санаси', colAmount:'Нарх', colCreated:'Яратилган сана', colStatus:'Ҳолат',
+      current:'Жорий нарх', historical:'Тарихий нарх', future:'Келажакдаги нарх',
+      none:'Нарх белгиланмаган', noneHistory:'Нархлар ҳали киритилмаган.',
+      periodMissing:'Жорий ҳисоб даври учун нарх тарихида мос ёзув топилмади. Амалдаги тўлов суммалари ўзгартирилмади.',
+      next:'Кейинги режалаштирилган нарх', noNext:'Кейинги нарх режалаштирилмаган.',
+      loading:'Нархлар юкланмоқда...', saved:'Янги нарх сақланди. Олдинги ҳисоб-китоблар ўзгартирилмади.',
+      duplicate:'Бу сана учун нарх аллақачон мавжуд. Бошқа санани танланг.',
+      invalidAmount:'Нарх 1 дан 1 000 000 000 сўмгача бутун сон бўлиши керак.',
+      invalidDate:'Нарх санаси бугунги кундан олдин бўлиши мумкин эмас.',
+      confirm:' санасидан бошлаб ', confirmEnd:' нархини қўллашни тасдиқлайсизми?',
+      saveError:'Нархни сақлаб бўлмади: ', loadError:'Нархларни юклашда хатолик: ',
+      dateCurrent:'Амал қилиш санаси: ', activePeriod:'Ҳисоб даври: ',
+      noPeriod:'Ҳозир фаол ҳисоб даври топилмади.',
+      headerPrice:'Ҳисоб даври нархи: ', headerUnknown:'Ҳисоб даври нархи белгиланмаган',
+      saving:'Сақланмоқда...'
+    }
+  };
+  let lang = 'uz';
+  const t = key => copy[lang][key] || copy.uz[key] || key;
+
+  function setText(selector, value) {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = value;
+  }
+  function setLang(next) {
+    lang = next === 'cyrl' ? 'cyrl' : 'uz';
+    const map = {
+      'nav a[href="../dashboard_overview/code.html"] span:last-child':'navDashboard',
+      'nav a[href="../classes_management/code.html"] span:last-child':'navClasses',
+      'nav a[href="../payments_management/code.html"] span:last-child':'navPayments',
+      'nav a[href="../debtors_management/code.html"] span:last-child':'navDebtors',
+      'nav a[href="../add_new_student_import/code.html"] span:last-child':'navStudents',
+      'nav a[href="../meal_pricing/code.html"] span:last-child':'navPrices',
+      'nav a[href="../settings/code.html"] span:last-child':'navSettings',
+      'nav a[href="../teachers_directory/code.html"] span:last-child':'navTeachers',
+      'aside > div:last-child a[href="../history_audit_log/code.html"] span:last-child':'navHistory',
+      'aside > div:last-child a[href="../administrator_login/code.html"] span:last-child':'navLogout',
+      'main h1':'pageTitle', 'main > div:first-child p':'pageDescription',
+      '#active-price':'', '#price-rule':'priceRule',
+      '#price-form h2':'newTitle', '#price-history':'',
+      '#price-refresh':'refresh'
+    };
+    Object.entries(map).forEach(([selector,key]) => {
+      if (!key) return;
+      const el = document.querySelector(selector);
+      if (el) el.textContent = t(key);
+    });
+    const activeLabel = document.querySelector('#active-price')?.previousElementSibling;
+    if (activeLabel) activeLabel.textContent = t('activeTitle');
+    const labels = document.querySelectorAll('#price-form label');
+    if (labels[0]?.childNodes[0]) labels[0].childNodes[0].nodeValue = t('amountLabel');
+    if (labels[1]?.childNodes[0]) labels[1].childNodes[0].nodeValue = t('dateLabel');
+    const headers = document.querySelectorAll('#price-history') ;
+    const th = document.querySelectorAll('thead th');
+    ['colEffective','colAmount','colCreated','colStatus'].forEach((key,i)=>{ if(th[i]) th[i].textContent=t(key); });
+    const historyTitle = document.querySelector('section:last-child h2');
+    if(historyTitle) historyTitle.textContent=t('historyTitle');
+    const saveBtn = $('price-save');
+    if(saveBtn && !saveBtn.disabled) saveBtn.textContent=t('save');
+    $('lang-uz').className = lang==='uz' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+    $('lang-uz-cyrl').className = lang==='cyrl' ? 'px-3 py-1 rounded-sm font-label text-label-md bg-light-primary-container text-light-on-primary-container' : 'px-3 py-1 rounded-sm font-label text-label-md text-light-on-surface-variant';
+    renderSummary();
+    renderHistory();
+  }
+  window.setLang = setLang;
+
+  function msg(message, ok=false) {
+    const el = $('price-alert');
+    el.textContent = message;
+    el.className = 'rounded-lg border px-4 py-3 text-sm ' + (ok ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800');
+    el.classList.remove('hidden');
+  }
+  function getPriceForDate(date) {
+    return prices.filter(p => p.effective_from <= date)
+      .sort((a,b) => b.effective_from.localeCompare(a.effective_from))[0] || null;
+  }
+  function renderSummary() {
+    const periodDate = activePeriod?.opens_on || today();
+    currentPeriodPrice = getPriceForDate(periodDate);
+    $('active-price').textContent = currentPeriodPrice ? money(currentPeriodPrice.amount) : t('none');
+    $('active-price-date').textContent = currentPeriodPrice
+      ? t('dateCurrent') + dateFmt(currentPeriodPrice.effective_from)
+      : (activePeriod ? t('activePeriod') + dateFmt(activePeriod.opens_on) + ' — ' + t('none') : t('noPeriod'));
+    $('price-period-note').textContent = activePeriod && !currentPeriodPrice ? t('periodMissing') : '';
+    const upcoming = prices.filter(p => p.effective_from > today()).sort((a,b)=>a.effective_from.localeCompare(b.effective_from))[0];
+    $('next-price').textContent = upcoming
+      ? t('next') + ': ' + money(upcoming.amount) + ' (' + dateFmt(upcoming.effective_from) + ')'
+      : t('noNext');
+    $('price-header-status').textContent = currentPeriodPrice
+      ? t('headerPrice') + money(currentPeriodPrice.amount)
+      : t('headerUnknown');
+  }
+  function renderHistory() {
+    $('price-history').innerHTML = prices.length ? prices.map(p => {
+      const status = p.effective_from > today() ? t('future')
+        : currentPeriodPrice && p.id === currentPeriodPrice.id ? t('current') : t('historical');
+      const style = p.effective_from > today() ? 'bg-blue-100 text-blue-800'
+        : currentPeriodPrice && p.id === currentPeriodPrice.id ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700';
+      return '<tr class="border-t"><td class="p-3">' + esc(p.effective_from) + '</td><td class="p-3 text-right font-semibold">' +
+        money(p.amount) + '</td><td class="p-3">' +
+        (p.created_at ? new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',dateStyle:'short'}).format(new Date(p.created_at)) : '—') +
+        '</td><td class="p-3"><span class="rounded-full px-2 py-1 text-xs ' + style + '">' + status + '</span></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="p-8 text-center text-slate-500">' + t('noneHistory') + '</td></tr>';
+  }
+  async function load() {
+    try {
+      const [priceResult, periodResult] = await Promise.all([
+        client.from('meal_prices').select('id,amount,currency,effective_from,created_at,created_by').order('effective_from',{ascending:false}),
+        client.from('billing_periods').select('id,period_month,opens_on,closes_on').lte('opens_on',today()).gte('closes_on',today()).order('opens_on',{ascending:false}).limit(1)
+      ]);
+      if (priceResult.error) throw priceResult.error;
+      if (periodResult.error) throw periodResult.error;
+      prices = priceResult.data || [];
+      activePeriod = periodResult.data?.[0] || null;
+      if (!activePeriod) {
+        const fallback = await client.from('billing_periods').select('id,period_month,opens_on,closes_on')
+          .lte('opens_on',today()).order('opens_on',{ascending:false}).limit(1);
+        if (fallback.error) throw fallback.error;
+        activePeriod = fallback.data?.[0] || null;
+      }
+      renderSummary();
+      renderHistory();
+    } catch (error) {
+      msg(t('loadError') + (error.message || 'Noma’lum'));
+      $('price-header-status').textContent = t('headerUnknown');
+    }
+  }
+  function suggestedEffectiveDate() {
+    const d = new Date(today() + 'T12:00:00');
+    const next = new Date(d.getFullYear(), d.getMonth() + (d.getDate() >= 5 ? 1 : 0), 5);
+    return new Intl.DateTimeFormat('en-CA').format(next);
+  }
+  async function save(event) {
+    event.preventDefault();
+    const amount = Number($('price-amount').value);
+    const date = $('price-date').value;
+    const btn = $('price-save');
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000000) {
+      msg(t('invalidAmount')); return;
+    }
+    if (!date || date < today()) { msg(t('invalidDate')); return; }
+    if (prices.some(p => p.effective_from === date)) { msg(t('duplicate')); return; }
+    if (!confirm(date + t('confirm') + money(amount) + t('confirmEnd'))) return;
+    btn.disabled = true; btn.textContent = t('saving');
+    try {
+      const { error } = await client.from('meal_prices').insert({
+        amount, currency:'UZS', effective_from:date, created_by:user.id
+      });
+      if (error) {
+        if (error.code === '23505') throw new Error(t('duplicate'));
+        throw error;
+      }
+      $('price-form').reset();
+      $('price-date').min = today();
+      $('price-date').value = suggestedEffectiveDate();
+      msg(t('saved'), true);
+      await load();
+    } catch (error) {
+      msg(t('saveError') + (error.message || 'Noma’lum'));
+    } finally {
+      btn.disabled = false; btn.textContent = t('save');
+    }
+  }
+  $('price-form').addEventListener('submit', save);
+  $('price-refresh').addEventListener('click', load);
+  $('price-date').min = today();
+  $('price-date').value = suggestedEffectiveDate();
+  window.toggleSidebar = () => {
+    $('app-sidebar').classList.toggle('-translate-x-full');
+    $('mobile-backdrop').classList.toggle('hidden');
+  };
+  (async () => {
+    const auth = await SchoolPay.requireAdmin();
+    if (!auth) return;
+    client = auth.client; user = auth.user;
+    await load();
+    setLang('uz');
+  })();
  })();
  </script>
 
