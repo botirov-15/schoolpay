@@ -223,7 +223,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
 <section class="rounded-xl border bg-white p-6 shadow-sm">
-<div class="flex flex-wrap items-start justify-between gap-4"><div><a id="student-back-class" href="../classes_management/code.html" class="text-sm text-blue-700 hover:underline">← Sinfga qaytish</a><h1 id="student-name-title" class="mt-2 text-2xl font-bold text-slate-900">O‘quvchi profili</h1><p id="student-class-label" class="mt-1 text-sm text-slate-500">Ma’lumotlar yuklanmoqda...</p></div><div class="flex gap-2"><button id="edit-student-btn" class="rounded-lg border px-4 py-2">Tahrirlash</button><button id="record-student-payment" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">+ To‘lov qabul qilish</button></div></div>
+<div class="flex flex-wrap items-start justify-between gap-4"><div><a id="student-back-class" href="../classes_management/code.html" class="text-sm text-blue-700 hover:underline">← Sinfga qaytish</a><h1 id="student-name-title" class="mt-2 text-2xl font-bold text-slate-900">O‘quvchi profili</h1><p id="student-class-label" class="mt-1 text-sm text-slate-500">Ma’lumotlar yuklanmoqda...</p></div><div class="flex gap-2"><button id="edit-student-btn" class="rounded-lg border px-4 py-2">Tahrirlash</button><button id="toggle-student-archive" type="button" class="rounded-lg border border-amber-300 px-4 py-2 text-amber-800">Arxivlash</button><button id="record-student-payment" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">+ To‘lov qabul qilish</button></div></div>
 <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 <div class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Joriy qarz</p><strong id="student-debt" class="text-xl">—</strong></div>
 <div class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Oxirgi hisob davri jami</p><strong id="student-current-due" class="text-xl">—</strong></div>
@@ -471,6 +471,43 @@ function setLang(lang) {
       $('student-edit-error').textContent = 'Saqlab bo‘lmadi: ' + (error.message || 'Noma’lum xatolik');
     } finally { setBusy(button, false, 'Saqlanmoqda...', 'Saqlash'); }
   };
+
+  $('toggle-student-archive').onclick = async () => {
+    const restoring = !student.is_active;
+    if (restoring && !classes.some(c => c.id === student.class_id && c.is_active)) {
+      alert('O‘quvchini faollashtirishdan oldin uning sinfini faollashtiring yoki faol sinfga ko‘chiring.');
+      return;
+    }
+    const message = restoring
+      ? student.full_name + ' o‘quvchisini qayta faollashtirasizmi?'
+      : student.full_name + ' o‘quvchisini arxivlaysizmi? To‘lovlar, qarzlar va tarix saqlanadi.';
+    if (!confirm(message)) return;
+    const button = $('toggle-student-archive');
+    setBusy(button, true, 'Bajarilmoqda...', restoring ? 'Faollashtirish' : 'Arxivlash');
+    try {
+      const result = await sb.from('students')
+        .update({ is_active: restoring, updated_at: new Date().toISOString() })
+        .eq('id', studentId)
+        .select('id,is_active')
+        .single();
+      if (result.error) throw result.error;
+      student.is_active = result.data.is_active;
+      render();
+      alert(restoring ? 'O‘quvchi qayta faollashtirildi.' : 'O‘quvchi arxivlandi. Moliyaviy tarixi saqlab qolindi.');
+    } catch (error) {
+      console.error('Student archive/restore error:', error);
+      alert((restoring ? 'O‘quvchini faollashtirib bo‘lmadi: ' : 'O‘quvchini arxivlab bo‘lmadi: ') + (error.message || 'Noma’lum xatolik'));
+    } finally {
+      setBusy(button, false, 'Bajarilmoqda...', student.is_active ? 'Arxivlash' : 'Faollashtirish');
+      button.classList.toggle('border-amber-300', student.is_active);
+      button.classList.toggle('text-amber-800', student.is_active);
+      button.classList.toggle('border-green-300', !student.is_active);
+      button.classList.toggle('text-green-800', !student.is_active);
+    }
+  };
+  $('toggle-student-archive').textContent = student.is_active ? 'Arxivlash' : 'Faollashtirish';
+  $('toggle-student-archive').classList.toggle('border-green-300', !student.is_active);
+  $('toggle-student-archive').classList.toggle('text-green-800', !student.is_active);
 
   function latestChargeForPayment() {
     if (chargesError) return null;
