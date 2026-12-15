@@ -351,7 +351,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   }
   function renderSummary() {
     const periodDate = requiredPriceDate || activePeriod?.opens_on || today();
-    currentPeriodPrice = getPriceForDate(periodDate);
+    currentPeriodPrice = requiredPriceDate
+      ? (prices.find(p => p.effective_from === requiredPriceDate) || null)
+      : getPriceForDate(periodDate);
     $('active-price').textContent = currentPeriodPrice ? money(currentPeriodPrice.amount) : t('none');
     $('active-price-date').textContent = currentPeriodPrice
       ? t('dateCurrent') + dateFmt(currentPeriodPrice.effective_from)
