@@ -232,7 +232,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   const $ = id => document.getElementById(id);
   const esc = SchoolPay.escape;
   const money = n => Number(n || 0).toLocaleString('uz-UZ') + ' so‘m';
-  let client, user, prices = [], activePeriod = null, currentPeriodPrice = null;
+  let client, user, prices = [], activePeriod = null, currentPeriodPrice = null, requiredPriceDate = null;
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date());
   const dateFmt = value => value ? new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', dateStyle: 'medium' }).format(new Date(value + 'T00:00:00+05:00')) : '—';
 
@@ -261,7 +261,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       dateCurrent:'Amal qilish sanasi: ', activePeriod:'Hisob davri: ',
       noPeriod:'Hozir faol hisob davri topilmadi.',
       headerPrice:'Hisob davri narxi: ', headerUnknown:'Hisob davri narxi belgilanmagan',
-      saving:'Saqlanmoqda...'
+      saving:'Saqlanmoqda...', requiredPrompt:'Majburiy: ushbu oyning 5-sanasi uchun yangi narx kiriting. Narx saqlanmaguncha boshqa bo‘limlar bloklanadi.', requiredOnly:'Majburiy narx aynan ko‘rsatilgan oyning 5-sanasidan amal qilishi kerak.', requiredBanner:'Yangi oylik narx kiritilishi shart: ', checkFailed:'Majburiy narx holatini tekshirib bo‘lmadi. Sahifani yangilang.',
     },
     cyrl: {
       navDashboard:'Бош саҳифа', navClasses:'Синфлар', navPayments:'Тўловлар', navDebtors:'Қарздорлар',
@@ -287,7 +287,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       dateCurrent:'Амал қилиш санаси: ', activePeriod:'Ҳисоб даври: ',
       noPeriod:'Ҳозир фаол ҳисоб даври топилмади.',
       headerPrice:'Ҳисоб даври нархи: ', headerUnknown:'Ҳисоб даври нархи белгиланмаган',
-      saving:'Сақланмоқда...'
+      saving:'Сақланмоқда...', requiredPrompt:'Мажбурий: ушбу ойнинг 5-санаси учун янги нарх киритинг. Нарх сақланмагунча бошқа бўлимлар блокланади.', requiredOnly:'Мажбурий нарх айнан кўрсатилган ойнинг 5-санасидан амал қилиши керак.', requiredBanner:'Янги ойлик нарх киритилиши шарт: ', checkFailed:'Мажбурий нарх ҳолатини текшириб бўлмади. Саҳифани янгиланг.',
     }
   };
   let lang = 'uz';
@@ -350,15 +350,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       .sort((a,b) => b.effective_from.localeCompare(a.effective_from))[0] || null;
   }
   function renderSummary() {
-    const periodDate = activePeriod?.opens_on || today();
+    const periodDate = requiredPriceDate || activePeriod?.opens_on || today();
     currentPeriodPrice = getPriceForDate(periodDate);
     $('active-price').textContent = currentPeriodPrice ? money(currentPeriodPrice.amount) : t('none');
     $('active-price-date').textContent = currentPeriodPrice
       ? t('dateCurrent') + dateFmt(currentPeriodPrice.effective_from)
       : (activePeriod ? t('activePeriod') + dateFmt(activePeriod.opens_on) + ' — ' + t('none') : t('noPeriod'));
-    $('price-period-note').textContent = activePeriod && !currentPeriodPrice ? t('periodMissing') : '';
-    const nextOpen = nextBillingOpenDate();
-    const upcoming = getPriceForDate(nextOpen);
+    $('price-period-note').textContent = requiredPriceDate
+      ? t('requiredBanner') + dateFmt(requiredPriceDate) + '. ' + t('requiredPrompt')
+      : (activePeriod && !currentPeriodPrice ? t('periodMissing') : '');
+    const nextOpen = requiredPriceDate || nextBillingOpenDate();
+    const upcoming = prices.find(p => p.effective_from === nextOpen) || null;
     $('next-price').textContent = upcoming
       ? t('next') + ': ' + money(upcoming.amount) + ' (' + dateFmt(nextOpen) + ')'
       : t('noNext') + ' (' + dateFmt(nextOpen) + ')';
@@ -388,6 +390,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (periodResult.error) throw periodResult.error;
       prices = priceResult.data || [];
       activePeriod = periodResult.data?.[0] || null;
+      const parts = today().split('-');
+      const candidate = parts[0] + '-' + parts[1] + '-05';
+      requiredPriceDate = today() >= '2027-01-05' && Number(parts[2]) >= 5 && !prices.some(p => p.effective_from === candidate)
+        ? candidate : null;
       if (!activePeriod) {
         const fallback = await client.from('billing_periods').select('id,period_month,opens_on,closes_on')
           .lte('opens_on',today()).order('opens_on',{ascending:false}).limit(1);
@@ -406,7 +412,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const next = new Date(Date.UTC(parts[0], parts[1] - (parts[2] < 5 ? 1 : 0), 5));
     return next.toISOString().slice(0,10);
   }
-  function suggestedEffectiveDate() { return nextBillingOpenDate(); }
+  function suggestedEffectiveDate() { return requiredPriceDate || nextBillingOpenDate(); }
+  function configureDateField() {
+    const dateInput = $('price-date');
+    dateInput.min = requiredPriceDate || today();
+    dateInput.max = requiredPriceDate || '';
+    dateInput.value = suggestedEffectiveDate();
+    dateInput.readOnly = Boolean(requiredPriceDate);
+  }
   async function save(event) {
     event.preventDefault();
     const amount = Number($('price-amount').value);
@@ -415,7 +428,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000000) {
       msg(t('invalidAmount')); return;
     }
-    if (!date || date < today()) { msg(t('invalidDate')); return; }
+    if (!date || (!requiredPriceDate && date < today())) { msg(t('invalidDate')); return; }
+    if (requiredPriceDate && date !== requiredPriceDate) { msg(t('requiredOnly')); return; }
     if (prices.some(p => p.effective_from === date)) { msg(t('duplicate')); return; }
     if (!confirm(date + t('confirm') + money(amount) + t('confirmEnd'))) return;
     btn.disabled = true; btn.textContent = t('saving');
@@ -428,10 +442,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         throw error;
       }
       $('price-form').reset();
-      $('price-date').min = today();
-      $('price-date').value = suggestedEffectiveDate();
       msg(t('saved'), true);
       await load();
+      configureDateField();
     } catch (error) {
       msg(t('saveError') + (error.message || 'Noma’lum'));
     } finally {
@@ -440,14 +453,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   }
   $('price-form').addEventListener('submit', save);
   $('price-refresh').addEventListener('click', load);
-  $('price-date').min = today();
-  $('price-date').value = suggestedEffectiveDate();
+  configureDateField();
   window.toggleSidebar = () => {
     $('app-sidebar').classList.toggle('-translate-x-full');
     $('mobile-backdrop').classList.toggle('hidden');
   };
   (async () => {
-    const auth = await SchoolPay.requireAdmin();
+    const auth = await SchoolPay.requireAdmin({ skipMonthlyPriceGate: true });
     if (!auth) return;
     client = auth.client; user = auth.user;
     await load();
