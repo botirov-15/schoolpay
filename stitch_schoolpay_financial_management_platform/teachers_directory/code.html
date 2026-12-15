@@ -237,7 +237,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../assets/schoolpay.js"></script>
 <script>
-(()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape;let client,teachers=[],classes=[],editing=null,loading=false,currentLang='uz';
+(()=>{const $=id=>document.getElementById(id),esc=SchoolPay.escape;let client,teachers=[],classes=[],editing=null,loading=false,currentLang='uz';const originalText=new WeakMap();
 function msg(t,ok=false){const e=$('teacher-alert');e.textContent=t;e.className='rounded-lg border px-4 py-3 text-sm '+(ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800');e.classList.remove('hidden');}
 async function all(table,cols,config){let out=[];for(let n=0;;n+=1000){let q=client.from(table).select(cols);if(config)q=config(q);const {data,error}=await q.range(n,n+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;}return out;}
 function render(){const term=$('teacher-search').value.trim().toLocaleLowerCase('uz-UZ');const list=teachers.filter(t=>[t.full_name,t.subject,t.phone,t.telegram].some(v=>(v||'').toLocaleLowerCase('uz-UZ').includes(term)));const activeTeachers=teachers.filter(t=>t.is_active).length,homeroomClasses=classes.filter(c=>c.is_active&&c.homeroom_teacher_id).length,activeClasses=classes.filter(c=>c.is_active).length;$('teacher-count').textContent=activeTeachers;$('teacher-homeroom-count').textContent=homeroomClasses;$('teacher-class-count').textContent=activeClasses;$('teacher-summary').textContent=activeTeachers+' nafar o‘qituvchi · '+homeroomClasses+' nafari sinf rahbari';$('teacher-body').innerHTML=list.length?list.map(t=>{const c=classes.find(x=>x.homeroom_teacher_id===t.id);return '<tr class="border-t hover:bg-slate-50"><td class="p-3 font-semibold">'+esc(t.full_name)+'</td><td class="p-3">'+esc(t.subject||'—')+'</td><td class="p-3">'+(t.phone?'<a class="text-blue-700" href="tel:'+esc(t.phone.replace(/[^+0-9]/g,''))+'">'+esc(t.phone)+'</a>':'—')+'</td><td class="p-3">'+esc(c?.name||'—')+'</td><td class="p-3"><span class="rounded-full px-2 py-1 text-xs '+(t.is_active?'bg-green-100 text-green-800':'bg-slate-100 text-slate-600')+'">'+(t.is_active?'Faol':'Arxiv')+'</span></td><td class="p-3 text-right whitespace-nowrap">'+(t.is_active?'<button data-edit="'+esc(t.id)+'" class="text-blue-700 mr-3">Tahrirlash</button><button data-archive="'+esc(t.id)+'" class="text-red-700">Arxivlash</button>':'<button data-restore="'+esc(t.id)+'" class="text-green-700">Tiklash</button>')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="p-8 text-center text-slate-500">'+(loading?'Yuklanmoqda...':'O‘qituvchi topilmadi.')+'</td></tr>';window.setLang(currentLang);}
@@ -250,7 +250,45 @@ async function archive(id){const t=teachers.find(x=>x.id===id);if(!t||!confirm(t
 async function restore(id){const t=teachers.find(x=>x.id===id);if(!t||!confirm(t.full_name+' o‘qituvchini qayta faollashtirasizmi?'))return;try{const {error}=await client.rpc('restore_schoolpay_teacher',{p_teacher_id:id});if(error)throw error;msg('O‘qituvchi qayta faollashtirildi.',true);await load();}catch(e){msg('Tiklab bo‘lmadi: '+(e.message||'Noma’lum'));}}
 document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),ar=e.target.closest('[data-archive]'),rs=e.target.closest('[data-restore]');if(ed)open(teachers.find(t=>t.id===ed.dataset.edit));if(ar)archive(ar.dataset.archive);if(rs)restore(rs.dataset.restore);});
 $('teacher-add').addEventListener('click',()=>open());$('teacher-refresh').addEventListener('click',load);$('teacher-search').addEventListener('input',render);$('teacher-form').addEventListener('submit',save);$('teacher-close').addEventListener('click',()=>$('teacher-modal').close());$('teacher-cancel').addEventListener('click',()=>$('teacher-modal').close());
-window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};window.setLang=lang=>{currentLang=lang==='cyrl'?'cyrl':'uz';const cyr=currentLang==='cyrl';const dict={'O‘qituvchilar':'Ўқитувчилар','Bosh sahifaga qaytish':'Бош саҳифага қайтиш','O‘qituvchilar va sinf rahbarliklarini boshqaring.':'Ўқитувчилар ва синф раҳбарликларини бошқаринг.','+ O‘qituvchi qo‘shish':'+ Ўқитувчи қўшиш','Faol o‘qituvchilar':'Фаол ўқитувчилар','Sinf rahbarliklari':'Синф раҳбарликлари','Faol sinflar':'Фаол синфлар','O‘qituvchilar ro‘yxati':'Ўқитувчилар рўйхати','Yangilash':'Янгилаш','F.I.Sh.':'Ф.И.Ш.','Fan':'Фан','Telefon':'Телефон','Sinf rahbari':'Синф раҳбари','Holat':'Ҳолат','Amallar':'Амаллар','Ism, fan yoki telefon bo‘yicha qidirish...':'Исм, фан ёки телефон бўйича қидириш...','O‘qituvchi qo‘shish':'Ўқитувчи қўшиш','O‘qituvchini tahrirlash':'Ўқитувчини таҳрирлаш','To‘liq ism':'Тўлиқ исм','O‘qitadigan fani':'Ўқитадиган фани','Biriktirilmagan':'Бириктирилмаган','Saqlash':'Сақлаш','Bekor qilish':'Бекор қилиш','Faol':'Фаол','Arxiv':'Архив','Tahrirlash':'Таҳрирлаш','Arxivlash':'Архивлаш','Tiklash':'Тиклаш','Ma’lumotlar yuklanmoqda...':'Маълумотлар юкланмоқда...','O‘qituvchi topilmadi.':'Ўқитувчи топилмади.'};document.querySelectorAll('main *').forEach(el=>{if(el.children.length===0){if(el.dataset.uzText===undefined)el.dataset.uzText=el.textContent;el.textContent=cyr?(dict[el.dataset.uzText]||el.dataset.uzText):el.dataset.uzText;}});document.querySelectorAll('input[placeholder]').forEach(el=>{if(el.dataset.uzPlaceholder===undefined)el.dataset.uzPlaceholder=el.placeholder;const ph=el.dataset.uzPlaceholder;el.placeholder=cyr?({'Ism, fan yoki telefon bo‘yicha qidirish...':'Исм, фан ёки телефон бўйича қидириш...','F.I.Sh.':'Ф.И.Ш.'}[ph]||ph):ph;});$('lang-uz').classList.toggle('bg-light-primary-container',!cyr);$('lang-uz-cyrl').classList.toggle('bg-light-primary-container',cyr);document.documentElement.lang=cyr?'uz-Cyrl':'uz';};
+window.toggleSidebar=()=>{$('app-sidebar').classList.toggle('-translate-x-full');$('mobile-backdrop').classList.toggle('hidden');};window.setLang=lang=>{
+ currentLang=lang==='cyrl'?'cyrl':'uz';
+ const cyr=currentLang==='cyrl';
+ const dict={
+ 'O‘qituvchilar':'Ўқитувчилар','Bosh sahifaga qaytish':'Бош саҳифага қайтиш',
+ 'O‘qituvchilar va sinf rahbarliklarini boshqaring.':'Ўқитувчилар ва синф раҳбарликларини бошқаринг.',
+ '+ O‘qituvchi qo‘shish':'+ Ўқитувчи қўшиш','Faol o‘qituvchilar':'Фаол ўқитувчилар',
+ 'Sinf rahbarliklari':'Синф раҳбарликлари','Faol sinflar':'Фаол синфлар',
+ 'O‘qituvchilar ro‘yxati':'Ўқитувчилар рўйхати','Yangilash':'Янгилаш',
+ 'F.I.Sh.':'Ф.И.Ш.','Fan':'Фан','Telefon':'Телефон','Sinf rahbari':'Синф раҳбари',
+ 'Holat':'Ҳолат','Amallar':'Амаллар','Ism, fan yoki telefon bo‘yicha qidirish...':'Исм, фан ёки телефон бўйича қидириш...',
+ 'O‘qituvchi qo‘shish':'Ўқитувчи қўшиш','O‘qituvchini tahrirlash':'Ўқитувчини таҳрирлаш',
+ 'To‘liq ism':'Тўлиқ исм','O‘qitadigan fani':'Ўқитадиган фани',
+ 'Telegram username':'Telegram username','Biriktirilmagan':'Бириктирилмаган',
+ 'Saqlash':'Сақлаш','Bekor qilish':'Бекор қилиш','Faol':'Фаол','Arxiv':'Архив',
+ 'Tahrirlash':'Таҳрирлаш','Arxivlash':'Архивлаш','Tiklash':'Тиклаш',
+ 'Ma’lumotlar yuklanmoqda...':'Маълумотлар юкланмоқда...',
+ 'O‘qituvchi topilmadi.':'Ўқитувчи топилмади.'
+ };
+ const roots=[document.querySelector('main'),$('teacher-modal'),document.querySelector('header'),document.querySelector('aside')].filter(Boolean);
+ roots.forEach(root=>{
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   let node;
+   while((node=walker.nextNode())){
+     if(node.parentElement.closest('script,style,.material-symbols-outlined'))continue;
+     if(!originalText.has(node))originalText.set(node,node.nodeValue);
+     const original=originalText.get(node);
+     node.nodeValue=cyr?(dict[original]||original):original;
+   }
+ });
+ document.querySelectorAll('input[placeholder]').forEach(el=>{
+   if(el.dataset.uzPlaceholder===undefined)el.dataset.uzPlaceholder=el.placeholder;
+   const ph=el.dataset.uzPlaceholder;
+   el.placeholder=cyr?({'Ism, fan yoki telefon bo‘yicha qidirish...':'Исм, фан ёки телефон бўйича қидириш...','F.I.Sh.':'Ф.И.Ш.'}[ph]||ph):ph;
+ });
+ $('lang-uz').classList.toggle('bg-light-primary-container',!cyr);
+ $('lang-uz-cyrl').classList.toggle('bg-light-primary-container',cyr);
+ document.documentElement.lang=cyr?'uz-Cyrl':'uz';
+};
 (async()=>{const auth=await SchoolPay.requireAdmin();if(!auth)return;client=auth.client;await load();})();
 })();
 </script>
