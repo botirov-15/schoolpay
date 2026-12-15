@@ -223,7 +223,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
 <section class="rounded-xl border bg-white p-6 shadow-sm">
-<div class="flex flex-wrap items-start justify-between gap-4"><div><a id="student-back-class" href="../classes_management/code.html" class="text-sm text-blue-700 hover:underline">← Sinfga qaytish</a><h1 id="student-name-title" class="mt-2 text-2xl font-bold text-slate-900">O‘quvchi profili</h1><p id="student-class-label" class="mt-1 text-sm text-slate-500">Ma’lumotlar yuklanmoqda...</p></div><div class="flex gap-2"><button id="edit-student-btn" class="rounded-lg border px-4 py-2">Tahrirlash</button><button id="toggle-student-archive" type="button" class="rounded-lg border border-amber-300 px-4 py-2 text-amber-800">Arxivlash</button><button id="record-student-payment" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">+ To‘lov qabul qilish</button></div></div>
+<div class="flex flex-wrap items-start justify-between gap-4"><div><a id="student-back-class" href="../classes_management/code.html" class="text-sm text-blue-700 hover:underline">← Sinfga qaytish</a><h1 id="student-name-title" class="mt-2 text-2xl font-bold text-slate-900">O‘quvchi profili</h1><p id="student-class-label" class="mt-1 text-sm text-slate-500">Ma’lumotlar yuklanmoqda...</p></div><div class="flex gap-2"><button id="edit-student-btn" class="rounded-lg border px-4 py-2">Tahrirlash</button><button id="toggle-student-archive" type="button" class="rounded-lg border border-amber-300 px-4 py-2 text-amber-800">Arxivlash</button><button id="delete-student-btn" type="button" class="hidden rounded-lg border border-red-300 px-4 py-2 text-red-700">Butunlay o‘chirish</button><button id="record-student-payment" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">+ To‘lov qabul qilish</button></div></div>
 <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 <div class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Joriy qarz</p><strong id="student-debt" class="text-xl">—</strong></div>
 <div class="rounded-lg bg-slate-50 p-4"><p class="text-sm text-slate-500">Oxirgi hisob davri jami</p><strong id="student-current-due" class="text-xl">—</strong></div>
@@ -360,6 +360,7 @@ function setLang(lang) {
 
   function render() {
     $('student-name-title').textContent = student.full_name || 'Nomsiz o‘quvchi';
+    $('delete-student-btn').classList.toggle('hidden', !!student.is_active);
     $('student-breadcrumb-name').textContent = student.full_name || 'O‘quvchi';
     const currentClass = classes.find(c => c.id === student.class_id);
     const className = currentClass?.name || 'Sinf ma’lumoti topilmadi';
@@ -503,6 +504,34 @@ function setLang(lang) {
       button.classList.toggle('text-amber-800', student.is_active);
       button.classList.toggle('border-green-300', !student.is_active);
       button.classList.toggle('text-green-800', !student.is_active);
+    }
+  };
+  $('delete-student-btn').onclick = async () => {
+    if (student.is_active) { alert('Avval o‘quvchini arxivlang.'); return; }
+    const warning = 'DIQQAT! ' + student.full_name + ' o‘quvchisini butunlay o‘chirmoqchisiz. Bu amalni ortga qaytarib bo‘lmaydi. Faqat to‘lov va qarz tarixi bo‘lmagan o‘quvchini o‘chirish mumkin.';
+    if (!confirm(warning)) return;
+    const button = $('delete-student-btn');
+    setBusy(button, true, 'Tekshirilmoqda...', 'Butunlay o‘chirish');
+    try {
+      const [paymentCheck, chargeCheck] = await Promise.all([
+        sb.from('payments').select('id', { count:'exact', head:true }).eq('student_id', studentId),
+        sb.from('student_charges').select('id', { count:'exact', head:true }).eq('student_id', studentId)
+      ]);
+      if (paymentCheck.error) throw paymentCheck.error;
+      if (chargeCheck.error) throw chargeCheck.error;
+      if ((paymentCheck.count || 0) > 0 || (chargeCheck.count || 0) > 0) {
+        alert('Bu o‘quvchida to‘lov yoki qarz tarixi mavjud. Moliyaviy ma’lumotlarni saqlash uchun butunlay o‘chirish mumkin emas. O‘quvchi arxivlangan holda qoladi.');
+        return;
+      }
+      const result = await sb.from('students').delete().eq('id', studentId).eq('is_active', false).select('id').single();
+      if (result.error) throw result.error;
+      alert('O‘quvchi butunlay o‘chirildi.');
+      location.href = '../class_details_7_a/code.html?id=' + encodeURIComponent(student.class_id);
+    } catch (error) {
+      console.error('Student permanent delete error:', error);
+      alert('O‘quvchini o‘chirib bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'));
+    } finally {
+      setBusy(button, false, 'Tekshirilmoqda...', 'Butunlay o‘chirish');
     }
   };
   $('toggle-student-archive').textContent = student.is_active ? 'Arxivlash' : 'Faollashtirish';
