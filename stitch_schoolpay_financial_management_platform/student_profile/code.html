@@ -508,30 +508,30 @@ function setLang(lang) {
   };
   $('delete-student-btn').onclick = async () => {
     if (student.is_active) { alert('Avval o‘quvchini arxivlang.'); return; }
-    const warning = 'DIQQAT! ' + student.full_name + ' o‘quvchisini butunlay o‘chirmoqchisiz. Bu amalni ortga qaytarib bo‘lmaydi. Faqat to‘lov va qarz tarixi bo‘lmagan o‘quvchini o‘chirish mumkin.';
+    const warning = 'DIQQAT! ' + student.full_name + ' o‘quvchisi va unga tegishli BARCHA ma’lumotlar butunlay o‘chiriladi: to‘lovlar, qarzlar, to‘lovlar tarixi va shu yozuvlarga tegishli audit tarixi. Bu amalni ortga qaytarib bo‘lmaydi. Davom etasizmi?';
     if (!confirm(warning)) return;
+    if (!confirm('Yakuniy tasdiq: ' + student.full_name + ' o‘quvchisining barcha moliyaviy yozuvlarini ham o‘chirishga rozimisiz?')) return;
     const button = $('delete-student-btn');
-    setBusy(button, true, 'Tekshirilmoqda...', 'Butunlay o‘chirish');
+    setBusy(button, true, 'Barcha ma’lumotlar o‘chirilmoqda...', 'Butunlay o‘chirish');
     try {
-      const [paymentCheck, chargeCheck] = await Promise.all([
-        sb.from('payments').select('id', { count:'exact', head:true }).eq('student_id', studentId),
-        sb.from('student_charges').select('id', { count:'exact', head:true }).eq('student_id', studentId)
-      ]);
-      if (paymentCheck.error) throw paymentCheck.error;
-      if (chargeCheck.error) throw chargeCheck.error;
-      if ((paymentCheck.count || 0) > 0 || (chargeCheck.count || 0) > 0) {
-        alert('Bu o‘quvchida to‘lov yoki qarz tarixi mavjud. Moliyaviy ma’lumotlarni saqlash uchun butunlay o‘chirish mumkin emas. O‘quvchi arxivlangan holda qoladi.');
-        return;
+      const { data, error } = await sb.rpc('delete_archived_schoolpay_student', {
+        p_student_id: studentId
+      });
+      if (error) throw error;
+      if (!data || data.success !== true || Number(data.deleted_student_count) !== 1) {
+        throw new Error('Server o‘chirish yakunlanganini tasdiqlamadi.');
       }
-      const result = await sb.from('students').delete().eq('id', studentId).eq('is_active', false).select('id').single();
-      if (result.error) throw result.error;
-      alert('O‘quvchi butunlay o‘chirildi.');
+      alert(
+        'O‘quvchi va unga tegishli ma’lumotlar o‘chirildi.\\n' +
+        'To‘lov yozuvlari: ' + Number(data.deleted_payment_count || 0) + '\\n' +
+        'Qarz yozuvlari: ' + Number(data.deleted_charge_count || 0)
+      );
       location.href = '../class_details_7_a/code.html?id=' + encodeURIComponent(student.class_id);
     } catch (error) {
       console.error('Student permanent delete error:', error);
-      alert('O‘quvchini o‘chirib bo‘lmadi: ' + (error.message || 'Noma’lum xatolik'));
+      alert('O‘quvchini o‘chirib bo‘lmadi. Hech qanday qismli o‘chirish saqlanmasligi kerak. Xatolik: ' + (error.message || 'Noma’lum xatolik'));
     } finally {
-      setBusy(button, false, 'Tekshirilmoqda...', 'Butunlay o‘chirish');
+      setBusy(button, false, 'Barcha ma’lumotlar o‘chirilmoqda...', 'Butunlay o‘chirish');
     }
   };
   $('toggle-student-archive').textContent = student.is_active ? 'Arxivlash' : 'Faollashtirish';
