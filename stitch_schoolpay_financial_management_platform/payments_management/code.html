@@ -504,6 +504,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if(error)throw error;
         $('payment-entry-modal').close();
         showAlert('To‘lov muvaffaqiyatli saqlandi. Qoldiq qayta hisoblandi.','success');
+        document.dispatchEvent(new CustomEvent('schoolpay:payment-saved'));
         await loadPeriodData();
       } catch(error) {
         errorEl.textContent='To‘lov saqlanmadi: '+(error.message||'Noma’lum xatolik');
