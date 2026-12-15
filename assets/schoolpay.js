@@ -99,5 +99,32 @@
       signOut();
     }
   });
-  window.SchoolPay = { client, requireAdmin, signOut, login, escape };
+  let soundContext = null;
+  function playSound(kind = 'button') {
+    const prefs = window.SchoolPay?.settings?.preferences || {};
+    const enabled = kind === 'payment' ? prefs.paymentSound !== false : prefs.buttonSound !== false;
+    if (!enabled) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      soundContext = soundContext || new AudioContextClass();
+      if (soundContext.state === 'suspended') soundContext.resume();
+      const oscillator = soundContext.createOscillator();
+      const gain = soundContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = kind === 'payment' ? 880 : 620;
+      gain.gain.setValueAtTime(0.0001, soundContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, soundContext.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, soundContext.currentTime + 0.13);
+      oscillator.connect(gain);
+      gain.connect(soundContext.destination);
+      oscillator.start();
+      oscillator.stop(soundContext.currentTime + 0.14);
+    } catch (_) {}
+  }
+  document.addEventListener('click', event => {
+    if (event.target.closest('button,[role="button"]')) playSound('button');
+  });
+  document.addEventListener('schoolpay:payment-saved', () => playSound('payment'));
+  window.SchoolPay = { client, requireAdmin, signOut, login, escape, playSound };
 })();
