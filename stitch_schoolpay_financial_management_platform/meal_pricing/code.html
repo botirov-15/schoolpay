@@ -234,6 +234,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   const money = n => Number(n || 0).toLocaleString('uz-UZ') + ' so‘m';
   let client, user, prices = [], activePeriod = null, currentPeriodPrice = null, requiredPriceDate = null;
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date());
+  const confirmedOn = value => value ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date(value)) : '';
   const dateFmt = value => value ? new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', dateStyle: 'medium' }).format(new Date(value + 'T00:00:00+05:00')) : '—';
 
   const copy = {
@@ -352,7 +353,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   function renderSummary() {
     const periodDate = requiredPriceDate || activePeriod?.opens_on || today();
     currentPeriodPrice = requiredPriceDate
-      ? (prices.find(p => p.effective_from === requiredPriceDate) || null)
+      ? (prices.find(p => p.effective_from === requiredPriceDate && p.confirmed_at && confirmedOn(p.confirmed_at) >= requiredPriceDate) || null)
       : getPriceForDate(periodDate);
     $('active-price').textContent = currentPeriodPrice ? money(currentPeriodPrice.amount) : t('none');
     $('active-price-date').textContent = currentPeriodPrice
@@ -362,7 +363,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       ? t('requiredBanner') + dateFmt(requiredPriceDate) + '. ' + t('requiredPrompt')
       : (activePeriod && !currentPeriodPrice ? t('periodMissing') : '');
     const nextOpen = requiredPriceDate || nextBillingOpenDate();
-    const upcoming = prices.find(p => p.effective_from === nextOpen) || null;
+    const upcoming = prices.find(p => p.effective_from === nextOpen && (!requiredPriceDate || (p.confirmed_at && confirmedOn(p.confirmed_at) >= nextOpen))) || null;
     $('next-price').textContent = upcoming
       ? t('next') + ': ' + money(upcoming.amount) + ' (' + dateFmt(nextOpen) + ')'
       : t('noNext') + ' (' + dateFmt(nextOpen) + ')';
@@ -385,7 +386,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   async function load() {
     try {
       const [priceResult, periodResult] = await Promise.all([
-        client.from('meal_prices').select('id,amount,currency,effective_from,created_at,created_by').order('effective_from',{ascending:false}),
+        client.from('meal_prices').select('id,amount,currency,effective_from,created_at,created_by,confirmed_at').order('effective_from',{ascending:false}),
         client.from('billing_periods').select('id,period_month,opens_on,closes_on').lte('opens_on',today()).gte('closes_on',today()).order('opens_on',{ascending:false}).limit(1)
       ]);
       if (priceResult.error) throw priceResult.error;
@@ -394,7 +395,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       activePeriod = periodResult.data?.[0] || null;
       const parts = today().split('-');
       const candidate = parts[0] + '-' + parts[1] + '-05';
-      requiredPriceDate = today() >= '2027-01-05' && Number(parts[2]) >= 5 && !prices.some(p => p.effective_from === candidate)
+      requiredPriceDate = today() >= '2027-01-05' && Number(parts[2]) >= 5 && !prices.some(p => p.effective_from === candidate && p.confirmed_at && confirmedOn(p.confirmed_at) >= candidate)
         ? candidate : null;
       if (!activePeriod) {
         const fallback = await client.from('billing_periods').select('id,period_month,opens_on,closes_on')
@@ -432,13 +433,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     if (!date || (!requiredPriceDate && date < today())) { msg(t('invalidDate')); return; }
     if (requiredPriceDate && date !== requiredPriceDate) { msg(t('requiredOnly')); return; }
-    if (prices.some(p => p.effective_from === date)) { msg(t('duplicate')); return; }
+    const existingForDate = prices.find(p => p.effective_from === date) || null;
+    const confirmingRequiredPrice = Boolean(requiredPriceDate && date === requiredPriceDate);
+    if (existingForDate && !confirmingRequiredPrice) { msg(t('duplicate')); return; }
     if (!confirm(date + t('confirm') + money(amount) + t('confirmEnd'))) return;
     btn.disabled = true; btn.textContent = t('saving');
     try {
-      const { error } = await client.from('meal_prices').insert({
-        amount, currency:'UZS', effective_from:date, created_by:user.id
-      });
+      const writeResult = existingForDate && confirmingRequiredPrice
+        ? await client.from('meal_prices').update({ amount, currency:'UZS', confirmed_at:new Date().toISOString(), created_by:user.id }).eq('id', existingForDate.id)
+        : await client.from('meal_prices').insert({ amount, currency:'UZS', effective_from:date, created_by:user.id, confirmed_at:confirmingRequiredPrice ? new Date().toISOString() : null });
+      const { error } = writeResult;
       if (error) {
         if (error.code === '23505') throw new Error(t('duplicate'));
         throw error;
