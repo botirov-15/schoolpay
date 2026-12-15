@@ -251,7 +251,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       current:'Joriy narx', historical:'Tarixiy narx', future:'Kelajakdagi narx',
       none:'Narx belgilanmagan', noneHistory:'Narxlar hali kiritilmagan.',
       periodMissing:'Joriy hisob davri uchun narx tarixida mos yozuv topilmadi. Amaldagi to‘lov summalari o‘zgartirilmadi.',
-      next:'Keyingi rejalashtirilgan narx', noNext:'Keyingi narx rejalashtirilmagan.',
+      next:'Keyingi hisob davri uchun narx', noNext:'Keyingi hisob davri uchun narx belgilanmagan.',
       loading:'Narxlar yuklanmoqda...', saved:'Yangi narx saqlandi. Oldingi hisob-kitoblar o‘zgartirilmadi.',
       duplicate:'Bu sana uchun narx allaqachon mavjud. Boshqa sanani tanlang.',
       invalidAmount:'Narx 1 dan 1 000 000 000 so‘mgacha butun son bo‘lishi kerak.',
@@ -277,7 +277,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       current:'Жорий нарх', historical:'Тарихий нарх', future:'Келажакдаги нарх',
       none:'Нарх белгиланмаган', noneHistory:'Нархлар ҳали киритилмаган.',
       periodMissing:'Жорий ҳисоб даври учун нарх тарихида мос ёзув топилмади. Амалдаги тўлов суммалари ўзгартирилмади.',
-      next:'Кейинги режалаштирилган нарх', noNext:'Кейинги нарх режалаштирилмаган.',
+      next:'Кейинги ҳисоб даври учун нарх', noNext:'Кейинги ҳисоб даври учун нарх белгиланмаган.',
       loading:'Нархлар юкланмоқда...', saved:'Янги нарх сақланди. Олдинги ҳисоб-китоблар ўзгартирилмади.',
       duplicate:'Бу сана учун нарх аллақачон мавжуд. Бошқа санани танланг.',
       invalidAmount:'Нарх 1 дан 1 000 000 000 сўмгача бутун сон бўлиши керак.',
@@ -357,20 +357,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       ? t('dateCurrent') + dateFmt(currentPeriodPrice.effective_from)
       : (activePeriod ? t('activePeriod') + dateFmt(activePeriod.opens_on) + ' — ' + t('none') : t('noPeriod'));
     $('price-period-note').textContent = activePeriod && !currentPeriodPrice ? t('periodMissing') : '';
-    const upcoming = prices.filter(p => p.effective_from > today()).sort((a,b)=>a.effective_from.localeCompare(b.effective_from))[0];
+    const nextOpen = nextBillingOpenDate();
+    const upcoming = getPriceForDate(nextOpen);
     $('next-price').textContent = upcoming
-      ? t('next') + ': ' + money(upcoming.amount) + ' (' + dateFmt(upcoming.effective_from) + ')'
-      : t('noNext');
+      ? t('next') + ': ' + money(upcoming.amount) + ' (' + dateFmt(nextOpen) + ')'
+      : t('noNext') + ' (' + dateFmt(nextOpen) + ')';
     $('price-header-status').textContent = currentPeriodPrice
       ? t('headerPrice') + money(currentPeriodPrice.amount)
       : t('headerUnknown');
   }
   function renderHistory() {
     $('price-history').innerHTML = prices.length ? prices.map(p => {
-      const status = p.effective_from > today() ? t('future')
-        : currentPeriodPrice && p.id === currentPeriodPrice.id ? t('current') : t('historical');
-      const style = p.effective_from > today() ? 'bg-blue-100 text-blue-800'
-        : currentPeriodPrice && p.id === currentPeriodPrice.id ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700';
+      const status = currentPeriodPrice && p.id === currentPeriodPrice.id ? t('current')
+        : p.effective_from > (activePeriod?.opens_on || today()) ? t('future') : t('historical');
+      const style = currentPeriodPrice && p.id === currentPeriodPrice.id ? 'bg-green-100 text-green-800'
+        : p.effective_from > (activePeriod?.opens_on || today()) ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700';
       return '<tr class="border-t"><td class="p-3">' + esc(p.effective_from) + '</td><td class="p-3 text-right font-semibold">' +
         money(p.amount) + '</td><td class="p-3">' +
         (p.created_at ? new Intl.DateTimeFormat('uz-UZ',{timeZone:'Asia/Tashkent',dateStyle:'short'}).format(new Date(p.created_at)) : '—') +
@@ -400,12 +401,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       $('price-header-status').textContent = t('headerUnknown');
     }
   }
-  function suggestedEffectiveDate() {
-    const d = new Date(today() + 'T12:00:00');
+  function nextBillingOpenDate() {
     const parts = today().split('-').map(Number);
     const next = new Date(Date.UTC(parts[0], parts[1] - (parts[2] < 5 ? 1 : 0), 5));
     return next.toISOString().slice(0,10);
   }
+  function suggestedEffectiveDate() { return nextBillingOpenDate(); }
   async function save(event) {
     event.preventDefault();
     const amount = Number($('price-amount').value);
