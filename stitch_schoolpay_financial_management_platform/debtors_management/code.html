@@ -281,7 +281,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     all('billing_periods','id,period_month,opens_on,closes_on',q=>q.order('opens_on',{ascending:false})),
     all('students','id,full_name,class_id,guardian_name,guardian_phone,is_active',q=>q.order('full_name')),
     all('classes','id,name',q=>q.order('name')),
-    all('student_charges','student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,credit_forward_in,carry_forward_in',q=>q)
+    all('student_charges','student_id,billing_period_id,amount_due,amount_paid,carried_forward_out,credit_forward_in,carry_forward_in',q=>q.order('student_id',{ascending:true}).order('billing_period_id',{ascending:true}))
    ]);
    if(!periods.length)throw Error(tr('no_period'));
    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date());
